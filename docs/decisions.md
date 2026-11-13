@@ -2,6 +2,12 @@
 
 A short, dated log of design and technical decisions. Add a row at the top. Keep each entry to a few lines; link to the full discussion if there is one.
 
+## 2026-11-13 · Controls are never peach
+- **Context:** after Wave 2 the owner found peach-filled buttons unacceptable and asked for a rethink.
+- **Decision:** a control is one of: solid terracotta (primary), canvas colour with an ink outline (secondary), or plain terracotta text. Disabled is a grey-taupe outline on the canvas colour, never a faded live button. Selected is solid terracotta (segments, tabs) or a white card with a terracotta outline and a check (options, chips, tiles). The tab bar marks the selected tab with a terracotta icon, label and short bar, not a pill. Peach (`c3`) and apricot (`pc`) are for passive cards only, one apricot hero per screen; tappable cards (plan tiles, list rows, Settings groups, day pills) are white (`el`) with a hairline.
+- **Why:** a peach fill on a peach card makes the button blur into its surface, and a faded terracotta disabled button reads as muddy tan.
+- **See:** `app/src/ui/buttons.tsx`, `selection.tsx`, `nav.tsx`, `progress.tsx` (`DayPill`).
+
 ## 2026-11-12 · App redesign: warm, tactile, illustrated
 - **Context:** the app works but looks generic and shows every exercise as an icon. The owner approved the brief in `plans/ui-redesign-master-prompt.md`.
 - **Decision:** (1) the new look replaces the Material 3 look in the app: Fraunces for headings, Plus Jakarta Sans for UI and numbers, Lucide icons at stroke 1.75, and the palette in the brief mapped onto the existing token keys in `app/src/ui/tokens.ts`; (2) two waves, the eight most-seen screens first, then the rest; (3) the dark theme is kept; (4) `project/m3-*.dc.html` become reference only and are not redrawn; (5) exercise animation starts with a three-move Lottie spike and falls back to two-pose illustrations.

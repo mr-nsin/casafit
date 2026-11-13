@@ -89,8 +89,8 @@ function PickCard({
         ...curve,
         // The outline is always there (the card's own colour when not selected) so nothing shifts on select.
         borderWidth: 2,
-        borderColor: selected ? t.p : t.c3,
-        backgroundColor: selected ? t.pc : t.c3,
+        borderColor: selected ? t.p : t.olv,
+        backgroundColor: selected ? t.el : t.bg,
         padding: (tile ? space.m : space.l) - 2,
         flexDirection: tile ? 'column' : 'row',
         alignItems: 'center',
@@ -102,13 +102,13 @@ function PickCard({
       {tile ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
           {check}
-          <Text variant="labelStrong" color={selected ? 'opc' : 'on'} style={{ fontSize: 14, lineHeight: 20 }}>
+          <Text variant="labelStrong" color="on" style={{ fontSize: 14, lineHeight: 20 }}>
             {label}
           </Text>
         </View>
       ) : (
         <>
-          <Text variant="title" color={selected ? 'opc' : 'on'} style={{ flex: 1 }}>
+          <Text variant="title" color="on" style={{ flex: 1 }}>
             {label}
           </Text>
           {check}

@@ -217,7 +217,7 @@ export function OtpField({
               borderRadius: radius.m,
               borderWidth: i === digits.length && state !== 'error' ? 2 : 1,
               borderColor: i === digits.length && state !== 'error' ? t.p : border,
-              backgroundColor: state === 'filled' ? t.pc : 'transparent',
+              backgroundColor: state === 'filled' ? t.el : 'transparent',
               alignItems: 'center',
               justifyContent: 'center',
             }}

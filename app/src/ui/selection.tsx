@@ -140,15 +140,15 @@ export function SegmentedControl<V extends string>({
             style={{
               flex: 1,
               height,
-              backgroundColor: sel ? t.pc : 'transparent',
+              backgroundColor: sel ? t.p : 'transparent',
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
               gap: space.xs,
             }}
           >
-            {sel ? <Icon name="check" size={16} color="osc" /> : null}
-            <Text variant="label" color={sel ? 'osc' : 'osv'} style={{ fontSize: 14 }}>
+            {sel ? <Icon name="check" size={16} color="op" /> : null}
+            <Text variant="label" color={sel ? 'op' : 'osv'} style={{ fontSize: 14 }}>
               {o.label}
             </Text>
           </Touchable>
@@ -235,19 +235,22 @@ export function ChoiceCard({
       style={{
         height: tile ? 112 : 96,
         borderRadius: radius.xl,
-        backgroundColor: selected ? t.pc : t.c3,
-        padding: space.l,
+        // Selected is a white card with a terracotta outline and a check; unselected is the canvas with a hairline.
+        backgroundColor: selected ? t.el : t.bg,
+        borderWidth: 2,
+        borderColor: selected ? t.p : t.olv,
+        padding: space.l - 2,
         flexDirection: tile ? 'column' : 'row',
         alignItems: 'center',
         justifyContent: tile ? 'center' : 'flex-start',
         gap: space.m,
       }}
     >
-      <Icon name={icon} size={tile ? 32 : 28} color={selected ? 'opc' : 'osv'} />
-      <Text variant="title" color={selected ? 'opc' : 'on'} style={{ flex: tile ? undefined : 1, fontSize: 16 }}>
+      <Icon name={icon} size={tile ? 32 : 28} color={selected ? 'p' : 'osv'} />
+      <Text variant="title" color="on" style={{ flex: tile ? undefined : 1, fontSize: 16 }}>
         {label}
       </Text>
-      {selected && !tile ? <Icon name="check_circle" color="opc" /> : null}
+      {selected && !tile ? <Icon name="check_circle" color="p" /> : null}
     </Touchable>
   );
 }
@@ -412,9 +415,9 @@ export function Stepper({
       onPress={() => onChange(clamp(next))}
       disabled={off}
       minSize={48}
-      style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.sc, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.bg, borderWidth: 1, borderColor: t.ol, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Icon name={icon} color="osc" />
+      <Icon name={icon} color="on" />
     </Touchable>
   );
   return (

@@ -171,10 +171,10 @@ export function WeekPlanScreen() {
                 minHeight: 80,
                 borderRadius: radius.xl,
                 ...curve,
-                // Today is apricot and the one raised card; workout days are peach; days off sit on the canvas with a hairline.
-                backgroundColor: isToday ? t.pc : quiet ? t.bg : t.c3,
+                // Today is apricot and the one raised card; workout days are white with a hairline; days off sit on the canvas.
+                backgroundColor: isToday ? t.pc : quiet ? t.bg : t.el,
                 borderWidth: 1,
-                borderColor: quiet ? t.olv : 'transparent',
+                borderColor: isToday ? 'transparent' : t.olv,
                 padding: space.s,
                 gap: space.m,
                 ...(isToday ? elevation.card : {}),
@@ -274,7 +274,7 @@ export function WhyScreen() {
                   onPress={() => nav.navigate('Lunge', { excludedExerciseId: s.exerciseId })}
                   minSize={72}
                   spring={false}
-                  style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
+                  style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
                 >
                   <ExerciseVisual exerciseId={s.exerciseId} size="row" />
                   <View style={{ flex: 1 }}>

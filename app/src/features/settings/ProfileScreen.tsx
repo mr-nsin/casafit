@@ -83,7 +83,7 @@ export function ProfileScreen() {
       </Animated.View>
 
       {/* One quiet card for the three totals, split by hairlines, instead of three coloured tiles. */}
-      <View style={{ flexDirection: 'row', gap: space.l, backgroundColor: t.c3, borderRadius: radius.xl, ...curve, padding: space.l }}>
+      <View style={{ flexDirection: 'row', gap: space.l, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, borderRadius: radius.xl, ...curve, padding: space.l }}>
         <Figure value={stats?.streak ?? 0} label="Day streak" />
         <View style={{ width: 1, backgroundColor: t.olv }} />
         <Figure value={stats?.sessions ?? 0} label="Sessions" />

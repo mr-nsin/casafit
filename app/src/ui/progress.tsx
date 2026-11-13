@@ -290,7 +290,9 @@ export function DayPill({ day, kind, icon, caption, height = 88, onPress, a11yLa
   // Today is terracotta, upcoming days solid peach, rest and done days canvas with a hairline.
   // No dashed borders: the icon and caption say what kind of day it is.
   const quiet = kind === 'rest' || kind === 'active-rest' || kind === 'done';
-  const bg = isToday ? t.p : quiet ? t.bg : t.c3;
+  // A day is a button, so it is never peach: today is solid terracotta, an upcoming workout is white with a clear
+  // edge and ink text, rest and finished days are the canvas with a hairline and quieter text.
+  const bg = isToday ? t.p : quiet ? t.bg : t.el;
   const fg: ColorKey = isToday ? 'op' : quiet ? 'osv' : 'on';
   const desc = `${day}${caption ? `, ${caption}` : ''}${isToday ? ', today' : ''}`;
   const style = {
@@ -299,8 +301,8 @@ export function DayPill({ day, kind, icon, caption, height = 88, onPress, a11yLa
     borderRadius: radius.pill,
     ...curve,
     backgroundColor: bg,
-    borderWidth: quiet ? 1 : 0,
-    borderColor: t.olv,
+    borderWidth: isToday ? 0 : 1,
+    borderColor: quiet ? t.olv : t.ol,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     gap: space.xs,

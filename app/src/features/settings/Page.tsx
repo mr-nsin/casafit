@@ -75,7 +75,7 @@ export function Group({ title, children }: { title?: string; children: React.Rea
           <SectionLabel title={title} />
         </View>
       ) : null}
-      <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, overflow: 'hidden' }}>
+      <View style={{ backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, borderRadius: radius.xl, ...curve, overflow: 'hidden' }}>
         {rows.map((row, i) => (
           <View key={i}>
             {i > 0 ? <View style={{ height: 1, marginHorizontal: space.l, backgroundColor: t.olv }} /> : null}

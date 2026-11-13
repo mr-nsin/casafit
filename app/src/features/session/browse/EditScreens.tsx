@@ -138,7 +138,9 @@ function MoveRow({
         minHeight: 88,
         borderRadius: radius.xl,
         ...curve,
-        backgroundColor: dragging ? t.c4 : t.c3,
+        backgroundColor: dragging ? t.c3 : t.el,
+        borderWidth: 1,
+        borderColor: t.olv,
         paddingRight: space.xs,
         gap: space.xs,
         zIndex: dragging ? 1 : 0,
@@ -540,7 +542,7 @@ export function PickerScreen() {
               onPress={() => pick(ex.id)}
               minSize={72}
               spring={false}
-              style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
+              style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
             >
               <ExerciseVisual exerciseId={ex.id} size="row" />
               <View style={{ flex: 1 }}>
@@ -668,7 +670,7 @@ function PartRow({ n, exerciseId, name, time }: { n: number; exerciseId: string;
     <View
       accessible
       accessibilityLabel={`${n}. ${name}, ${time}`}
-      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 72, gap: space.m, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, padding: space.s, paddingRight: space.l }}
+      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 72, gap: space.m, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, padding: space.s, paddingRight: space.l }}
     >
       <ExerciseVisual exerciseId={exerciseId} size="row" />
       <View style={{ flex: 1 }}>

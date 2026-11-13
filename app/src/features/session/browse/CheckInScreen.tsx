@@ -146,19 +146,19 @@ export function CheckInScreen() {
                 minHeight: 96,
                 borderRadius: radius.xl,
                 ...curve,
-                backgroundColor: on ? t.pc : t.c3,
+                backgroundColor: on ? t.el : t.bg,
                 borderWidth: 2,
-                borderColor: on ? t.p : 'transparent',
+                borderColor: on ? t.p : t.olv,
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: space.s,
                 padding: space.s,
               }}
             >
-              <Icon name={m.icon} size={28} color={on ? 'opc' : 'osv'} />
+              <Icon name={m.icon} size={28} color={on ? 'p' : 'osv'} />
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
                 {on ? <Icon name="check" size={16} color="p" /> : null}
-                <Text variant="bodySmall" color={on ? 'opc' : 'on'}>
+                <Text variant="bodySmall" color="on">
                   {m.label}
                 </Text>
               </View>

@@ -295,7 +295,7 @@ function MythCard() {
       label={`Myth of the week: ${title}`}
       onPress={() => nav.navigate('Myth', { mythId: myth.id })}
       minSize={64}
-      style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, padding: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}
+      style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, padding: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}
     >
       <Icon name="lightbulb" color="p" />
       <View style={{ flex: 1, gap: 2 }}>
@@ -318,7 +318,7 @@ function Tile({ exerciseId, title, meta, onPress, width }: { exerciseId: string 
       label={`${title}, ${meta}`}
       onPress={onPress}
       minSize={44}
-      style={{ width, minHeight: 148, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, padding: space.l, gap: space.m, justifyContent: 'space-between' }}
+      style={{ width, minHeight: 148, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, padding: space.l, gap: space.m, justifyContent: 'space-between' }}
     >
       <ExerciseVisual exerciseId={exerciseId} size="tile" />
       <View style={{ gap: 2 }}>
@@ -363,12 +363,15 @@ function BodyPartGrid({ focus }: { focus: string[] }) {
               height: 64,
               borderRadius: radius.xl,
               ...curve,
-              backgroundColor: on ? t.pc : t.c3,
+              // A tile you can press: canvas colour with a hairline, terracotta outline when it is the live one. Never peach.
+              backgroundColor: t.bg,
+              borderWidth: 1.5,
+              borderColor: on ? t.p : t.olv,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Text variant="labelStrong" color={on ? 'opc' : 'on'}>
+            <Text variant="labelStrong" color="on">
               {p.label}
             </Text>
           </Touchable>
@@ -425,7 +428,7 @@ function TodaySoFar({ today, stepGoal }: { today: string; stepGoal: number }) {
           label={food ? `Food, ${Math.round(food.proteinG)} grams protein` : 'Food, log a meal'}
           onPress={() => nav.navigate('Main', { screen: 'Nutrition' })}
           minSize={104}
-          style={{ flex: 1, minHeight: 112, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, padding: space.l, justifyContent: 'space-between' }}
+          style={{ flex: 1, minHeight: 112, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, padding: space.l, justifyContent: 'space-between' }}
         >
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text variant="label" color="osv">

@@ -20,14 +20,15 @@ export function TabNavigator() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarLabel: tabLabels[route.name],
-        tabBarActiveTintColor: t.on,
+        tabBarActiveTintColor: t.p,
         tabBarInactiveTintColor: t.osv,
         tabBarLabelStyle: { fontFamily: fonts.ui600, fontSize: 12 },
         tabBarStyle: { backgroundColor: t.el, borderTopColor: t.olv, borderTopWidth: 1, ...elevation.bar },
-        // Lucide has no filled icons: the selected tab is a terracotta icon on an apricot pill.
+        // Lucide has no filled icons: the selected tab is a terracotta icon, label and short bar. No peach pill.
         tabBarIcon: ({ focused }) => (
-          <View style={{ width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.pc : 'transparent' }}>
+          <View style={{ width: 56, height: 30, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={tabIcons[route.name].replace(/-/g, '_')} color={focused ? 'p' : 'osv'} size={22} />
+            {focused ? <View style={{ position: 'absolute', bottom: 0, width: 20, height: 3, borderRadius: 2, backgroundColor: t.p }} /> : null}
           </View>
         ),
       })}
