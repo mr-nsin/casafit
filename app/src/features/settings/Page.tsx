@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import type { RootStackParamList } from '../../app/types';
-import { TopBar, space, useTokens, type TopBarProps } from '../../ui';
+import { SectionLabel, TopBar, curve, radius, space, useTokens, type TopBarProps } from '../../ui';
 
 export type Nav = NativeStackNavigationProp<RootStackParamList>;
 export const useBrowseNav = () => useNavigation<Nav>();
@@ -57,6 +57,39 @@ export function Page({
       {bottom ? <View style={{ backgroundColor: t.c2, paddingBottom: insets.bottom }}>{bottom}</View> : null}
     </View>
   );
+}
+
+/**
+ * A set of related rows in one peach card, with a hairline between rows and an optional
+ * sentence-case title above. The hairline only divides; each row still carries its own icon,
+ * text and chevron or switch.
+ */
+export function Group({ title, children }: { title?: string; children: React.ReactNode }) {
+  const t = useTokens();
+  const rows = React.Children.toArray(children);
+  if (rows.length === 0) return null;
+  return (
+    <View style={{ gap: space.s, paddingTop: title ? space.s : 0 }}>
+      {title ? (
+        <View style={{ paddingHorizontal: space.xs }}>
+          <SectionLabel title={title} />
+        </View>
+      ) : null}
+      <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, overflow: 'hidden' }}>
+        {rows.map((row, i) => (
+          <View key={i}>
+            {i > 0 ? <View style={{ height: 1, marginHorizontal: space.l, backgroundColor: t.olv }} /> : null}
+            {row}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Card padding for a row that has none of its own (switch rows, banners) inside a Group. */
+export function Inset({ children, vertical }: { children: React.ReactNode; vertical?: boolean }) {
+  return <View style={{ paddingHorizontal: space.l, paddingVertical: vertical ? space.m : 0 }}>{children}</View>;
 }
 
 /** Back goes to the previous screen, or Home after a stack reset. */

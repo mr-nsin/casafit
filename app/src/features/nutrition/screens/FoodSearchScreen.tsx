@@ -53,23 +53,25 @@ export function FoodSearchScreen({ route }: Partial<RootScreenProps<'FoodSearch'
         <SearchField value={q} onChange={setQ} placeholder="Search foods" label="Search foods" />
         <Tabs items={KINDS} selected={kind} onSelect={setKind} />
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, paddingBottom: space.xxxl }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, paddingBottom: space.xxxl, gap: space.xl }}>
         {q === '' && recentFoods.length > 0 ? (
-          <>
+          <View style={{ gap: space.xs }}>
             <SectionLabel title="Recent" />
-            {recentFoods.map((f) => (
-              <FoodRow key={`r-${f.id}`} food={f} onPress={() => open(f.id)} />
+            {recentFoods.map((f, i) => (
+              <FoodRow key={`r-${f.id}`} food={f} last={i === recentFoods.length - 1} onPress={() => open(f.id)} />
             ))}
-          </>
+          </View>
         ) : null}
-        <SectionLabel title={q ? 'All results' : 'Foods'} />
-        {results.length === 0 ? (
-          <Text color="osv" accessibilityLiveRegion="polite">
-            Nothing matches that yet. Try another word, or look in a different tab.
-          </Text>
-        ) : (
-          results.map((f) => <FoodRow key={f.id} food={f} onPress={() => open(f.id)} />)
-        )}
+        <View style={{ gap: space.xs }}>
+          <SectionLabel title={q ? 'All results' : 'Foods'} />
+          {results.length === 0 ? (
+            <Text color="osv" accessibilityLiveRegion="polite">
+              Nothing matches that yet. Try another word, or look in a different tab.
+            </Text>
+          ) : (
+            results.map((f, i) => <FoodRow key={f.id} food={f} last={i === results.length - 1} onPress={() => open(f.id)} />)
+          )}
+        </View>
       </ScrollView>
     </View>
   );

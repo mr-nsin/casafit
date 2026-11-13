@@ -8,13 +8,11 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import type { RootStackParamList } from '../../app/types';
 import {
-  Card,
   EmptyState,
   FilledButton,
   Heatmap,
   Icon,
   SectionLabel,
-  StatTile,
   Text,
   TopBar,
   WeekBars,
@@ -165,42 +163,74 @@ export function ProgressEmptyScreen() {
 
 export function RecapScreen() {
   const nav = useNavigation<Nav>();
+  const t = useTokens();
   const { view, error, retry } = useRecap();
   if (error) return <LoadError title="Recap" onRetry={retry} onClose={() => nav.goBack()} />;
   if (!view) return <Page top={<TopBar leading="close" title="Recap" onLeading={() => nav.goBack()} />}>{null}</Page>;
+  const workoutsLabel = view.workouts === 1 ? 'Workout' : 'Workouts';
   return (
     <Page
       top={<TopBar leading="close" title={`Week ${view.weekNumber} recap`} onLeading={() => nav.goBack()} />}
       footer={<FilledButton label="See next week" onPress={() => nav.navigate('WeekPlan')} />}
     >
-      <View style={{ gap: space.xs }}>
-        <Text variant="headline" accessibilityRole="header">
-          {view.headline}
-        </Text>
-        <Text color="osv">{view.body}</Text>
+      {/* The week's workouts lead, as on Progress; it is the only raised card on the screen. */}
+      <View style={{ backgroundColor: t.pc, borderRadius: radius.xxl, ...curve, ...elevation.card, padding: space.xl, gap: space.s }}>
+        <View accessible accessibilityLabel={`${view.workouts}, ${workoutsLabel}`} style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.m }}>
+          <Text variant="timer" color="opc" tabular style={{ fontSize: 64, lineHeight: 68 }}>
+            {view.workouts}
+          </Text>
+          <Text variant="headline" color="opc">
+            {workoutsLabel}
+          </Text>
+        </View>
+        <View style={{ gap: 2 }}>
+          <Text variant="title" color="opc" accessibilityRole="header">
+            {view.headline}
+          </Text>
+          <Text color="opc" tabular>
+            {view.body}
+          </Text>
+        </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: space.m }}>
-        <StatTile value={view.workouts} label={view.workouts === 1 ? 'Workout' : 'Workouts'} tone="tc" />
-        <StatTile value={view.activeMinutes} label="Active minutes" tone="sc" />
-        {view.stepsPerDay !== null ? <StatTile value={formatCount(view.stepsPerDay)} label="Steps a day" tone="pc" /> : null}
+
+      {/* One quiet card for the other totals, the same shape as the one on Progress. */}
+      <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, padding: space.l, flexDirection: 'row', gap: space.l }}>
+        <Figure value={view.activeMinutes} label="Active minutes" />
+        {view.stepsPerDay !== null ? (
+          <>
+            <View style={{ width: 1, backgroundColor: t.olv }} />
+            <Figure value={formatCount(view.stepsPerDay)} label="Steps a day" />
+          </>
+        ) : null}
       </View>
+
       {view.stepBars ? (
-        <View style={{ gap: space.s }}>
+        <View style={{ gap: space.l }}>
           <SectionLabel title="Steps each day" />
-          <WeekBars values={view.stepBars.values} labels={view.stepBars.labels} a11yLabels={view.stepBars.a11y} height={96} />
+          <View style={{ paddingHorizontal: space.s }}>
+            <WeekBars values={view.stepBars.values} labels={view.stepBars.labels} a11yLabels={view.stepBars.a11y} height={128} />
+          </View>
         </View>
       ) : null}
-      {view.insights.map((i) => (
-        <Card key={i.lead} tone="c3">
-          <View style={{ flexDirection: 'row', gap: space.m }} accessible accessibilityLabel={`${i.lead} ${i.text}`}>
-            <Icon name={i.icon} color="p" />
-            <Text style={{ flex: 1 }}>
-              <Text variant="title">{`${i.lead} `}</Text>
-              {i.text}
-            </Text>
-          </View>
-        </Card>
-      ))}
+
+      {view.insights.length > 0 ? (
+        <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, paddingHorizontal: space.l, paddingVertical: space.xs }}>
+          {view.insights.map((i, n) => (
+            <View
+              key={i.lead}
+              accessible
+              accessibilityLabel={`${i.lead} ${i.text}`}
+              style={{ flexDirection: 'row', gap: space.m, paddingVertical: space.m, borderTopWidth: n === 0 ? 0 : 1, borderTopColor: t.olv }}
+            >
+              <Icon name={i.icon} color="p" />
+              <Text style={{ flex: 1 }}>
+                <Text variant="title">{`${i.lead} `}</Text>
+                {i.text}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </Page>
   );
 }

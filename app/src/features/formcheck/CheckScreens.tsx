@@ -5,21 +5,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
 
 import {
-  BenefitRow,
+  Badge,
   Card,
   Chip,
   CreditBadge,
+  ExerciseVisual,
   FilledButton,
-  HeroIllustration,
   Icon,
-  InfoRow,
   OutlinedButton,
-  PrivacyNote,
-  ScoreRing,
   SectionHeader,
   StatusBanner,
   TextButton,
-  TipCard,
+  curve,
   radius,
   space,
   Text,
@@ -30,13 +27,16 @@ import { getRepositories, hasRepositories } from '../../state/storage';
 import type { PainArea } from '../../db/repositories';
 import type { FormExercise } from '../../services/pose';
 import { DarkScope } from '../session/components';
-import { CameraSurface, FindingRow, FramingChip, NotReady, Page, SkeletonOverlay } from './components';
+import { BenefitList, CameraSurface, FindingRow, FramingChip, HeroCard, HeroIcon, NotReady, Note, Page, SkeletonOverlay, VISUAL_ID } from './components';
 import { getFormCheckDeps } from './deps';
 import { useProStatus } from './entitlements';
 import { resolveCredits } from './gate';
 import { useFormCheck } from './controller';
 import { useBackOrHome, useEntitlementsLoaded, useFormNav, useFramingPreview, usePlayerOrHome } from './hooks';
 import { AREA_LABEL, EXERCISE_LABEL, PRIVACY_LINE, RATING_LABEL, exerciseChoices, isHold } from './model';
+
+/** The four moves a check can watch, in the order the permission copy names them. */
+const CHECKED_MOVES: FormExercise[] = ['squat', 'push_up', 'plank', 'lunge'];
 
 const Dark = ({ children }: { children: React.ReactNode }) => <DarkScope>{children}</DarkScope>;
 
@@ -75,22 +75,25 @@ export function CameraPermissionScreen() {
         </>
       }
     >
-      <View style={{ alignItems: 'center', gap: space.m, paddingTop: space.l }}>
-        <HeroIllustration>
-          <Icon name="videocam" size={64} color="opc" />
-        </HeroIllustration>
-        <Text variant="headline" accessibilityRole="header" style={{ textAlign: 'center' }}>
+      {/* The promise leads, with the four moves it applies to drawn under the sentence that names them. */}
+      <HeroCard>
+        <Text variant="headline" color="opc" accessibilityRole="header">
           Your camera stays on this phone
         </Text>
-        <Text color="osv" style={{ textAlign: 'center' }}>
-          We only need it to watch your form during a squat, push-up, plank or lunge.
-        </Text>
-      </View>
-      <View style={{ gap: space.l }}>
-        <BenefitRow icon="videocam_off" title="Nothing is recorded" body="No photos, no video, no audio." />
-        <BenefitRow icon="cloud_off" title="Nothing is uploaded" body="Your body is analysed on the phone itself." />
-        <BenefitRow icon="power_settings_new" title="Off when you leave" body="The camera closes as soon as the check ends." />
-      </View>
+        <Text color="opc">We only need it to watch your form during a squat, push-up, plank or lunge.</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+          {CHECKED_MOVES.map((m) => (
+            <ExerciseVisual key={m} exerciseId={VISUAL_ID[m]} size="tile" />
+          ))}
+        </View>
+      </HeroCard>
+      <BenefitList
+        items={[
+          { icon: 'videocam_off', title: 'Nothing is recorded', body: 'No photos, no video, no audio.' },
+          { icon: 'cloud_off', title: 'Nothing is uploaded', body: 'Your body is analysed on the phone itself.' },
+          { icon: 'power_settings_new', title: 'Off when you leave', body: 'The camera closes as soon as the check ends.' },
+        ]}
+      />
     </Page>
   );
 }
@@ -127,19 +130,15 @@ export function CameraDeniedScreen() {
         </>
       }
     >
-      <View style={{ alignItems: 'center', gap: space.m, paddingTop: space.l }}>
-        <HeroIllustration>
-          <Icon name="videocam_off" size={64} color="opc" />
-        </HeroIllustration>
-        <Text variant="headline" accessibilityRole="header" style={{ textAlign: 'center' }}>
+      <HeroCard>
+        <HeroIcon icon="videocam_off" />
+        <Text variant="headline" color="opc" accessibilityRole="header">
           The camera is off for CasaFit
         </Text>
-        <Text color="osv" style={{ textAlign: 'center' }}>
-          Form checks need the camera. It watches only while a check runs. Nothing is recorded, saved or uploaded.
-        </Text>
-      </View>
-      <InfoRow icon="settings" text={how} />
-      <InfoRow icon="check_circle" text="This did not use one of your free checks." tone="success" />
+        <Text color="opc">Form checks need the camera. It watches only while a check runs. Nothing is recorded, saved or uploaded.</Text>
+      </HeroCard>
+      <Note icon="settings" text={how} />
+      <Note icon="check_circle" text="This did not use one of your free checks." />
     </Page>
   );
 }
@@ -150,7 +149,6 @@ export function NoCreditsScreen() {
   const nav = useFormNav();
   const toPlayer = usePlayerOrHome();
   useEntitlementsLoaded();
-  const t = useTokens();
   return (
     <Page
       topBar={{ leading: 'close', onLeading: toPlayer }}
@@ -161,32 +159,33 @@ export function NoCreditsScreen() {
         </>
       }
     >
-      <View style={{ alignItems: 'center', gap: space.m }}>
-        <CreditBadge remaining={0} variant="tiles" />
-        <Text variant="headline" accessibilityRole="header" style={{ textAlign: 'center' }}>
+      <View style={{ gap: space.m, paddingTop: space.s }}>
+        <View style={{ alignItems: 'flex-start' }}>
+          <CreditBadge remaining={0} variant="tiles" />
+        </View>
+        <Text variant="headline" accessibilityRole="header">
           You have used both free form checks
         </Text>
-        <Text color="osv" style={{ textAlign: 'center' }}>
-          Free checks are for the whole life of your account. They do not come back on a new day or after a reinstall.
-        </Text>
+        <Text color="osv">Free checks are for the whole life of your account. They do not come back on a new day or after a reinstall.</Text>
       </View>
-      <View style={{ backgroundColor: t.pc, borderRadius: radius.xxl, padding: space.xl, gap: space.m }}>
-        <Text variant="labelStrong" color="opc">
-          CasaFit Pro
-        </Text>
-        <Text variant="title" color="opc">
+      {/* The same apricot hero as the Paywall: what Pro is, before any button. */}
+      <HeroCard>
+        <Badge label="CasaFit Pro" tone="el" />
+        <Text variant="headline" color="opc">
           Check your form as often as you like
         </Text>
-        {['Squat, push-up, plank and lunge', 'Still on this phone. Nothing is recorded.', 'Restores on any phone once you sign in'].map((s) => (
-          <View key={s} style={{ flexDirection: 'row', gap: space.m }}>
-            <Icon name="check_circle" size={20} color="opc" />
-            <Text variant="bodySmall" color="opc" style={{ flex: 1 }}>
-              {s}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <InfoRow icon="info" text="Using a new phone? Sign in with the same account and your plan and Pro come back." />
+        <View style={{ gap: space.s }}>
+          {['Squat, push-up, plank and lunge', 'Still on this phone. Nothing is recorded.', 'Restores on any phone once you sign in'].map((s) => (
+            <View key={s} style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start' }}>
+              <Icon name="check_circle" size={20} color="opc" />
+              <Text variant="bodySmall" color="opc" style={{ flex: 1 }}>
+                {s}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </HeroCard>
+      <Note text="Using a new phone? Sign in with the same account and your plan and Pro come back." />
     </Page>
   );
 }
@@ -293,10 +292,14 @@ export function FormCheckScreen() {
           </>
         }
       >
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-          {choices.map((c) => (
-            <Chip key={c.id} role="radio" label={c.label} icon={c.disabled ? 'block' : undefined} selected={c.id === exercise} disabled={c.disabled} onPress={() => select(c.id)} />
-          ))}
+        {/* The chosen move is drawn beside the choices, so the picture changes with the pick. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+          <ExerciseVisual exerciseId={VISUAL_ID[exercise]} size="card" />
+          <View accessibilityRole="radiogroup" style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+            {choices.map((c) => (
+              <Chip key={c.id} role="radio" label={c.label} icon={c.disabled ? 'block' : undefined} selected={c.id === exercise} disabled={c.disabled} onPress={() => select(c.id)} />
+            ))}
+          </View>
         </View>
         {disabled.map((c) => (
           <Text key={c.id} variant="bodySmall" color="osv">
@@ -312,7 +315,7 @@ export function FormCheckScreen() {
           <FramingChip kind={bodyChip.kind} text={bodyChip.text} />
           {framing.lightOk !== null ? <FramingChip kind={framing.lightOk ? 'ok' : 'hint'} text={framing.lightOk ? 'Light OK' : 'More light helps'} /> : null}
         </View>
-        <PrivacyNote text={PRIVACY_LINE} />
+        <Note icon="lock" text={PRIVACY_LINE} />
       </Page>
     </Dark>
   );
@@ -413,13 +416,14 @@ export function LiveCheckScreen() {
           </View>
         </CameraSurface>
 
+        {/* A cue is a nudge, not an error: an apricot pill in plain words. */}
         <View accessibilityRole="text" accessibilityLiveRegion="polite" style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
           {framingText ? (
             <StatusBanner variant="plain">{framingText}</StatusBanner>
           ) : s.cue ? (
-            <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center', backgroundColor: t.erc, borderRadius: radius.l, paddingHorizontal: space.l, minHeight: 44 }}>
-              <Icon name="priority_high" size={20} color="eoc" />
-              <Text variant="title" color="eoc">
+            <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center', backgroundColor: t.pc, borderRadius: radius.round, ...curve, paddingHorizontal: space.xl, minHeight: 44 }}>
+              <Icon name="priority_high" size={20} color="opc" />
+              <Text variant="title" color="opc">
                 {s.cue}
               </Text>
             </View>
@@ -427,28 +431,31 @@ export function LiveCheckScreen() {
         </View>
 
         <Card tone="c3">
-          <View style={{ gap: space.xs, alignItems: 'center' }}>
-            {hold ? (
-              <>
-                <Text variant="label" color="osv">
-                  Hold time
-                </Text>
-                <Text variant="display" tabular>{`${Math.floor(s.holdMs / 1000)}`}</Text>
-                <Text variant="bodySmall" color="osv">
-                  {counted ? '10 seconds held. This check now counts.' : 'of 10 seconds to count'}
-                </Text>
-              </>
-            ) : (
-              <>
-                <Text variant="label" color="osv">
-                  Reps analysed
-                </Text>
-                <Text variant="display" tabular>{`${s.reps}`}</Text>
-                <Text variant="bodySmall" color="osv">
-                  {counted ? '3 reps done. This check now counts.' : `${need} more to count`}
-                </Text>
-              </>
-            )}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
+            <ExerciseVisual exerciseId={VISUAL_ID[s.exercise]} size="card" />
+            <View style={{ flex: 1, gap: 2 }}>
+              {hold ? (
+                <>
+                  <Text variant="bodySmall" color="osv">
+                    Hold time
+                  </Text>
+                  <Text variant="timer" tabular style={{ fontSize: 56, lineHeight: 60 }}>{`${Math.floor(s.holdMs / 1000)}`}</Text>
+                  <Text variant="bodySmall" color="osv" tabular>
+                    {counted ? '10 seconds held. This check now counts.' : 'of 10 seconds to count'}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Text variant="bodySmall" color="osv">
+                    Reps analysed
+                  </Text>
+                  <Text variant="timer" tabular style={{ fontSize: 56, lineHeight: 60 }}>{`${s.reps}`}</Text>
+                  <Text variant="bodySmall" color="osv" tabular>
+                    {counted ? '3 reps done. This check now counts.' : `${need} more to count`}
+                  </Text>
+                </>
+              )}
+            </View>
           </View>
         </Card>
       </Page>
@@ -478,6 +485,7 @@ export function FormResultScreen() {
   }
 
   const hold = result.exercise === 'plank';
+  const scoreMax = Math.max(1, result.repsAnalysed);
   const unlimited = result.creditsLeft === 'unlimited';
   const left = unlimited ? 0 : (result.creditsLeft as number);
   const sentence = hold
@@ -514,29 +522,33 @@ export function FormResultScreen() {
         )
       }
     >
-      <View style={{ alignItems: 'center', gap: space.m }}>
-        <ScoreRing
-          value={result.repsClean}
-          max={Math.max(1, result.repsAnalysed)}
-          size={176}
-          stroke={14}
-          tone={result.rating === 'needs_work' ? 's' : 'p'}
-          a11yLabel={`Form rating: ${RATING_LABEL[result.rating].toLowerCase()}. ${hold ? `${result.holdSeconds ?? 0} seconds held` : `${result.repsClean} of ${result.repsAnalysed} reps clean`}`}
-          center={
-            <Text variant="display" tabular>
+      {/* The count leads, large and steady, with the move it belongs to beside it. */}
+      <HeroCard>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={`Form rating: ${RATING_LABEL[result.rating].toLowerCase()}. ${hold ? `${result.holdSeconds ?? 0} seconds held` : `${result.repsClean} of ${result.repsAnalysed} reps clean`}`}
+            accessibilityValue={{ min: 0, max: scoreMax, now: Math.min(scoreMax, Math.max(0, result.repsClean)) }}
+            style={{ flex: 1 }}
+          >
+            <Text variant="timer" color="opc" tabular style={{ fontSize: 64, lineHeight: 68 }}>
               {hold ? `${result.holdSeconds ?? 0}s` : `${result.repsClean}/${result.repsAnalysed}`}
             </Text>
-          }
-        />
-        <Text variant="headline" accessibilityRole="header">
-          {RATING_LABEL[result.rating]}
-        </Text>
-        <Text color="osv" style={{ textAlign: 'center' }}>
-          {sentence}
-        </Text>
-      </View>
+          </View>
+          <ExerciseVisual exerciseId={VISUAL_ID[result.exercise]} size="card" />
+        </View>
+        <View style={{ gap: space.xs }}>
+          <Text variant="headline" color="opc" accessibilityRole="header">
+            {RATING_LABEL[result.rating]}
+          </Text>
+          <Text color="opc" tabular>
+            {sentence}
+          </Text>
+        </View>
+      </HeroCard>
 
-      {note ? <InfoRow icon="info" text={note} /> : null}
+      {note ? <Note text={note} /> : null}
 
       <View style={{ gap: space.s }}>
         <SectionHeader title={hold ? 'Every 5 seconds' : 'Rep by rep'} />
@@ -553,7 +565,7 @@ export function FormResultScreen() {
         ))}
       </View>
 
-      <TipCard text={result.tip} />
+      <Note icon="lightbulb" text={result.tip} tone="tc" />
     </Page>
   );
 }
@@ -561,13 +573,14 @@ export function FormResultScreen() {
 function RepChip({ index, ok, issue, hold }: { index: number; ok: boolean; issue?: keyof typeof AREA_LABEL; hold: boolean }) {
   const t = useTokens();
   const what = hold ? 'Block' : 'Rep';
+  // Clean is a filled terracotta disc with a check; the rest are an outlined disc with a mark, never an error colour.
   return (
     <View
       accessible
       accessibilityLabel={ok ? `${what} ${index}, clean` : `${what} ${index}, ${issue ? `${AREA_LABEL[issue].toLowerCase()} needs attention` : 'needs attention'}`}
-      style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? t.tc : t.erc }}
+      style={{ width: 44, height: 44, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? t.p : t.el, borderWidth: ok ? 0 : 1.5, borderColor: t.ol }}
     >
-      <Icon name={ok ? 'check' : 'priority_high'} size={20} color={ok ? 'otc' : 'eoc'} />
+      <Icon name={ok ? 'check' : 'priority_high'} size={20} color={ok ? 'op' : 'on'} />
     </View>
   );
 }

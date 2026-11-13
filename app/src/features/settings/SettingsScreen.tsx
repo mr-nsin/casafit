@@ -1,4 +1,5 @@
 // Settings (m3-settings): four groups plus language, privacy, help, sign out.
+// Each group is one peach card with hairlines between its rows. Deleting sits in a card of its own.
 
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -15,7 +16,6 @@ import {
   ConfirmDialog,
   FilledButton,
   ListRow,
-  SectionHeader,
   Stepper,
   StatusBanner,
   Text,
@@ -24,7 +24,7 @@ import {
   space,
   type TabKey,
 } from '../../ui';
-import { Page } from './Page';
+import { Group, Inset, Page } from './Page';
 import { appVersion, useDataExport, useProfileData } from './hooks';
 import { formatTime, languageFor, painSummary } from './model';
 
@@ -66,21 +66,21 @@ export function SettingsScreen() {
       tabRoot
       bottom={<BottomNav current={null} onSelect={(k) => nav.navigate('Main', { screen: TAB_ROUTE[k] })} />}
     >
-      <View>
-        <SectionHeader title="Plan" />
+      <Group title="Plan">
         <ListRow icon="tune" title="Edit my plan" subtitle={planSub} onPress={() => nav.navigate(plan ? 'WeekPlan' : 'Goals')} />
         <ListRow icon="healing" title="Pain areas" subtitle={painSummary(profile?.painAreas ?? [])} onPress={() => nav.navigate('EditProfile')} />
-      </View>
+      </Group>
 
-      <View>
-        <SectionHeader title="Food and steps" />
-        <ToggleRow
-          icon="visibility_off"
-          title="Hide calories"
-          subtitle="Show protein only"
-          value={!showCalories}
-          onChange={(hide) => void setShowCalories(!hide)}
-        />
+      <Group title="Food and steps">
+        <Inset>
+          <ToggleRow
+            icon="visibility_off"
+            title="Hide calories"
+            subtitle="Show protein only"
+            value={!showCalories}
+            onChange={(hide) => void setShowCalories(!hide)}
+          />
+        </Inset>
         <ListRow
           icon="directions_walk"
           title="Daily steps goal"
@@ -91,26 +91,23 @@ export function SettingsScreen() {
           }}
         />
         <ListRow icon="notifications" title="Daily reminder" subtitle={reminderSub} onPress={() => nav.navigate('Notify')} />
-      </View>
+      </Group>
 
-      <View>
-        <SectionHeader title="Form camera" />
+      <Group title="Form camera">
         <ListRow
           icon="photo_camera"
           title={pro.active ? 'Form checks' : 'Free checks'}
           subtitle={pro.active ? 'Unlimited with Pro' : `${freeChecksRemaining} left · Unlimited in Pro`}
           onPress={() => nav.navigate(pro.active ? 'ManagePro' : 'Paywall')}
         />
-      </View>
+      </Group>
 
-      <View>
-        <SectionHeader title="App" />
+      <Group title="App">
         <ListRow icon="translate" title="Language and voice" subtitle={languageFor(profile?.locale).english} onPress={() => nav.navigate('Language')} />
         <ListRow icon="help" title="Help and support" onPress={() => nav.navigate('Help')} />
-      </View>
+      </Group>
 
-      <View>
-        <SectionHeader title="Privacy and account" />
+      <Group title="Privacy and account">
         <ListRow
           icon="account_circle"
           title="Account"
@@ -125,7 +122,16 @@ export function SettingsScreen() {
           trailing={exporter.busy ? null : 'chevron'}
           onPress={exporter.busy ? undefined : () => void exporter.start()}
         />
-        {exporter.message ? <StatusBanner variant="info" icon="cloud_off">{exporter.message}</StatusBanner> : null}
+        {exporter.message ? (
+          <Inset vertical>
+            <StatusBanner variant="info" icon="cloud_off">{exporter.message}</StatusBanner>
+          </Inset>
+        ) : null}
+        <ListRow icon="logout" title="Sign out" subtitle="Your plan and logs stay on this phone" trailing={null} onPress={() => setSignOutOpen(true)} />
+      </Group>
+
+      {/* Deleting is kept apart from the everyday rows: its own card, last, in the error colour. */}
+      <Group>
         <ListRow
           icon="delete"
           title="Delete my account and data"
@@ -133,10 +139,9 @@ export function SettingsScreen() {
           destructive
           onPress={() => nav.navigate('DeleteAccount')}
         />
-        <ListRow icon="logout" title="Sign out" subtitle="Your plan and logs stay on this phone" trailing={null} onPress={() => setSignOutOpen(true)} />
-      </View>
+      </Group>
 
-      <Text variant="bodySmall" color="osv" style={{ textAlign: 'center' }}>
+      <Text variant="bodySmall" color="osv" tabular style={{ textAlign: 'center', paddingTop: space.s }}>
         CasaFit {appVersion()}
       </Text>
 

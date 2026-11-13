@@ -17,6 +17,7 @@ import {
   ChipGroup,
   ConfirmDialog,
   EmptyState,
+  ExerciseVisual,
   FilledButton,
   Icon,
   IconButton,
@@ -28,6 +29,8 @@ import {
   Text,
   TonalButton,
   Touchable,
+  curve,
+  elevation,
   fixed,
   radius,
   space,
@@ -99,9 +102,9 @@ function MoveRow({
   onRemove: () => void;
 }) {
   const t = useTokens();
-  const small = (icon: string, label: string, onPress: () => void, off: boolean) => (
+  const small = (icon: string, label: string, onPress: () => void, off = false, color: 'on' | 'osv' = 'osv') => (
     <Touchable label={label} onPress={onPress} disabled={off} minSize={44} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.35 : 1 }}>
-      <Icon name={icon} size={22} color="osv" />
+      <Icon name={icon} size={22} color={color} />
     </Touchable>
   );
   // Drag by the handle. The up and down buttons stay as the accessible alternative, so the handle is
@@ -124,6 +127,8 @@ function MoveRow({
       setDragging(false);
     },
   });
+  // Handle, picture, name and time, then a two-by-two block of 44 px controls: earlier and later
+  // in one column, swap and remove in the other. The row stays 88 high, which is what ROW_PITCH expects.
   return (
     <Animated.View
       testID={`move-row-${step.id}`}
@@ -131,57 +136,73 @@ function MoveRow({
         flexDirection: 'row',
         alignItems: 'center',
         minHeight: 88,
-        borderRadius: radius.l,
+        borderRadius: radius.xl,
+        ...curve,
         backgroundColor: dragging ? t.c4 : t.c3,
-        paddingLeft: space.xs,
         paddingRight: space.xs,
         gap: space.xs,
         zIndex: dragging ? 1 : 0,
         transform: [{ translateY: dy }],
       }}
     >
-      <View>
-        {small('keyboard_arrow_up', `Move ${step.name} earlier`, onUp, first)}
-        {small('keyboard_arrow_down', `Move ${step.name} later`, onDown, last)}
-      </View>
       <GestureDetector gesture={pan}>
         <View
           testID={`drag-handle-${step.id}`}
           accessible={false}
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
-          style={{ width: 44, height: 56, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: 44, height: 88, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="drag_handle" size={22} color="osv" />
         </View>
       </GestureDetector>
-      <View style={{ flex: 1, paddingVertical: space.s, gap: space.xs }}>
-        <Text style={{ fontWeight: '600' }}>{step.name}</Text>
-        {isNew ? <Badge label={`New +${clock(SLOT_S)}`} tone="tc" /> : null}
+      <ExerciseVisual exerciseId={step.exerciseId} size="row" />
+      <View style={{ flex: 1, paddingVertical: space.s, paddingLeft: space.xs, gap: space.xs }}>
+        <Text numberOfLines={2}>{step.name}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.s }}>
+          <Text variant="bodySmall" color="osv" tabular>
+            {clock(stepSeconds(step))}
+          </Text>
+          {isNew ? <Badge label={`New +${clock(SLOT_S)}`} tone="tc" /> : null}
+        </View>
       </View>
-      <Text color="osv" tabular>
-        {clock(stepSeconds(step))}
-      </Text>
-      <IconButton icon="swap_horiz" label={`Swap ${step.name}`} onPress={onSwap} />
-      <IconButton icon="close" label={`Remove ${step.name}`} onPress={onRemove} />
+      <View style={{ flexDirection: 'row' }}>
+        <View>
+          {small('keyboard_arrow_up', `Move ${step.name} earlier`, onUp, first)}
+          {small('keyboard_arrow_down', `Move ${step.name} later`, onDown, last)}
+        </View>
+        <View>
+          {small('swap_horiz', `Swap ${step.name}`, onSwap, false, 'on')}
+          {small('close', `Remove ${step.name}`, onRemove, false, 'on')}
+        </View>
+      </View>
     </Animated.View>
   );
 }
 
-function FixedRow({ icon, title, seconds, onPress }: { icon: string; title: string; seconds: number; onPress: () => void }) {
+/** Warm-up or cool-down: the picture of its first move, on the colour the session bar uses for that part. */
+function FixedRow({ icon, title, seconds, onPress, exerciseId, tone }: { icon: string; title: string; seconds: number; onPress: () => void; exerciseId?: string; tone: 'tc' | 'sc' }) {
   const t = useTokens();
+  const fg = tone === 'tc' ? 'otc' : 'osc';
   return (
     <Touchable
       label={`${title}, ${clock(seconds)}`}
       onPress={onPress}
-      minSize={56}
-      style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.l, backgroundColor: t.tc, paddingHorizontal: space.l }}
+      minSize={72}
+      spring={false}
+      style={{ minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.xl, ...curve, backgroundColor: t[tone], padding: space.s, paddingRight: space.l }}
     >
-      <Icon name={icon} color="otc" />
-      <Text color="otc" style={{ flex: 1 }}>
+      {exerciseId ? (
+        <ExerciseVisual exerciseId={exerciseId} size="row" />
+      ) : (
+        <View style={{ width: 56, alignItems: 'center' }}>
+          <Icon name={icon} color={fg} />
+        </View>
+      )}
+      <Text color={fg} style={{ flex: 1 }}>
         {title}
       </Text>
-      <Text color="otc" tabular>
+      <Text color={fg} tabular>
         {clock(seconds)}
       </Text>
     </Touchable>
@@ -307,25 +328,29 @@ export function EditorScreen() {
           </View>
         }
       >
-        <Card tone="c3" style={{ gap: space.m }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.s }}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.xs }} accessible accessibilityLabel={`${clock(status.totalS)} of ${clock(status.budgetS)}`}>
-              <Text variant="display" color={over ? 'er' : 'on'} tabular>
+        {/* The time budget is the one raised card on this screen. */}
+        <Card tone="el" radiusSize={radius.xxl} style={{ gap: space.m, ...elevation.card }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.s }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }} accessible accessibilityLabel={`${clock(status.totalS)} of ${clock(status.budgetS)}`}>
+              <Text variant="timer" color={over ? 'er' : 'on'} tabular style={{ fontSize: 48, lineHeight: 54, letterSpacing: -1 }}>
                 {clock(status.totalS)}
               </Text>
               <Text color="osv" tabular>
                 / {clock(status.budgetS)}
               </Text>
             </View>
-            {over ? (
-              <Badge label={`Over by ${clock(status.overByS)}`} tone="erc" />
-            ) : status.underByS > 0 ? (
-              <Badge label={`${clock(status.underByS)} to spare`} tone="sc" />
-            ) : (
-              <Badge label="Right on time" tone="tc" />
-            )}
+            <View>
+              {over ? (
+                <Badge label={`Over by ${clock(status.overByS)}`} tone="erc" />
+              ) : status.underByS > 0 ? (
+                <Badge label={`${clock(status.underByS)} to spare`} tone="sc" />
+              ) : (
+                <Badge label="Right on time" tone="tc" />
+              )}
+            </View>
           </View>
           <SegmentedProgress
+            height={16}
             label={`Warm-up ${clock(warmS)}, work ${clock(workS)}, cool-down ${clock(coolS)}`}
             segments={[
               { weight: warmS, state: 'done', tone: 'tc' },
@@ -341,7 +366,14 @@ export function EditorScreen() {
         {notice ? <InfoNote icon="info" text={notice} /> : null}
 
         <View style={{ gap: space.s }}>
-          <FixedRow icon="self_improvement" title="Warm-up, matched to your moves" seconds={warmS} onPress={() => nav.navigate('Parts', { part: 'warmup' })} />
+          <FixedRow
+            icon="self_improvement"
+            tone="tc"
+            exerciseId={session.steps.find((x) => x.phase === 'warmup')?.exerciseId}
+            title="Warm-up, matched to your moves"
+            seconds={warmS}
+            onPress={() => nav.navigate('Parts', { part: 'warmup' })}
+          />
           {moves.map((s, i) => (
             <MoveRow
               key={s.id}
@@ -356,7 +388,14 @@ export function EditorScreen() {
               onRemove={() => apply(removeExercise(session, s.id, index), `Removed ${s.name}.`)}
             />
           ))}
-          <FixedRow icon="spa" title="Cool-down, rebuilt for your moves" seconds={coolS} onPress={() => nav.navigate('Parts', { part: 'cooldown' })} />
+          <FixedRow
+            icon="spa"
+            tone="sc"
+            exerciseId={session.steps.find((x) => x.phase === 'cooldown')?.exerciseId}
+            title="Cool-down, rebuilt for your moves"
+            seconds={coolS}
+            onPress={() => nav.navigate('Parts', { part: 'cooldown' })}
+          />
         </View>
 
         <OutlinedButton label="Add an exercise" leadingIcon="add" onPress={() => nav.navigate('Picker')} />
@@ -425,9 +464,9 @@ export function PickerScreen() {
       <View
         accessibilityViewIsModal
         accessibilityLabel={replacing ? 'Swap a move' : 'Add an exercise'}
-        style={{ maxHeight: '88%', backgroundColor: t.c2, borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl, paddingTop: space.m, paddingHorizontal: space.xl, paddingBottom: Math.max(insets.bottom, space.l), gap: space.m }}
+        style={{ maxHeight: '88%', backgroundColor: t.bg, borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl, ...curve, paddingTop: space.m, paddingHorizontal: space.xl, paddingBottom: Math.max(insets.bottom, space.l), gap: space.m }}
       >
-        <View style={{ alignSelf: 'center', width: 32, height: 4, borderRadius: 2, backgroundColor: t.olv }} />
+        <View style={{ alignSelf: 'center', width: 32, height: 4, borderRadius: radius.xs, backgroundColor: t.ol }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text variant="headline" accessibilityRole="header">
             {replacing ? `Swap ${replacing.name}` : 'Add an exercise'}
@@ -499,20 +538,21 @@ export function PickerScreen() {
               key={ex.id}
               label={`${verb} ${ex.name}, ${meta}`}
               onPress={() => pick(ex.id)}
-              minSize={68}
-              style={{ minHeight: 68, borderRadius: radius.l, backgroundColor: t.c3, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
+              minSize={72}
+              spring={false}
+              style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
             >
-              <View style={{ width: 48, height: 48, borderRadius: radius.m, backgroundColor: t.tc, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="sports_gymnastics" color="otc" />
-              </View>
+              <ExerciseVisual exerciseId={ex.id} size="row" />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: '600' }}>{ex.name}</Text>
+                <Text>{ex.name}</Text>
                 <Text variant="bodySmall" color="osv">
                   {meta}
                 </Text>
               </View>
-              <View style={{ minHeight: 40, borderRadius: radius.m, backgroundColor: t.sc, paddingHorizontal: space.m, justifyContent: 'center' }}>
-                <Text variant="labelStrong" color="osc" tabular>
+              {/* What a tap does, and what it costs: a raised pill with the plus or swap mark in terracotta. */}
+              <View style={{ minHeight: 36, borderRadius: radius.round, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, paddingLeft: space.s, paddingRight: space.m, flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+                <Icon name={replacing ? 'swap_horiz' : 'add'} size={16} color="p" />
+                <Text variant="labelStrong" color="p" tabular>
                   {replacing ? 'Swap in' : `Add +${clock(addsS)}`}
                 </Text>
               </View>
@@ -520,9 +560,15 @@ export function PickerScreen() {
           );
         })}
         {options.length === 0 ? <Text color="osv">No moves match. Try another body part.</Text> : null}
+        {/* Hidden for a pain area: a quiet canvas row. The eye-off icon and the words carry the state. */}
         {hidden.map((h) => (
-          <View key={h.name} accessible accessibilityLabel={`${h.name}. Hidden for your ${reasonWord(h.reason)}`} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.l, borderWidth: 1, borderStyle: 'dashed', borderColor: t.ol, paddingHorizontal: space.l, opacity: 0.8 }}>
-            <Icon name="block" color="osv" />
+          <View
+            key={h.name}
+            accessible
+            accessibilityLabel={`${h.name}. Hidden for your ${reasonWord(h.reason)}`}
+            style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.xl, ...curve, borderWidth: 1, borderColor: t.olv, backgroundColor: t.bg, paddingHorizontal: space.l, paddingVertical: space.s }}
+          >
+            <Icon name="visibility_off" color="osv" />
             <View style={{ flex: 1 }}>
               <Text>{h.name}</Text>
               <Text variant="bodySmall" color="osv">
@@ -585,18 +631,25 @@ export function PartsScreen() {
           { value: 'cooldown', label: 'Cool-down' },
         ]}
       />
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Text variant="headline" accessibilityRole="header">
-          {label}
-        </Text>
-        <Text variant="headline" color="p" tabular>
-          {clock(total)}
-        </Text>
-      </View>
-      <InfoNote icon="autorenew" tone="tc" text={note} />
+      <Card tone="pc" radiusSize={radius.xxl} style={{ gap: space.m }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.m }}>
+          <Text variant="headline" color="opc" accessibilityRole="header" style={{ flex: 1 }}>
+            {label}
+          </Text>
+          <Text variant="timer" color="opc" tabular style={{ fontSize: 32, lineHeight: 38, letterSpacing: -0.5 }}>
+            {clock(total)}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.s }}>
+          <Icon name="autorenew" size={20} color="opc" />
+          <Text variant="bodySmall" color="opc" style={{ flex: 1 }}>
+            {note}
+          </Text>
+        </View>
+      </Card>
       <View style={{ gap: space.s }}>
         {steps.map((s, i) => (
-          <PartRow key={s.id} n={i + 1} name={s.name} time={s.phase === 'work' ? `${s.sets} × ${s.workS}s` : `${s.workS}s`} />
+          <PartRow key={s.id} n={i + 1} exerciseId={s.exerciseId} name={s.name} time={s.phase === 'work' ? `${s.sets} × ${s.workS}s` : `${s.workS}s`} />
         ))}
       </View>
       {part !== 'work' && session.budgetS === 900 ? (
@@ -609,17 +662,22 @@ export function PartsScreen() {
   );
 }
 
-function PartRow({ n, name, time }: { n: number; name: string; time: string }) {
+function PartRow({ n, exerciseId, name, time }: { n: number; exerciseId: string; name: string; time: string }) {
   const t = useTokens();
   return (
-    <View accessible accessibilityLabel={`${n}. ${name}, ${time}`} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: space.m, borderRadius: radius.l, backgroundColor: t.c3, paddingHorizontal: space.l }}>
-      <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}>
-        <Text variant="labelStrong" color="opc" tabular>
+    <View
+      accessible
+      accessibilityLabel={`${n}. ${name}, ${time}`}
+      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 72, gap: space.m, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, padding: space.s, paddingRight: space.l }}
+    >
+      <ExerciseVisual exerciseId={exerciseId} size="row" />
+      <View style={{ flex: 1 }}>
+        <Text variant="label" color="osv" tabular>
           {n}
         </Text>
+        <Text>{name}</Text>
       </View>
-      <Text style={{ flex: 1 }}>{name}</Text>
-      <Text color="osv" tabular>
+      <Text variant="bodySmall" color="osv" tabular>
         {time}
       </Text>
     </View>
@@ -653,7 +711,6 @@ export function LungeScreen() {
   const back = useBackOrHome();
   const route = useRoute<LungeRoute>();
   const data = usePlanData();
-  const t = useTokens();
   const content = loadContent();
   const bar = { leading: 'back' as const, onLeading: back };
   if (data.loading) return <Page topBar={bar}><View /></Page>;
@@ -690,29 +747,29 @@ export function LungeScreen() {
         {head}
       </Text>
       <Text color="osv">{lead}</Text>
-      <Card tone="c3" style={{ gap: space.m }}>
+      {/* The move we left out, then the one that took its place, each with its picture. */}
+      <Card tone="c3" radiusSize={radius.xxl} style={{ gap: space.m }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.erc, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="block" color="eoc" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontWeight: '600' }}>{name}</Text>
-            <Text variant="bodySmall" color="osv">
-              Skipped
-            </Text>
+          <ExerciseVisual exerciseId={skipped.id} size="row" />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="title">{name}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+              <Icon name="block" size={16} color="osv" />
+              <Text variant="bodySmall" color="osv">
+                Skipped
+              </Text>
+            </View>
           </View>
         </View>
         {replacement && replacement.id !== skipped.id ? (
           <>
-            <View style={{ alignItems: 'center' }}>
+            <View style={{ width: 56, alignItems: 'center' }}>
               <Icon name="arrow_downward" color="osv" />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.tc, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="arrow_upward" color="otc" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: '600' }}>{exerciseName(content, replacement)}</Text>
+              <ExerciseVisual exerciseId={replacement.id} size="tile" />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="title">{exerciseName(content, replacement)}</Text>
                 <Text variant="bodySmall" color="osv">
                   {why}
                 </Text>

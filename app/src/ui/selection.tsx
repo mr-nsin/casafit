@@ -25,8 +25,10 @@ export function Chip({
   disabled?: boolean;
 }) {
   const t = useTokens();
-  const bg = selected ? (tone === 'tc' ? t.tc : t.sc) : 'transparent';
-  const fg = selected ? (tone === 'tc' ? 'otc' : 'osc') : 'osv';
+  // Selected is an outline in terracotta plus a check, so it reads on canvas, peach and apricot
+  // alike. The chartreuse tone keeps its fill and gets an ink outline.
+  const bg = selected ? (tone === 'tc' ? t.tc : t.el) : 'transparent';
+  const fg = selected ? (tone === 'tc' ? 'otc' : 'p') : 'osv';
   return (
     <Touchable
       role={role}
@@ -38,9 +40,9 @@ export function Chip({
       minSize={44}
       style={{
         height: 44,
-        borderRadius: radius.m,
-        borderWidth: selected ? 0 : 1,
-        borderColor: t.ol,
+        borderRadius: radius.round,
+        borderWidth: selected ? 1.5 : 1,
+        borderColor: selected ? (tone === 'tc' ? t.on : t.p) : t.ol,
         backgroundColor: bg,
         paddingHorizontal: space.l,
         flexDirection: 'row',
@@ -138,7 +140,7 @@ export function SegmentedControl<V extends string>({
             style={{
               flex: 1,
               height,
-              backgroundColor: sel ? t.sc : 'transparent',
+              backgroundColor: sel ? t.pc : 'transparent',
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',

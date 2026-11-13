@@ -93,7 +93,8 @@ export const curve = { borderCurve: 'continuous' } as const;
 /** One soft warm shadow. Use on at most one layer per screen besides the tab bar. */
 export const elevation = {
   card: { boxShadow: '0px 6px 16px 0px rgba(44,34,30,0.06)' },
-  bar: { boxShadow: '0px 8px 24px 0px rgba(44,34,30,0.10)' },
+  // Cast upward: a bar at the bottom of the screen must not smear a shadow into the gesture area.
+  bar: { boxShadow: '0px -4px 16px 0px rgba(44,34,30,0.08)' },
 } as const;
 
 /** Motion tokens (m3-people board): emphasised 500 ms cubic-bezier(.2,0,0,1). */

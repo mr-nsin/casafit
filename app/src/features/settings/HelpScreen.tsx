@@ -7,8 +7,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import type { RootStackParamList } from '../../app/types';
-import { Accordion, ListRow, SearchField, SectionHeader, StatusBanner, Text, space } from '../../ui';
-import { Page } from './Page';
+import { Accordion, ListRow, SearchField, SectionLabel, StatusBanner, Text, space } from '../../ui';
+import { Group, Inset, Page } from './Page';
 import { getSettingsDeps } from './deps';
 import { appVersion } from './hooks';
 import { FAQ, SUPPORT_EMAIL, supportMailto } from './model';
@@ -40,29 +40,32 @@ export function HelpScreen() {
     <Page topBar={{ title: 'Help and support', leading: 'back', onLeading: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Main')) }}>
       <SearchField label="Search help" placeholder="Search help" value={query} onChange={setQuery} />
 
-      <View>
-        <SectionHeader title="Common questions" />
-        {items.length === 0 ? (
-          <Text color="osv" style={{ paddingVertical: space.l }}>
-            Nothing matches that yet. Try another word, or email us below.
-          </Text>
-        ) : (
-          items.map((f) => <Accordion key={f.id} question={f.question} answer={f.answer} expanded={open === f.id} onToggle={() => setOpen(open === f.id ? null : f.id)} />)
-        )}
-      </View>
+      {items.length === 0 ? (
+        <View style={{ gap: space.s, paddingTop: space.s, paddingHorizontal: space.xs }}>
+          <SectionLabel title="Common questions" />
+          <Text color="osv">Nothing matches that yet. Try another word, or email us below.</Text>
+        </View>
+      ) : (
+        <Group title="Common questions">
+          {items.map((f) => (
+            <Accordion key={f.id} question={f.question} answer={f.answer} expanded={open === f.id} onToggle={() => setOpen(open === f.id ? null : f.id)} />
+          ))}
+        </Group>
+      )}
 
-      <View>
-        <SectionHeader title="Still stuck?" />
+      <Group title="Still stuck?">
         <ListRow icon="chat" title="Chat with us" subtitle="Opens an email for now" trailing="external" onPress={() => void mail(`CasaFit ${appVersion()} chat request`)} />
         <ListRow icon="mail" title="Email support" subtitle={SUPPORT_EMAIL} trailing="external" onPress={() => void mail()} />
         {mailFailed ? (
-          <StatusBanner variant="info" icon="mail">
-            We could not open your email app. You can write to us at {SUPPORT_EMAIL}.
-          </StatusBanner>
+          <Inset vertical>
+            <StatusBanner variant="info" icon="mail">
+              We could not open your email app. You can write to us at {SUPPORT_EMAIL}.
+            </StatusBanner>
+          </Inset>
         ) : null}
-      </View>
+      </Group>
 
-      <Text variant="bodySmall" color="osv" style={{ textAlign: 'center' }}>
+      <Text variant="bodySmall" color="osv" tabular style={{ textAlign: 'center', paddingTop: space.s }}>
         CasaFit {appVersion()}
       </Text>
     </Page>

@@ -14,18 +14,16 @@ import { deviceTzOffsetMin, todayKey } from '../../services/step-counter';
 import {
   CheckboxRow,
   FilledButton,
-  InfoNote,
-  StatTile,
   Text,
   TimerRing,
   TopBar,
   WarningBanner,
+  radius,
   space,
   Card,
-  Icon,
 } from '../../ui';
 import { formatCount, reverseEligibilityFor, usedSeconds } from './model';
-import { Page } from './Page';
+import { FigurePair, Page, QuietNote } from './Page';
 import { useBout } from './reverseStore';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -82,21 +80,21 @@ export function ReverseScreen() {
       }
     >
       {elig && !elig.e.allowed ? (
-        <Card tone="pc">
+        <Card tone="pc" radiusSize={radius.xxl}>
           <View style={{ gap: space.s }} testID="reverse-blocked">
-            <Icon name="undo" color="opc" />
-            <Text variant="title" color="opc" accessibilityRole="header">
+            <Text variant="headline" color="opc" accessibilityRole="header">
               {BLOCK_COPY[elig.e.reason].title}
             </Text>
-            <Text color="opc">{BLOCK_COPY[elig.e.reason].body}</Text>
+            <Text color="opc" tabular>
+              {BLOCK_COPY[elig.e.reason].body}
+            </Text>
           </View>
         </Card>
       ) : (
         <>
-          <Card tone="pc">
+          <Card tone="pc" radiusSize={radius.xxl}>
             <View style={{ gap: space.s }}>
-              <Icon name="undo" color="opc" />
-              <Text variant="title" color="opc" accessibilityRole="header">
+              <Text variant="headline" color="opc" accessibilityRole="header">
                 Safety check first
               </Text>
               <Text color="opc">
@@ -109,14 +107,15 @@ export function ReverseScreen() {
               <CheckboxRow key={label} variant="card" label={label} checked={ticked[i]!} onChange={(v) => setTicked(ticked.map((c, j) => (j === i ? v : c)))} />
             ))}
           </View>
-          <View style={{ flexDirection: 'row', gap: space.m }}>
-            <StatTile value="15 min" label="Most per day" tone="tc" />
-            <StatTile value="5 to 10" label="Minutes per bout" tone="sc" />
+          <View style={{ gap: space.s }}>
+            <FigurePair left={{ value: '15 min', label: 'Most per day' }} right={{ value: '5 to 10', label: 'Minutes per bout' }} />
+            {elig?.e.allowed ? (
+              <Text variant="bodySmall" color="osv" tabular style={{ paddingHorizontal: space.xs }}>{`${formatMmSs(elig.e.remainingS)} left today.`}</Text>
+            ) : null}
           </View>
-          {elig?.e.allowed ? <Text color="osv">{`${formatMmSs(elig.e.remainingS)} left today.`}</Text> : null}
         </>
       )}
-      <InfoNote text="This option is not shown if you told us about a heart, blood pressure or balance concern." />
+      <QuietNote text="This option is not shown if you told us about a heart, blood pressure or balance concern." />
     </Page>
   );
 }
@@ -182,31 +181,32 @@ export function ReverseTimerScreen() {
         </View>
       }
     >
-      <View style={{ alignItems: 'center' }}>
+      {/* The clock is the whole screen: one ring, the time in the timer face, a calm line under it. */}
+      <View style={{ alignItems: 'center', gap: space.l, paddingTop: space.s }}>
         <TimerRing
           remainingMs={Math.max(0, target - bout.elapsedS) * 1000}
           totalMs={target * 1000}
-          size={240}
-          stroke={16}
+          size={272}
+          stroke={14}
           a11yLabel={`${formatMmSs(bout.elapsedS)} of ${formatMmSs(target)}`}
           center={
             <View style={{ alignItems: 'center' }}>
               <Text variant="timer" tabular>
                 {formatMmSs(bout.elapsedS)}
               </Text>
-              <Text color="osv">{`of ${formatMmSs(target)}`}</Text>
+              <Text color="osv" tabular>{`of ${formatMmSs(target)}`}</Text>
             </View>
           }
         />
+        {/* Announced once a minute, not every second. */}
+        <Text accessibilityLiveRegion="polite" variant="bodySmall" color="osv" tabular style={{ textAlign: 'center' }}>
+          {done ? (bout.stoppedBy === 'cap' ? "That is today's 15 minutes. Well done." : 'Bout done. Nice and steady.') : `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} done`}
+        </Text>
       </View>
-      {/* Announced once a minute, not every second. */}
-      <Text accessibilityLiveRegion="polite" variant="label" color="osv" style={{ textAlign: 'center' }}>
-        {done ? (bout.stoppedBy === 'cap' ? "That is today's 15 minutes. Well done." : 'Bout done. Nice and steady.') : `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} done`}
-      </Text>
-      <View style={{ flexDirection: 'row', gap: space.m }}>
-        <StatTile value={formatCount(bout.steps)} label="Steps in this bout" tone="tc" />
-        <StatTile value={formatMmSs(Math.min(REVERSE_DAILY_CAP_S, day.remainingTodayS))} label="Left today (15 max)" tone="sc" />
-      </View>
+      <FigurePair
+        left={{ value: formatCount(bout.steps), label: 'Steps in this bout' }}
+        right={{ value: formatMmSs(Math.min(REVERSE_DAILY_CAP_S, day.remainingTodayS)), label: 'Left today (15 max)' }}
+      />
       <WarningBanner text="Slow and steady. Stop if you feel dizzy or unsteady." />
     </Page>
   );

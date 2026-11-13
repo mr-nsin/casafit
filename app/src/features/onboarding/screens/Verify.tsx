@@ -12,9 +12,9 @@ import { useOnboarding } from '../../../state/onboardingDraft';
 import { getRepositories, hasRepositories } from '../../../state/storage';
 import {
   BottomSheet,
-  ChecklistItem,
+  Card,
+  ExerciseVisual,
   FilledButton,
-  IconBadge,
   Icon,
   OtpField,
   OutlinedButton,
@@ -24,8 +24,9 @@ import {
   TextField,
   TonalButton,
   space,
+  useTokens,
 } from '../../../ui';
-import { Layout, useBack, useOnboardingNav } from '../Layout';
+import { Checklist, Intro, Layout, useBack, useOnboardingNav } from '../Layout';
 import { getOnboardingDeps } from '../deps';
 import { useVerifyOutcome } from '../flowState';
 import { formatClock } from '../logic';
@@ -50,6 +51,7 @@ export function VerifyScreen({ route }: Props) {
   const nav = useOnboardingNav();
   const back = useBack('Welcome');
   const auth = getAuth();
+  const t = useTokens();
   const [raw, setRaw] = useState(route?.params?.email ?? '');
   const [fieldError, setFieldError] = useState<string | undefined>();
   const [email, setEmail] = useState<string | null>(null); // set once a code has been sent
@@ -213,9 +215,13 @@ export function VerifyScreen({ route }: Props) {
         )
       }
     >
-      <Text variant="headline" accessibilityRole="header">
-        {email ? 'Check your email' : 'Sign in or create an account'}
-      </Text>
+      <Intro
+        header
+        title={email ? 'Check your email' : 'Sign in or create an account'}
+        lead={
+          !auth.configured ? undefined : email ? `We sent a code to ${maskEmail(email)}` : 'We email you a 6-digit code. There is no password to remember.'
+        }
+      />
 
       {!auth.configured ? (
         <StatusBanner variant="info" icon="info">
@@ -223,7 +229,6 @@ export function VerifyScreen({ route }: Props) {
         </StatusBanner>
       ) : !email ? (
         <>
-          <Text color="osv">We email you a 6-digit code. There is no password to remember.</Text>
           <TextField
             label="Email address"
             value={raw}
@@ -242,8 +247,12 @@ export function VerifyScreen({ route }: Props) {
             testID="verify-email"
           />
 
-          <View style={{ gap: space.s }}>
-            <Text color="osv" style={{ textAlign: 'center' }}>or</Text>
+          <View style={{ gap: space.m }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.xs }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: t.olv }} />
+              <Text variant="bodySmall" color="osv">or</Text>
+              <View style={{ flex: 1, height: 1, backgroundColor: t.olv }} />
+            </View>
             {providers.map((p) => (
               <OutlinedButton
                 key={p}
@@ -265,17 +274,22 @@ export function VerifyScreen({ route }: Props) {
             ) : null}
           </View>
 
-          <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
-            <Icon name="verified_user" color="osv" />
-            <Text variant="bodySmall" color="osv" style={{ flex: 1 }}>
-              We use your email only to sign you in and keep your free form checks yours.
-            </Text>
-            <TextButton label="Privacy notice" onPress={() => getOnboardingDeps().openPrivacyNotice()} />
-          </View>
+          <Card style={{ gap: space.xs }}>
+            <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start' }}>
+              <Icon name="verified_user" size={20} color="osv" />
+              <Text variant="bodySmall" color="osv" style={{ flex: 1 }}>
+                We use your email only to sign you in and keep your free form checks yours.
+              </Text>
+            </View>
+            <TextButton
+              label="Privacy notice"
+              onPress={() => getOnboardingDeps().openPrivacyNotice()}
+              style={{ alignSelf: 'flex-start', paddingHorizontal: 0, marginLeft: space.xxxl }}
+            />
+          </Card>
         </>
       ) : (
         <>
-          <Text color="osv">We sent a code to {maskEmail(email)}</Text>
           <OtpField
             length={EMAIL_CODE_LENGTH}
             value={code}
@@ -295,14 +309,18 @@ export function VerifyScreen({ route }: Props) {
               Too many wrong codes. Ask for a new code to try again.
             </StatusBanner>
           ) : null}
-          {cooldown > 0 ? (
-            <Text color="osv" tabular accessibilityLabel={`Resend code in ${formatClock(cooldown)}`}>
-              Resend code in {formatClock(cooldown)}
-            </Text>
-          ) : (
-            <TextButton label="Resend code" loading={working === 'email'} onPress={() => void send(email)} />
-          )}
-          <TextButton label="Wrong email? Change it" onPress={backToEmail} />
+          <View>
+            {cooldown > 0 ? (
+              <View style={{ minHeight: 48, justifyContent: 'center' }}>
+                <Text color="osv" tabular accessibilityLabel={`Resend code in ${formatClock(cooldown)}`} style={{ textAlign: 'center' }}>
+                  Resend code in {formatClock(cooldown)}
+                </Text>
+              </View>
+            ) : (
+              <TextButton label="Resend code" loading={working === 'email'} onPress={() => void send(email)} />
+            )}
+            <TextButton label="Wrong email? Change it" onPress={backToEmail} />
+          </View>
         </>
       )}
       {notice ? <StatusBanner variant={notice.tone === 'warning' ? 'warning' : 'neutral'}>{notice.text}</StatusBanner> : null}
@@ -340,13 +358,14 @@ export function OfflineScreen() {
         </>
       }
     >
-      <View style={{ alignItems: 'center', gap: space.l, paddingTop: space.xxxl }}>
-        <IconBadge icon="cloud_off" size={160} />
-        <Text variant="headline" accessibilityRole="header">Connect to start</Text>
-        <Text color="osv" style={{ textAlign: 'center' }}>
-          CasaFit signs you in once, with a code sent to your email or with Google, Apple or Facebook. After that your workouts run
-          with no connection.
-        </Text>
+      <View style={{ gap: space.xxl, paddingTop: space.xxxl }}>
+        {/* A still figure: the workouts are what run with no connection. */}
+        <ExerciseVisual exerciseId="march_in_place" size="card" />
+        <Intro
+          header
+          title="Connect to start"
+          lead="CasaFit signs you in once, with a code sent to your email or with Google, Apple or Facebook. After that your workouts run with no connection."
+        />
       </View>
       <StatusBanner variant="neutral" icon="wifi_off">
         {still ? 'Still no internet connection. Try again when you are back online.' : 'No internet connection right now.'}
@@ -373,14 +392,22 @@ export function WelcomeBackScreen() {
   const third = pro.active ? 'Pro is active: unlimited form checks' : `${checks} of 2 free form ${checks === 1 ? 'check' : 'checks'} left`;
   return (
     <Layout footer={<FilledButton label="Go to my home screen" onPress={() => nav.reset({ index: 0, routes: [{ name: 'Main' }] })} />}>
-      <View style={{ alignItems: 'center', gap: space.m, paddingTop: space.xxxl }}>
-        <IconBadge icon="waving_hand" size={96} shape="squircle" />
-        <Text variant="headline" accessibilityRole="header">{name ? `Welcome back, ${name}` : 'Welcome back'}</Text>
-        {outcome.masked || outcome.provider ? <Text color="osv">{describeSignIn(outcome.provider, outcome.masked)}</Text> : null}
+      <View style={{ gap: space.xxl, paddingTop: space.xxxl }}>
+        {/* The one moving thing on the screen: a figure reaching up, then standing easy. */}
+        <ExerciseVisual exerciseId="mountain_pose" size="card" playing loopMs={3200} />
+        <Intro
+          header
+          title={name ? `Welcome back, ${name}` : 'Welcome back'}
+          lead={outcome.masked || outcome.provider ? describeSignIn(outcome.provider, outcome.masked) : undefined}
+        />
       </View>
-      <ChecklistItem state="done" label="Your plan and progress are on this phone" />
-      <ChecklistItem state="done" label="Your saved meals and food log are here" />
-      <ChecklistItem state="done" label={third} tone="tc" />
+      <Checklist
+        rows={[
+          { state: 'done', label: 'Your plan and progress are on this phone' },
+          { state: 'done', label: 'Your saved meals and food log are here' },
+          { state: 'done', label: third },
+        ]}
+      />
       <StatusBanner variant="plain">Free form checks belong to your account, not this phone.</StatusBanner>
     </Layout>
   );

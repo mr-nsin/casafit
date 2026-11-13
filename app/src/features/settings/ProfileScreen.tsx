@@ -8,8 +8,8 @@ import type { RootStackParamList } from '../../app/types';
 import type { PlanRow } from '../../db/repositories';
 import { describeSignIn } from '../../services/auth';
 import { useAuth } from '../../state/auth';
-import { Avatar, Chip, ListRow, StatTile, Text, space, useEntrance } from '../../ui';
-import { Page } from './Page';
+import { Avatar, Chip, ListRow, Text, curve, radius, space, useEntrance, useTokens } from '../../ui';
+import { Group, Page } from './Page';
 import { useProfileData, useProfileStats } from './hooks';
 import { initials, languageFor } from './model';
 
@@ -30,7 +30,22 @@ export function goalSummary(plan: PlanRow | null): string {
   return `${goal} · ${plan.daysPerWeek} days${styles ? ` · ${styles}` : ''}`;
 }
 
+/** A tabular figure over its name. Spoken as "value, label". */
+function Figure({ value, label }: { value: number; label: string }) {
+  return (
+    <View accessible accessibilityLabel={`${value}, ${label}`} style={{ flex: 1, gap: 2 }}>
+      <Text variant="title" tabular style={{ fontSize: 28, lineHeight: 34 }}>
+        {value}
+      </Text>
+      <Text variant="bodySmall" color="osv">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
 export function ProfileScreen() {
+  const t = useTokens();
   const nav = useNavigation<Nav>();
   const { profile, plan } = useProfileData();
   const stats = useProfileStats();
@@ -47,9 +62,10 @@ export function ProfileScreen() {
         trailing: [{ icon: 'settings', label: 'Settings', onPress: () => nav.navigate('Settings') }],
       }}
     >
-      <Animated.View style={{ alignItems: 'center', gap: space.s, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
+      {/* The peach avatar and the name are the one headline on this screen. */}
+      <Animated.View style={{ alignItems: 'center', gap: space.s, paddingBottom: space.s, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
         <Avatar initials={initials(name)} size={88} onEdit={() => nav.navigate('EditProfile')} />
-        <Text variant="headline" accessibilityRole="header">
+        <Text variant="headline" accessibilityRole="header" style={{ textAlign: 'center', paddingTop: space.xs }}>
           {name || 'Your profile'}
         </Text>
         {account ? (
@@ -66,25 +82,28 @@ export function ProfileScreen() {
         />
       </Animated.View>
 
-      <View style={{ flexDirection: 'row', gap: space.m }}>
-        <StatTile tone="tc" value={stats?.streak ?? 0} label="Day streak" />
-        <StatTile tone="sc" value={stats?.sessions ?? 0} label="Sessions" />
-        <StatTile tone="pc" value={stats?.minutes ?? 0} label="Minutes" />
+      {/* One quiet card for the three totals, split by hairlines, instead of three coloured tiles. */}
+      <View style={{ flexDirection: 'row', gap: space.l, backgroundColor: t.c3, borderRadius: radius.xl, ...curve, padding: space.l }}>
+        <Figure value={stats?.streak ?? 0} label="Day streak" />
+        <View style={{ width: 1, backgroundColor: t.olv }} />
+        <Figure value={stats?.sessions ?? 0} label="Sessions" />
+        <View style={{ width: 1, backgroundColor: t.olv }} />
+        <Figure value={stats?.minutes ?? 0} label="Minutes" />
       </View>
 
-      <View style={{ gap: space.s }}>
-        <ListRow tone="c3" icon="gps_fixed" title="My goal" subtitle={goalSummary(plan)} onPress={() => nav.navigate(plan ? 'Why' : 'Goals')} />
-        <ListRow tone="c3" icon="monitor_weight" title="Weekly check-in" subtitle="Only you see this" trailing="Due Sunday" onPress={() => nav.navigate('CheckIn')} />
-      </View>
+      <Group>
+        <ListRow icon="gps_fixed" title="My goal" subtitle={goalSummary(plan)} onPress={() => nav.navigate(plan ? 'Why' : 'Goals')} />
+        <ListRow icon="monitor_weight" title="Weekly check-in" subtitle="Only you see this" trailing="Due Sunday" onPress={() => nav.navigate('CheckIn')} />
+      </Group>
 
-      <View>
+      <Group>
         <ListRow icon="edit" title="Edit profile" onPress={() => nav.navigate('EditProfile')} />
         <ListRow icon="event_note" title="My plan" onPress={() => nav.navigate('WeekPlan')} />
         <ListRow icon="restaurant_menu" title="Food plan" onPress={() => nav.navigate('NutriPlan')} />
         <ListRow icon="translate" title="Language and voice" trailing={languageFor(profile?.locale).english} onPress={() => nav.navigate('Language')} />
         <ListRow icon="shield" title="Privacy and data" onPress={() => nav.navigate('Privacy')} />
         <ListRow icon="help" title="Help and support" onPress={() => nav.navigate('Help')} />
-      </View>
+      </Group>
     </Page>
   );
 }

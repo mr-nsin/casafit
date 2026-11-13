@@ -275,7 +275,7 @@ export function Heatmap({ cells, summary }: { cells: number[]; summary: string }
     >
       {size > 0
         ? cells.map((c, i) => (
-            <View key={i} style={{ width: size, height: size, borderRadius: radius.s, backgroundColor: shade[Math.min(3, Math.max(0, c))], borderWidth: c === 1 ? 1.5 : 0, borderColor: t.s }} />
+            <View key={i} style={{ width: size, height: Math.min(size, 30), borderRadius: radius.s, backgroundColor: shade[Math.min(3, Math.max(0, c))], borderWidth: c === 1 ? 1.5 : 0, borderColor: t.s }} />
           ))
         : null}
     </View>

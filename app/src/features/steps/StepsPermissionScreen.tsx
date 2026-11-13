@@ -18,7 +18,7 @@ import {
   setStepCounter,
   type StepPermissionState,
 } from '../../services/step-counter';
-import { FilledButton, InfoNote, PeopleIllustration, Text, TextButton, TopBar, space } from '../../ui';
+import { FilledButton, Icon, PeopleIllustration, Text, TextButton, TopBar, curve, radius, space, useTokens } from '../../ui';
 import { Page } from './Page';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -127,6 +127,9 @@ export function StepsPermissionScreen() {
   );
 }
 
+/** The numbered icons of the Settings walk-through are drawn as their numerals. */
+const STEP_NUMBER: Record<string, string> = { looks_one: '1', looks_two: '2', looks_3: '3' };
+
 function Variant({
   title,
   body,
@@ -144,6 +147,7 @@ function Variant({
   onClose: () => void;
   art?: boolean;
 }) {
+  const t = useTokens();
   return (
     <Page
       top={<TopBar leading="close" onLeading={onClose} />}
@@ -159,14 +163,38 @@ function Variant({
           <PeopleIllustration pose="walk" a11yLabel="A person walking" />
         </View>
       ) : null}
-      <Text variant="headline" accessibilityRole="header">
-        {title}
-      </Text>
-      <Text color="osv">{body}</Text>
       <View style={{ gap: space.s }}>
-        {notes.map(([icon, text]) => (
-          <InfoNote key={text} icon={icon} text={text} />
-        ))}
+        <Text variant="headline" accessibilityRole="header">
+          {title}
+        </Text>
+        <Text color="osv" tabular>
+          {body}
+        </Text>
+      </View>
+      {/* One peach card for all the points, instead of a stack of identical notes. */}
+      <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, paddingHorizontal: space.l, paddingVertical: space.xs }}>
+        {notes.map(([icon, text], i) => {
+          const num = STEP_NUMBER[icon];
+          return (
+            <View
+              key={text}
+              accessible
+              accessibilityLabel={text}
+              style={{ flexDirection: 'row', gap: space.m, alignItems: 'center', minHeight: 56, paddingVertical: space.m, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: t.olv }}
+            >
+              {num ? (
+                <Text variant="title" color="p" tabular style={{ width: 20, textAlign: 'center' }}>
+                  {num}
+                </Text>
+              ) : (
+                <Icon name={icon} size={20} color="osv" />
+              )}
+              <Text variant="bodySmall" style={{ flex: 1 }}>
+                {text}
+              </Text>
+            </View>
+          );
+        })}
       </View>
     </Page>
   );

@@ -3,8 +3,11 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { Icon, InfoNote, StatusBanner, Text, TopBar, fixed, radius, space, useTokens, type IconName, type TopBarProps } from '../../ui';
-import { nativePoseModulePresent } from '../../services/pose';
+import { Icon, InfoNote, StatusBanner, Text, TopBar, curve, elevation, fixed, radius, space, useTokens, type IconName, type TopBarProps } from '../../ui';
+import { nativePoseModulePresent, type FormExercise } from '../../services/pose';
+
+/** The picture for each move a form check can watch (ids from assets/content/exercises.json). */
+export const VISUAL_ID: Record<FormExercise, string> = { squat: 'squat', push_up: 'pushup', plank: 'plank', lunge: 'lunge' };
 
 /** Safe area, optional top bar, scrolling body and an optional pinned footer. */
 export function Page({
@@ -38,7 +41,7 @@ export function CameraSurface({ children, style }: { children?: ReactNode; style
   return (
     <View
       accessible={false}
-      style={[{ backgroundColor: fixed.camera.bg, borderRadius: radius.xl, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, style]}
+      style={[{ backgroundColor: fixed.camera.bg, borderRadius: radius.xl, ...curve, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, style]}
     >
       {cameraPreviewEnabled() ? (
         <PreviewBoundary>
@@ -125,7 +128,7 @@ export function FramingChip({ kind, text }: { kind: 'ok' | 'hint'; text: string 
     <View
       accessible
       accessibilityRole="text"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 32, paddingHorizontal: space.m, borderRadius: radius.s, backgroundColor: kind === 'ok' ? t.tc : t.pc }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 32, paddingHorizontal: space.m, borderRadius: radius.round, ...curve, backgroundColor: kind === 'ok' ? t.tc : t.pc }}
     >
       <Icon name={icon} size={16} color={kind === 'ok' ? 'otc' : 'opc'} />
       <Text variant="labelStrong" color={kind === 'ok' ? 'otc' : 'opc'}>
@@ -139,36 +142,99 @@ export function FramingChip({ kind, text }: { kind: 'ok' | 'hint'; text: string 
 export function NotReady({ onBack }: { onBack: () => void }) {
   return (
     <Page topBar={{ title: 'Form check', leading: 'back', onLeading: onBack }}>
-      <View style={{ alignItems: 'center', gap: space.m, paddingVertical: space.xxxl }}>
-        <Icon name="videocam_off" size={48} color="osv" />
-        <Text variant="headline" accessibilityRole="header" style={{ textAlign: 'center' }}>
+      <HeroCard raised={false}>
+        <HeroIcon icon="videocam_off" />
+        <Text variant="headline" color="opc" accessibilityRole="header">
           Form check is not ready on this build
         </Text>
-        <Text color="osv" style={{ textAlign: 'center' }}>
-          Your training is not affected, and no free check was used. Voice cues still guide every move.
-        </Text>
-      </View>
+        <Text color="opc">Your training is not affected, and no free check was used. Voice cues still guide every move.</Text>
+      </HeroCard>
     </Page>
   );
 }
 
+/**
+ * One finding from a check. Something to work on sits on apricot with an upward arrow, not on an
+ * error colour: it is a next step, not a mark against the person.
+ */
 export function FindingRow({ status, title, text }: { status: 'ok' | 'warn'; title: string; text: string }) {
   const t = useTokens();
+  const ok = status === 'ok';
   return (
     <View
       accessible
       accessibilityLabel={`${title}. ${text}`}
-      style={{ flexDirection: 'row', gap: space.m, alignItems: 'center', minHeight: 56, padding: space.m, borderRadius: radius.l, backgroundColor: status === 'ok' ? t.c3 : t.erc }}
+      style={{ flexDirection: 'row', gap: space.m, alignItems: 'center', minHeight: 56, padding: space.l, borderRadius: radius.xl, ...curve, backgroundColor: ok ? t.c3 : t.pc }}
     >
-      <Icon name={status === 'ok' ? 'check_circle' : 'warning'} color={status === 'ok' ? 'p' : 'eoc'} />
-      <View style={{ flex: 1 }}>
-        <Text variant="title" color={status === 'ok' ? 'on' : 'eoc'}>
+      <Icon name={ok ? 'check_circle' : 'trending_up'} color={ok ? 'p' : 'opc'} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="title" color={ok ? 'on' : 'opc'}>
           {title}
         </Text>
-        <Text variant="bodySmall" color={status === 'ok' ? 'osv' : 'eoc'}>
+        <Text variant="bodySmall" color={ok ? 'osv' : 'opc'}>
           {text}
         </Text>
       </View>
+    </View>
+  );
+}
+
+/** The apricot hero card (radius 28, padding 20), the same treatment as the Paywall's. One per screen. */
+export function HeroCard({ children, testID, raised = true, center = false }: { children: ReactNode; testID?: string; raised?: boolean; center?: boolean }) {
+  const t = useTokens();
+  return (
+    <View
+      testID={testID}
+      style={[{ backgroundColor: t.pc, borderRadius: radius.xxl, ...curve, padding: space.xl, gap: space.m }, raised ? elevation.card : null, center ? { alignItems: 'center' } : null]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** A terracotta icon on an elevated disc, for the top of a hero card. Decorative. */
+export function HeroIcon({ icon }: { icon: IconName }) {
+  const t = useTokens();
+  return (
+    <View style={{ width: 64, height: 64, borderRadius: radius.round, backgroundColor: t.el, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={32} color="p" />
+    </View>
+  );
+}
+
+export type BenefitItem = { icon: IconName; title: string; body?: string };
+
+/** One peach card of benefits: terracotta icon, the benefit, and an optional plain sentence. */
+export function BenefitList({ items }: { items: BenefitItem[] }) {
+  const t = useTokens();
+  return (
+    <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, paddingHorizontal: space.l, paddingVertical: space.xs }}>
+      {items.map((it, i) => (
+        <View key={it.title} style={{ flexDirection: 'row', gap: space.m, alignItems: it.body ? 'flex-start' : 'center', minHeight: 44, paddingVertical: space.m, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: t.olv }}>
+          <Icon name={it.icon} color="p" />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant={it.body ? 'title' : 'body'}>{it.title}</Text>
+            {it.body ? (
+              <Text variant="bodySmall" color="osv" tabular>
+                {it.body}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A quiet note: an icon and one or two sentences on a standard card. */
+export function Note({ icon = 'info', text, tone = 'c3' }: { icon?: IconName; text: string; tone?: 'c3' | 'tc' }) {
+  const t = useTokens();
+  return (
+    <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start', backgroundColor: t[tone], borderRadius: radius.xl, ...curve, padding: space.l }}>
+      <Icon name={icon} size={20} color={tone === 'tc' ? 'otc' : 'p'} />
+      <Text variant="bodySmall" color={tone === 'tc' ? 'otc' : 'on'} tabular style={{ flex: 1 }}>
+        {text}
+      </Text>
     </View>
   );
 }

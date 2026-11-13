@@ -2,7 +2,6 @@
 // Turning a purpose off appends a withdrawal record and deletes what we hold for it on this phone.
 
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -10,8 +9,8 @@ import type { RootStackParamList } from '../../app/types';
 import type { ConsentPurpose } from '../../db/repositories';
 import { useConsent } from '../../state/consent';
 import { getRepositories } from '../../state/storage';
-import { ConsentRow, ConsentSheet, InfoBanner, ListRow, SectionHeader, StatusBanner } from '../../ui';
-import { Page } from './Page';
+import { ConsentRow, ConsentSheet, InfoBanner, ListRow, StatusBanner } from '../../ui';
+import { Group, Inset, Page } from './Page';
 import { useDataExport } from './hooks';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -78,32 +77,39 @@ export function PrivacyScreen() {
     <Page topBar={{ title: 'Privacy and data', leading: 'back', onLeading: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Main')) }}>
       <InfoBanner icon="verified_user">Each permission is separate. Turn one off and we stop using that data and delete what we hold.</InfoBanner>
 
-      <View>
-        <SectionHeader title="What you have allowed" />
+      <Group title="What you have allowed">
         {ROWS.map((r) => (
-          <ConsentRow
-            key={r.purpose}
-            icon={r.icon}
-            purpose={r.title}
-            subtitle={r.subtitle}
-            value={latest[r.purpose]?.granted === true}
-            onChange={(on) => (on ? void change(r.purpose, true) : setAsking(r))}
-          />
+          <Inset key={r.purpose}>
+            <ConsentRow
+              icon={r.icon}
+              purpose={r.title}
+              subtitle={r.subtitle}
+              value={latest[r.purpose]?.granted === true}
+              onChange={(on) => (on ? void change(r.purpose, true) : setAsking(r))}
+            />
+          </Inset>
         ))}
-      </View>
+      </Group>
 
-      <View>
-        <SectionHeader title="Your data" />
+      <Group title="Your data">
         <ListRow
           icon="download"
           title="Download my data"
           subtitle={exporter.busy ? 'Getting your data...' : exporter.done ? 'Ready. Choose where to save it.' : undefined}
           onPress={exporter.busy ? undefined : () => void exporter.start()}
         />
-        {exporter.message ? <StatusBanner variant="info" icon="cloud_off">{exporter.message}</StatusBanner> : null}
+        {exporter.message ? (
+          <Inset vertical>
+            <StatusBanner variant="info" icon="cloud_off">{exporter.message}</StatusBanner>
+          </Inset>
+        ) : null}
         <ListRow icon="description" title="Read the privacy notice" onPress={() => nav.navigate('Help', { open: 'privacy' })} />
+      </Group>
+
+      {/* Deleting is kept apart from the everyday rows: its own card, last, in the error colour. */}
+      <Group>
         <ListRow icon="delete" title="Delete my account and data" destructive onPress={() => nav.navigate('DeleteAccount')} />
-      </View>
+      </Group>
 
       <ConsentSheet
         visible={asking !== null}

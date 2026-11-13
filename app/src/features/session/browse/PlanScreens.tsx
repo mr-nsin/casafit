@@ -15,14 +15,13 @@ import {
   Icon,
   IconButton,
   InfoNote,
-  ListRow,
-  SectionLabel,
   SessionSegmentBar,
   StatTile,
   Text,
   TextButton,
   TonalButton,
   Touchable,
+  WeekStrip,
   curve,
   elevation,
   radius,
@@ -38,6 +37,9 @@ import {
   WEEKDAY_LONG,
   WEEKDAY_SHORT,
   answerRows,
+  completedDates,
+  dayIcon,
+  dayKindFor,
   dayTitle,
   daySub,
   parsePlanDayKey,
@@ -51,7 +53,7 @@ import {
   workSteps,
 } from './model';
 import { Page, useBackOrHome, useBrowseNav, type Nav } from './Page';
-import { MoveRow, ReadyMadePlanView } from './LibraryScreens';
+import { MoveRow, ReadyMadePlanView, typicalMoveId } from './LibraryScreens';
 
 function useStartDay(nav: Nav) {
   return (row: PlanDayRow | undefined) => {
@@ -101,6 +103,7 @@ export function WeekPlanScreen() {
   const stepGoal = data.profile?.stepGoal ?? 7000;
   const todayRow = rows.find((r) => r.dayIndex === clock.dayIndex);
   const weekLabel = `Week ${plan.weekNumber + shift}`;
+  const done = completedDates(data.logs, data.tz);
 
   return (
     <Page
@@ -116,9 +119,31 @@ export function WeekPlanScreen() {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <IconButton icon="chevron_left" label="Previous week" onPress={() => setShift((n) => n - 1)} disabled={!hasPrev} />
-        <Badge label={weekLabel} tone="pc" />
+        <Text variant="title" tabular style={{ flex: 1, textAlign: 'center' }}>
+          {weekLabel}
+        </Text>
         <IconButton icon="chevron_right" label="Next week" onPress={() => setShift((n) => n + 1)} disabled={!hasNext} />
-        {shift !== 0 ? <TextButton label="This week" onPress={() => setShift(0)} /> : null}
+      </View>
+      {shift !== 0 ? (
+        <View style={{ alignItems: 'center' }}>
+          <TextButton label="This week" onPress={() => setShift(0)} />
+        </View>
+      ) : null}
+      {/* The week at a glance. The cards below say the same in words, so screen readers skip the strip. */}
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <WeekStrip
+          days={dates.map((date, i) => {
+            const row = rows.find((r) => r.dayIndex === i);
+            const isToday = shift === 0 && i === clock.dayIndex;
+            const isDone = done.has(date);
+            return {
+              day: WEEKDAY_SHORT[weekdayIndex(date)]!,
+              kind: dayKindFor(row, { today: isToday, done: isDone }),
+              icon: isDone && !isToday ? 'check' : dayIcon(row),
+              height: 72,
+            };
+          })}
+        />
       </View>
       <Text color="osv" tabular>
         {summary.workouts} workouts {DOT} {summary.minutes} minutes{summary.mix ? ` ${DOT} ${summary.mix}` : ''}
@@ -133,16 +158,39 @@ export function WeekPlanScreen() {
           const full = WEEKDAY_LONG[weekdayIndex(date)]!;
           const title = dayTitle(row);
           const sub = daySub(row, isToday, stepGoal);
+          // Workout days show the move that takes most of the session. Rest, walk and stretch days have no picture.
+          const figure = row && row.kind === 'workout' ? typicalMoveId(workSteps(parseSession(row))) : undefined;
+          const quiet = !figure && !isToday;
           const open = () => (rest ? nav.navigate('HomeRest') : nav.navigate('Plan', { planDayId: planDayKey(row!.planWeek, row!.dayIndex) }));
           return (
             <View
               key={date}
-              style={{ flexDirection: 'row', alignItems: 'center', minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: isToday ? t.pc : t.c3, paddingLeft: space.l, paddingRight: space.xs, gap: space.m }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                minHeight: 80,
+                borderRadius: radius.xl,
+                ...curve,
+                // Today is apricot and the one raised card; workout days are peach; days off sit on the canvas with a hairline.
+                backgroundColor: isToday ? t.pc : quiet ? t.bg : t.c3,
+                borderWidth: 1,
+                borderColor: quiet ? t.olv : 'transparent',
+                padding: space.s,
+                gap: space.m,
+                ...(isToday ? elevation.card : {}),
+              }}
             >
-              <Text variant="labelStrong" color={isToday ? 'opc' : 'osv'} style={{ width: 32 }}>
-                {day}
-              </Text>
-              <Touchable label={`${full}: ${title}, ${sub}`} onPress={open} minSize={68} style={{ flex: 1, justifyContent: 'center' }}>
+              {figure ? (
+                <ExerciseVisual exerciseId={figure} size="tile" />
+              ) : (
+                <View style={{ width: 64, height: 64, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={dayIcon(row)} color={isToday ? 'opc' : 'osv'} />
+                </View>
+              )}
+              <Touchable label={`${full}: ${title}, ${sub}`} onPress={open} minSize={64} style={{ flex: 1, justifyContent: 'center' }}>
+                <Text variant="labelStrong" color={isToday ? 'opc' : 'osv'}>
+                  {day}
+                </Text>
                 <Text variant="title" color={isToday ? 'opc' : 'on'}>
                   {title}
                 </Text>
@@ -152,7 +200,7 @@ export function WeekPlanScreen() {
               </Touchable>
               {rest || isToday || past ? (
                 <View style={{ width: 48, alignItems: 'center' }}>
-                  <Icon name={rest ? 'bedtime' : 'chevron_right'} color={isToday ? 'opc' : 'osv'} />
+                  <Icon name="chevron_right" color={isToday ? 'opc' : 'osv'} />
                 </View>
               ) : (
                 <IconButton icon="swap_horiz" label={`Swap ${full}`} onPress={() => nav.navigate('Editor', { planDayId: planDayKey(row!.planWeek, row!.dayIndex) })} />
@@ -172,6 +220,15 @@ export function WeekPlanScreen() {
 
 // ---- Why ----
 
+/** A section heading on the Why page: Fraunces, one step under the page's opening line. */
+function WhyHeading({ title }: { title: string }) {
+  return (
+    <Text variant="headline" accessibilityRole="header" style={{ fontSize: 20, lineHeight: 26, marginTop: space.s }}>
+      {title}
+    </Text>
+  );
+}
+
 export function WhyScreen() {
   const nav = useBrowseNav();
   const back = useBackOrHome();
@@ -187,40 +244,55 @@ export function WhyScreen() {
       topBar={{ title: 'Why this plan', leading: 'back', onLeading: back }}
       footer={<FilledButton label="Got it" onPress={() => nav.navigate('WeekPlan')} />}
     >
-      <Text color="osv">Rules on your phone built this week from your answers. Nothing is guessed.</Text>
-      <SectionLabel title="What we used" />
-      <View style={{ gap: space.s }}>
-        {rows.map((r) => (
-          <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 64, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, paddingLeft: space.l, paddingRight: space.xs, gap: space.m }}>
-            <Icon name={r.icon} color="osv" />
+      <Text variant="headline">Rules on your phone built this week from your answers. Nothing is guessed.</Text>
+      <WhyHeading title="What we used" />
+      {/* One calm card: the four answers, each with its own Change link. */}
+      <Card tone="c3" style={{ paddingVertical: space.xs }}>
+        {rows.map((r, i) => (
+          <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 64, gap: space.m, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: t.olv }}>
+            <Icon name={r.icon} color="p" />
             <View style={{ flex: 1, paddingVertical: space.s }} accessible accessibilityLabel={`${r.label}: ${r.value}`}>
               <Text variant="label" color="osv">
                 {r.label}
               </Text>
               <Text>{r.value}</Text>
             </View>
-            <TextButton label="Change" onPress={() => nav.navigate(r.to)} accessibilityHint={`Change ${r.label.toLowerCase()}`} />
+            <TextButton label="Change" onPress={() => nav.navigate(r.to)} accessibilityHint={`Change ${r.label.toLowerCase()}`} style={{ paddingHorizontal: space.s }} />
           </View>
         ))}
-      </View>
+      </Card>
       {skipped.length ? (
         <>
-          <SectionLabel title="What we left out, and why" />
+          <WhyHeading title="What we left out, and why" />
           <View style={{ gap: space.s }}>
-            {skipped.map((s) => (
-              <ListRow
-                key={s.exerciseId}
-                icon="block"
-                title={s.name}
-                subtitle={`${reasonSentence(s.reason)} We left it out.`}
-                tone="c3"
-                onPress={() => nav.navigate('Lunge', { excludedExerciseId: s.exerciseId })}
-              />
-            ))}
+            {skipped.map((s) => {
+              const subtitle = `${reasonSentence(s.reason)} We left it out.`;
+              return (
+                <Touchable
+                  key={s.exerciseId}
+                  label={`${s.name}, ${subtitle}`}
+                  onPress={() => nav.navigate('Lunge', { excludedExerciseId: s.exerciseId })}
+                  minSize={72}
+                  spring={false}
+                  style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
+                >
+                  <ExerciseVisual exerciseId={s.exerciseId} size="row" />
+                  <View style={{ flex: 1 }}>
+                    <Text>{s.name}</Text>
+                    <Text variant="bodySmall" color="osv">
+                      {subtitle}
+                    </Text>
+                  </View>
+                  <View style={{ width: 40, alignItems: 'center' }}>
+                    <Icon name="chevron_right" color="osv" />
+                  </View>
+                </Touchable>
+              );
+            })}
           </View>
         </>
       ) : null}
-      <SectionLabel title="How it changes" />
+      <WhyHeading title="How it changes" />
       <InfoNote
         icon="autorenew"
         text="After each session you tell us how it felt. Too easy adds reps or a harder move next week. Too hard does the opposite."

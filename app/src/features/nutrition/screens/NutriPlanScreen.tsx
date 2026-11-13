@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { Card, FilledButton, IconButton, Tabs, Text, TopBar, space, useTokens } from '../../../ui';
+import { Card, FilledButton, IconButton, Tabs, Text, TopBar, curve, elevation, radius, space, useTokens } from '../../../ui';
 import type { NutritionProfile } from '../../../db/repositories';
 import { getNutritionDeps } from '../deps';
 import { Kcal, joinParts, useShowCalories, useTopInset } from '../guard';
@@ -67,40 +67,48 @@ export function NutriPlanScreen() {
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: topInset }}>
       <TopBar title="Your food plan" onLeading={() => nav.goBack()} trailing={[{ icon: 'tune', label: 'Change my answers', onPress: () => nav.navigate('NutriProfile') }]} />
       <ScrollView contentContainerStyle={{ padding: space.l, gap: space.l, paddingBottom: space.xxxl }}>
-        <Card tone="pc">
-          <View style={{ padding: space.l, gap: space.s }}>
+        {/* The daily target. Protein leads, so the card is complete with calories hidden. */}
+        <View style={{ backgroundColor: t.pc, borderRadius: radius.xxl, ...curve, ...elevation.card, padding: space.xl, gap: space.s }}>
+          <Text variant="title" color="opc">
+            {GOAL_LINE[profile.goal]}
+          </Text>
+          <Text variant="timer" color="opc" tabular style={{ fontSize: 56, lineHeight: 62 }}>
+            {profile.targetProteinG}
             <Text variant="title" color="opc">
-              {GOAL_LINE[profile.goal]}
+              {' g protein'}
             </Text>
-            <Kcal value={profile.targetKcal} variant="headline" color="opc" />
-            <Text variant="headline" color="opc" tabular>
-              {profile.targetProteinG} g protein
-            </Text>
-            <Text variant="bodySmall" color="opc">
-              {joinParts([profile.diet === 'veg' ? 'Vegetarian' : profile.diet === 'egg' ? 'Eggetarian' : profile.diet === 'jain' ? 'Jain' : 'Non-vegetarian', `${profile.mealsPerDay} meals`, profile.allergies.length ? `avoids ${profile.allergies.join(', ')}` : 'no allergies'])}
-            </Text>
-          </View>
-        </Card>
+          </Text>
+          <Kcal value={profile.targetKcal} variant="title" color="opc" />
+          <Text variant="bodySmall" color="opc" tabular>
+            {joinParts([profile.diet === 'veg' ? 'Vegetarian' : profile.diet === 'egg' ? 'Eggetarian' : profile.diet === 'jain' ? 'Jain' : 'Non-vegetarian', `${profile.mealsPerDay} meals`, profile.allergies.length ? `avoids ${profile.allergies.join(', ')}` : 'no allergies'])}
+          </Text>
+        </View>
 
         <Tabs scrollable items={DAYS.map((x) => ({ value: x, label: x }))} selected={day} onSelect={setDay} />
 
         {days[idx]!.map((s, si) => {
           const tt = slotTotals(content, s);
-          const text = s.items.map((i) => entryLine(content, i)).join(' + ') || 'Nothing suggested';
+          const lines = s.items.map((i) => entryLine(content, i));
           return (
-            <Card key={`${s.slot}-${si}`} tone="c3">
-              <View style={{ padding: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-                <View style={{ flex: 1, gap: space.xs }}>
-                  <Text variant="label" color="osv">
-                    {joinParts([SLOT_LABEL[s.slot], SLOT_TIME[s.slot]])}
-                  </Text>
-                  <Text>{text}</Text>
-                  <Text variant="bodySmall" color="osv" tabular>
-                    {joinParts([`${tt.proteinG} g protein`, show ? `${tt.kcal} kcal` : null])}
-                  </Text>
-                </View>
-                <IconButton icon="swap_horiz" label={`Swap ${SLOT_LABEL[s.slot].toLowerCase()}`} onPress={() => swap(si)} />
+            <Card key={`${s.slot}-${si}`} tone="c3" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+              <View style={{ flex: 1, gap: space.xs }}>
+                <Text variant="label" color="osv" tabular>
+                  {joinParts([SLOT_LABEL[s.slot], SLOT_TIME[s.slot]])}
+                </Text>
+                {lines.length > 0 ? (
+                  lines.map((line, li) => (
+                    <Text key={`${line}-${li}`} tabular>
+                      {line}
+                    </Text>
+                  ))
+                ) : (
+                  <Text>Nothing suggested</Text>
+                )}
+                <Text variant="bodySmall" color="osv" tabular>
+                  {joinParts([`${tt.proteinG} g protein`, show ? `${tt.kcal} kcal` : null])}
+                </Text>
               </View>
+              <IconButton icon="swap_horiz" label={`Swap ${SLOT_LABEL[s.slot].toLowerCase()}`} tone="tonal" onPress={() => swap(si)} />
             </Card>
           );
         })}

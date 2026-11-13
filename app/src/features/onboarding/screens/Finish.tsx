@@ -10,9 +10,7 @@ import { useOnboarding } from '../../../state/onboardingDraft';
 import { getRepositories } from '../../../state/storage';
 import {
   Badge,
-  BlobBackground,
   Card,
-  ChecklistItem,
   ExerciseVisual,
   FilledButton,
   ProgressRing,
@@ -20,14 +18,13 @@ import {
   StatusBanner,
   Text,
   TextButton,
-  TonalButton,
   WeekStrip,
   elevation,
   radius,
   space,
   useReducedMotion,
 } from '../../../ui';
-import { Layout, useOnboardingNav } from '../Layout';
+import { Checklist, Intro, Layout, useOnboardingNav } from '../Layout';
 import { buildAndSavePlan } from '../buildAndSave';
 import { getOnboardingDeps, todayKey } from '../deps';
 import { useVerifyOutcome } from '../flowState';
@@ -83,14 +80,23 @@ export function BuildingScreen() {
 
   const pct = failed ? 0 : Math.round((Math.min(stage, built ? STAGES : STAGES - 1) / STAGES) * 100);
   return (
-    <Layout
-      background={<BlobBackground variant="b" />}
-      footer={<TonalButton label="See my plan" disabled={!done} onPress={() => nav.replace('WeekOne')} />}
-    >
-      <View style={{ alignItems: 'center', gap: space.l, paddingTop: space.xxl }}>
-        <ProgressRing value={pct} max={100} size={224} stroke={12} a11yLabel={`Plan ${pct} percent built`} center={<Text variant="headline" tabular>{pct}</Text>} />
-        <Text variant="headline">Cooking up your week one</Text>
-        <Text color="osv">Rules on your phone build this, so it works offline.</Text>
+    <Layout footer={<FilledButton label="See my plan" disabled={!done} onPress={() => nav.replace('WeekOne')} />}>
+      <View style={{ alignItems: 'center', gap: space.xxl, paddingTop: space.xxxl }}>
+        {/* The one moving thing: a figure marching inside the ring while the plan is built. */}
+        <ProgressRing
+          value={pct}
+          max={100}
+          size={224}
+          stroke={10}
+          a11yLabel={`Plan ${pct} percent built`}
+          center={
+            <View style={{ alignItems: 'center', gap: space.xs }}>
+              <ExerciseVisual exerciseId="march_in_place" px={96} playing={!done && !failed} />
+              <Text variant="title" tabular>{pct}</Text>
+            </View>
+          }
+        />
+        <Intro center title="Cooking up your week one" lead="Rules on your phone build this, so it works offline." />
       </View>
       {failed ? (
         <>
@@ -102,7 +108,7 @@ export function BuildingScreen() {
           }} />
         </>
       ) : (
-        rows.map((r, i) => <ChecklistItem key={r} label={r} state={i < stage ? 'done' : i === stage ? 'active' : 'pending'} />)
+        <Checklist rows={rows.map((r, i) => ({ label: r, state: i < stage ? 'done' : i === stage ? 'active' : 'pending' }))} />
       )}
     </Layout>
   );
