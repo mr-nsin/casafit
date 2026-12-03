@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CasaFit.Application\CasaFit.Application.csproj" />
+    <ProjectReference Include="..\..\src\CasaFit.Infrastructure\CasaFit.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- Shared with app/ (Jest): see shared/fixtures/identifiers.json -->
+    <Content Include="..\..\..\shared\fixtures\identifiers.json" Link="fixtures\identifiers.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

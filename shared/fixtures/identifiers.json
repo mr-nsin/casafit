@@ -1,0 +1,29 @@
+{
+  "$comment": "Test vectors for identifier normalisation. Consumed by app/src/state/auth.test.ts (Jest, against shared/src/identifiers.ts) and by CasaFit.UnitTests (xUnit, against CasaFit.Application). A case has either \"expected\" or \"rejected\": true. Add a case here, never in one runtime only.",
+  "phone": [
+    { "name": "10-digit Indian number gets +91", "input": "9876543210", "expected": "+919876543210" },
+    { "name": "E.164 is kept", "input": "+14155551234", "expected": "+14155551234" },
+    { "name": "spaces are stripped", "input": "98765 43210", "expected": "+919876543210" },
+    { "name": "brackets and dashes are stripped", "input": "(987) 654-3210", "expected": "+919876543210" },
+    { "name": "plus number with separators", "input": "+91 98765-43210", "expected": "+919876543210" },
+    { "name": "non-Indian plus number", "input": "+44 20 7946 0958", "expected": "+442079460958" },
+    { "name": "too short is rejected", "input": "12345", "rejected": true },
+    { "name": "11 digits without plus is rejected", "input": "98765432101", "rejected": true },
+    { "name": "empty is rejected", "input": "", "rejected": true }
+  ],
+  "email": [
+    { "name": "Gmail dots and plus-tag are stripped", "input": "P.R.I.Y.A+promo@gmail.com", "expected": "priya@gmail.com" },
+    { "name": "non-Gmail dots are kept", "input": "a.b+promo@example.com", "expected": "a.b@example.com" },
+    { "name": "trimmed and lower-cased", "input": "  Foo@Example.COM  ", "expected": "foo@example.com" },
+    { "name": "Gmail dots without plus-tag", "input": "first.last@gmail.com", "expected": "firstlast@gmail.com" },
+    { "name": "only the first plus-tag segment is kept", "input": "a+b+c@example.com", "expected": "a@example.com" },
+    { "name": "mailinator is rejected", "input": "x@mailinator.com", "rejected": true },
+    { "name": "disposable domain check is case-insensitive", "input": "Y@YOPMAIL.com", "rejected": true },
+    { "name": "guerrillamail is rejected", "input": "x@guerrillamail.com", "rejected": true },
+    { "name": "10minutemail is rejected", "input": "x@10minutemail.com", "rejected": true },
+    { "name": "temp-mail is rejected", "input": "x@temp-mail.org", "rejected": true },
+    { "name": "no @ is rejected", "input": "no-at-sign", "rejected": true },
+    { "name": "empty local part is rejected", "input": "@example.com", "rejected": true },
+    { "name": "empty domain is rejected", "input": "user@", "rejected": true }
+  ]
+}

@@ -23,10 +23,13 @@ app/android/
 app/ios/
 app/web-build/
 
-# Prisma
-api/prisma/*.db
-api/prisma/migrations/dev.db
-
 # Logs
 *.log
 pnpm-debug.log*
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+api/**/TestResults/

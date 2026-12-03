@@ -1,23 +1,22 @@
 import { normaliseEmail, normalisePhoneE164 } from '@casafit/shared';
+// The same vectors run against the C# implementation in api/ (CasaFit.UnitTests).
+import fixtures from '../../../shared/fixtures/identifiers.json';
 
-describe('identifier normalisation', () => {
-  it('normalises Indian 10-digit phones to E.164', () => {
-    expect(normalisePhoneE164('9876543210')).toBe('+919876543210');
-  });
+type Vector = { name: string; input: string; expected?: string; rejected?: boolean };
 
-  it('keeps E.164 phones as they are', () => {
-    expect(normalisePhoneE164('+14155551234')).toBe('+14155551234');
+function run(label: string, vectors: Vector[], normalise: (input: string) => string) {
+  describe(label, () => {
+    it.each(vectors)('$name', ({ input, expected, rejected }) => {
+      if (rejected) {
+        expect(() => normalise(input)).toThrow();
+      } else {
+        expect(normalise(input)).toBe(expected);
+      }
+    });
   });
+}
 
-  it('strips Gmail dots and plus-tags', () => {
-    expect(normaliseEmail('P.R.I.Y.A+promo@gmail.com')).toBe('priya@gmail.com');
-  });
-
-  it('keeps non-Gmail dots', () => {
-    expect(normaliseEmail('a.b+promo@example.com')).toBe('a.b@example.com');
-  });
-
-  it('rejects disposable domains', () => {
-    expect(() => normaliseEmail('x@mailinator.com')).toThrow();
-  });
+describe('identifier normalisation (shared/fixtures/identifiers.json)', () => {
+  run('phone', fixtures.phone, (v) => normalisePhoneE164(v));
+  run('email', fixtures.email, (v) => normaliseEmail(v));
 });
