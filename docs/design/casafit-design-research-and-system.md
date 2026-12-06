@@ -246,3 +246,46 @@ Acceptance for each step: runs on the Android emulator, screenshot compared with
 - X search: `https://x.com/search?q=fitness%20app%20ui%20animation&f=top`
 - Play Store IDs: Fitify `com.fitifyworkouts.bodyweight.workoutapp`, NTC `com.nike.ntc`, Peloton `com.onepeloton.callisto`, Centr `com.centr.app`, Fitbod `com.fitbod.fitbod`, Down Dog `com.downdogapp`, Home Workout `homeworkout.homeworkouts.noequipment`, AbMaxxing `com.puranjanics.abmaxxing`, Absix `app.absix.app`.
 - App Store: AbMaxx `https://apps.apple.com/app/id6757769125`.
+
+## 12. Figma board and redesign spec (2026-12-06)
+
+Figma file: https://www.figma.com/design/vuNUJHCsHyrXuakWM6LoLI (name: "CasaFit Redesign – Design System and Key Screens"). It holds the light-theme colour variables (`CasaFit/Colour`, 22 roles, named like the Material roles in `app/src/ui/tokens.ts`) and six 390 x 844 frames. Every fill is bound to a variable. Fonts are Fraunces SemiBold for display and Plus Jakarta Sans for UI, as in the code.
+
+| Frame | Node | What changed against the current app |
+|---|---|---|
+| Home | `2:2` | Greeting plus one question ("Ready for 15 minutes?"). Seven-day strip with done, today and upcoming states. One hero card for today: session name, the 2 / 11 / 2 minute bar, one Start button. Then focus chips, steps ring and food tile. Bottom nav with filled pill for the active tab. |
+| Onboarding question | `2:108` | Progress bar and back button on top, one 32 px question, large option cards with an icon and a clear selected state, a pinned Continue button, and "No account needed yet" under it. |
+| Onboarding level question | `2:159` | Fitness-level questions show the move itself (looping `ExerciseVisual`) with a muscle tag, then four answers in a 2 x 2 grid. Borrowed from Fitify. |
+| Player | `3:2` | Phase chip ("Work, move 4 of 11"), session bar with the work segment filling, a large move stage, move name, one cue line, 72 px timer, a big pause button between previous and next. |
+| Rest | `3:54` | A breathing orb holds the countdown. "Up next" card with a thumbnail. "Add 15 seconds" and "Skip rest". |
+| Session complete | `3:92` | Check mark, "Nice work, Asha.", three stat tiles, the week strip with today ticked, Done as the single main action. |
+
+### 12.1 Decisions
+
+1. Keep the Wave 1 palette (cream, terracotta, chartreuse). The redesign is layout, hierarchy and motion, not new colours.
+2. One primary action per screen. A second action is always a quiet tonal button.
+3. Add one type token, `question`: Fraunces SemiBold 32/38, used for onboarding questions and the player move name.
+4. Question screens always show progress and a way back. Answers are cards, not radio lists. Follow-up questions appear under the answer.
+5. Move visuals appear wherever a move is named: level questions, player, rest "up next", library.
+6. No before/after photos, no body scoring, no all-caps labels (see section 4.1).
+7. Icons: Lucide at 1.75 px stroke, as chosen in section 6.4. The Figma icons are Lucide paths.
+
+### 12.2 Mapping to code (where to build)
+
+| Screen | Where | Reuse |
+|---|---|---|
+| Home | `app/src/features/session/browse/HomeScreen.tsx` (800 lines, split it while rebuilding) | `WeekStrip`, `ProgressRing`, `SessionSegmentBar`, `Card`, `FilledButton` already exist in `app/src/ui` |
+| Onboarding | `app/src/features/onboarding/Layout.tsx` and `screens/` | `selection.tsx` for option cards, `progress.tsx` for the bar |
+| Player, rest, complete | `app/src/features/session/screens/` (`StageScreen`, `RestScreen`, `CompleteScreen`) | `ExerciseVisual`, `useMotion`, `haptics` |
+| Tokens | `app/src/ui/tokens.ts` | add `question` to `type`; nothing else changes |
+
+Build order: tokens, then Home, then onboarding question and level question, then player, rest and complete. Run `pnpm install` at the repo root first; this worktree had no `node_modules`, so none of the code in this section has been typechecked.
+
+### 12.3 Limits
+
+- The Figma plan is Starter, which allows one variable mode. Dark values are in `tokens.ts`; add a Dark mode in Figma when the plan allows it.
+- Screens not yet drawn in Figma: Library, body-part list, Food, Steps, Progress, Learn, Settings, form check, paywall. Follow the same rules and components.
+- The squat figure in Figma is a stand-in for the animated `ExerciseVisual`. Real art and motion come from the code assets.
+- Icons in Figma are plain vector paths, not bound to colour variables.
+- Canva was not used. Nothing in the design needed layout or brand assets that Figma could not do. A Canva brand kit exists (`kAG0PV32ZVQ`) if marketing assets are wanted later.
+- App code was not changed in this pass.
