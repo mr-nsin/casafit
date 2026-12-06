@@ -60,7 +60,7 @@ export function GoalsScreen() {
       }
     >
       <ProgressBar value={50} label="Step 1 of 2" />
-      <Text variant="headline">What do you want?</Text>
+      <Text variant="question" accessibilityRole="header">What do you want?</Text>
       <SectionLabel title="Your goal" />
       <ChoiceCard icon="accessibility_new" label="Stay fit, full body" selected={draft.goal === 'stay_fit'} onPress={() => void update({ goal: 'stay_fit' })} />
       <ChoiceCard icon="gps_fixed" label="Train specific body parts" selected={draft.goal === 'body_part'} onPress={() => void update({ goal: 'body_part' })} />
@@ -130,7 +130,7 @@ export function AboutScreen() {
       }
     >
       <ProgressBar value={100} label="Step 2 of 2" />
-      <Text variant="headline">About you</Text>
+      <Text variant="question" accessibilityRole="header">About you</Text>
       <HeightInput
         valueCm={draft.heightCm}
         optional

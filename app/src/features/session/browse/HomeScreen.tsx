@@ -191,7 +191,7 @@ function TodayCard({ row, doneToday, resumeShown, onStart }: { row: PlanDayRow; 
                 {label}
               </Text>
             </View>
-            <Text variant="display" color="opc" accessibilityLabel={`Today's session: ${dayTitle(row)}`}>
+            <Text variant="headline" color="opc" accessibilityLabel={`Today's session: ${dayTitle(row)}`}>
               {dayTitle(row)}
             </Text>
           </View>
@@ -210,7 +210,7 @@ function TodayCard({ row, doneToday, resumeShown, onStart }: { row: PlanDayRow; 
           </>
         ) : null}
         <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
-          <FilledButton label={buttonLabel} leadingIcon={row.kind === 'walk' ? 'directions_walk' : 'play_arrow'} onPress={press} style={{ flex: 1 }} />
+          <FilledButton label={buttonLabel} leadingIcon={row.kind === 'walk' ? 'directions_walk' : 'play_arrow'} onPress={press} style={{ flex: 1, minHeight: 56 }} />
           {hasSession ? (
             <>
               <IconButton icon="swap_horiz" label="Swap today's session" tone="tonal" size={56} onPress={() => nav.navigate('Editor')} />

@@ -64,6 +64,7 @@ export const MIN_TAP = 44;
 export const type = {
   display: { face: 'display', fontSize: 40, lineHeight: 46, fontWeight: '600', letterSpacing: -0.6 },
   timer: { face: 'ui', fontSize: 72, lineHeight: 78, fontWeight: '800', letterSpacing: -1.5 },
+  question: { face: 'display', fontSize: 32, lineHeight: 38, fontWeight: '600', letterSpacing: -0.4 },
   headline: { face: 'display', fontSize: 26, lineHeight: 32, fontWeight: '600', letterSpacing: -0.2 },
   title: { face: 'ui', fontSize: 18, lineHeight: 24, fontWeight: '600' },
   body: { face: 'ui', fontSize: 16, lineHeight: 24, fontWeight: '500' },
