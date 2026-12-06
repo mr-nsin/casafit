@@ -56,7 +56,15 @@ describe('first run, three styles, a health flag', () => {
     for (const s of ['Normal', 'Dance', 'Yoga']) await tap(s);
     await waitFor(() => expect(screen.getByLabelText('Next: about you').props.accessibilityState.disabled).toBe(false));
     await tap('Next: about you');
+    expect(lastNav()).toBe('Level');
+    await view.unmount();
+
+    // Level: pick an answer
+    view = await render(<R.Level.component />);
+    await tap('On and off');
+    await tap('Continue');
     expect(lastNav()).toBe('About');
+    expect(useOnboarding.getState().draft.experience).toBe('on_and_off');
     await view.unmount();
 
     // About: pick a flag, four days, a knee note

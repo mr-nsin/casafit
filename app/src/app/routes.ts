@@ -20,6 +20,7 @@ export const rootRouteLanes: Record<Exclude<RootRouteName, 'Main'>, Lane> = {
   Offline: 'onboarding',
   WelcomeBack: 'onboarding',
   Goals: 'onboarding',
+  Level: 'onboarding',
   About: 'onboarding',
   Mix: 'onboarding',
   Health: 'onboarding',
@@ -110,7 +111,7 @@ export const tabIcons: Record<TabRouteName, 'sports-gymnastics' | 'restaurant' |
  */
 export const implementedRootRoutes = [
   // onboarding
-  'Splash', 'Welcome', 'Age', 'Verify', 'Offline', 'WelcomeBack', 'Goals', 'About', 'Mix',
+  'Splash', 'Welcome', 'Age', 'Verify', 'Offline', 'WelcomeBack', 'Goals', 'Level', 'About', 'Mix',
   'Health', 'Building', 'WeekOne',
   // session
   'HomeRest', 'WeekPlan', 'Why', 'Library', 'BodyPart', 'Plan', 'Editor', 'Picker', 'Parts', 'Lunge', 'Exercise', 'CheckIn',

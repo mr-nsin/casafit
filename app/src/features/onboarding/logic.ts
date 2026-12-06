@@ -50,10 +50,11 @@ export const GENDER_OPTIONS: { value: Sex; label: string }[] = [
   { value: 'woman', label: 'Female' },
   { value: 'other', label: 'Other' },
 ];
-export const EXPERIENCE_OPTIONS: { value: Experience; label: string }[] = [
-  { value: 'new', label: 'New' },
-  { value: 'on_and_off', label: 'On and off' },
-  { value: 'regular', label: 'Regular' },
+/** Level question answers: the stored value, the card title and a plain-words line. */
+export const EXPERIENCE_CARDS: { value: Experience; label: string; hint: string }[] = [
+  { value: 'new', label: 'Just starting', hint: 'New to exercise, or a long break' },
+  { value: 'on_and_off', label: 'On and off', hint: 'I move some weeks and not others' },
+  { value: 'regular', label: 'Already regular', hint: 'I train most weeks' },
 ];
 export const PAIN_OPTIONS: { value: PainArea | 'none'; label: string }[] = [
   { value: 'none', label: 'None' },

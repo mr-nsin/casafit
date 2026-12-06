@@ -139,6 +139,8 @@ export const scenarios: Scenario[] = [
   sc('WelcomeBack', 'returning user', { world: { plan: true }, setup: () => useVerifyOutcome.getState().set({ masked: 'p***@gmail.com', provider: 'google' } as never) }),
   sc('Goals', 'empty', { world: { plan: false }, setup: () => fillDraft({ goal: null, styles: [] }) }),
   sc('Goals', 'body part goal', { world: { plan: false }, setup: () => fillDraft({ goal: 'body_part', bodyParts: ['core'] }) }),
+  sc('Level', 'unanswered', { world: { plan: false } }),
+  sc('Level', 'answered', { world: { plan: false }, setup: () => fillDraft({ experience: 'regular' }) }),
   sc('About', 'filled', { world: { plan: false }, setup: () => fillDraft() }),
   sc('About', 'empty', { world: { plan: false } }),
   sc('Mix', 'three styles', { world: { plan: false }, setup: () => fillDraft({ styles: ['normal', 'yoga', 'dance'] }) }),

@@ -146,6 +146,7 @@ function strip(opts: {
         return {
           day,
           kind,
+          height: 68,
           icon: isDone && !isToday ? 'check' : dayIcon(row),
           a11yLabel: `${full}${isToday ? ', today' : ''}: ${what}`,
           onPress: () => {

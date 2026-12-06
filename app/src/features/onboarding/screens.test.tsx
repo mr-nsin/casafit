@@ -129,7 +129,7 @@ describe('WelcomeBack', () => {
 describe('Goals', () => {
   it('needs a goal and a style, hides parts until specific, caps parts at two', async () => {
     await render(<GoalsScreen />);
-    expect(screen.getByText('1 of 2')).toBeTruthy();
+    expect(screen.getByText('1 of 3')).toBeTruthy();
     expect(screen.queryByLabelText('Arms')).toBeNull();
     await press('Train specific body parts');
     await press('Normal');
@@ -141,7 +141,7 @@ describe('Goals', () => {
     expect(draft().bodyParts).toEqual(['arms', 'core']);
     await waitFor(() => expect(screen.getByLabelText('Next: about you').props.accessibilityState.disabled).toBe(false));
     await press('Next: about you');
-    expect(mockNav.navigate).toHaveBeenCalledWith('About');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Level');
   });
   it('drops body parts when switching to stay fit', async () => {
     await useOnboarding.getState().update({ goal: 'body_part', bodyParts: ['core'], styles: ['yoga'] });
@@ -155,7 +155,7 @@ describe('About', () => {
   it('goes to Building with no flags and Health with a flag, and no consent tick here', async () => {
     await useOnboarding.getState().update({ styles: ['normal'] });
     await render(<AboutScreen />);
-    expect(screen.getByText('2 of 2')).toBeTruthy();
+    expect(screen.getByText('3 of 3')).toBeTruthy();
     expect(screen.queryByLabelText(/health data consent/i)).toBeNull();
     await press('Build my plan');
     await waitFor(() => expect(mockNav.navigate).toHaveBeenCalledWith('Building'));

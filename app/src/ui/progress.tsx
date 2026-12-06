@@ -289,9 +289,11 @@ export function DayPill({ day, kind, icon, caption, height = 88, onPress, a11yLa
   const isToday = kind === 'today';
   // Today is terracotta, upcoming days solid peach, rest and done days canvas with a hairline.
   // No dashed borders: the icon and caption say what kind of day it is.
-  const quiet = kind === 'rest' || kind === 'active-rest' || kind === 'done';
-  const bg = isToday ? t.p : quiet ? t.bg : t.c3;
-  const fg: ColorKey = isToday ? 'op' : quiet ? 'osv' : 'on';
+  const isDone = kind === 'done';
+  const quiet = kind === 'rest' || kind === 'active-rest';
+  // Done days wear the chartreuse container with a check; text on it is always espresso.
+  const bg = isToday ? t.p : isDone ? t.tc : quiet ? t.bg : t.c3;
+  const fg: ColorKey = isToday ? 'op' : isDone ? 'otc' : quiet ? 'osv' : 'on';
   const desc = `${day}${caption ? `, ${caption}` : ''}${isToday ? ', today' : ''}`;
   const style = {
     flex: 1,

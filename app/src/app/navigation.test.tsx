@@ -19,7 +19,7 @@ import { implementedRootRoutes, rootRouteLanes, tabIcons, tabRouteLanes } from '
 // Every route named in docs/plans/implementation.md section 1, minus the three
 // that live in tabs or on the Main container (Home, Nutrition, Progress).
 const sectionOneRoutes = [
-  'Splash', 'Welcome', 'Age', 'Verify', 'Offline', 'WelcomeBack', 'Goals', 'About', 'Mix',
+  'Splash', 'Welcome', 'Age', 'Verify', 'Offline', 'WelcomeBack', 'Goals', 'Level', 'About', 'Mix',
   'Health', 'Building', 'WeekOne',
   'HomeRest', 'WeekPlan', 'Why', 'Library', 'BodyPart', 'Plan', 'Player', 'Rest', 'Paused',
   'EndSession', 'Editor', 'Picker', 'Parts', 'Lunge', 'Complete', 'Yoga', 'Dance', 'Desk',

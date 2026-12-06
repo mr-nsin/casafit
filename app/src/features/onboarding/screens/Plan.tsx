@@ -33,7 +33,6 @@ import { Layout, useBack, useOnboardingNav } from '../Layout';
 import { getOnboardingDeps } from '../deps';
 import {
   BODY_PART_OPTIONS,
-  EXPERIENCE_OPTIONS,
   HEALTH_OPTIONS,
   MAX_BODY_PARTS,
   PAIN_OPTIONS,
@@ -54,12 +53,12 @@ export function GoalsScreen() {
   const toggle = <T extends string>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   return (
     <Layout
-      topBar={{ leading: nav.canGoBack() ? 'back' : 'none', onLeading: back, stepLabel: '1 of 2' }}
+      topBar={{ leading: nav.canGoBack() ? 'back' : 'none', onLeading: back, stepLabel: '1 of 3' }}
       footer={
-        <FilledButton label="Next: about you" trailingIcon="arrow_forward" disabled={!canContinueGoals(draft)} onPress={() => nav.navigate('About')} />
+        <FilledButton label="Next: about you" trailingIcon="arrow_forward" disabled={!canContinueGoals(draft)} onPress={() => nav.navigate('Level')} />
       }
     >
-      <ProgressBar value={50} label="Step 1 of 2" />
+      <ProgressBar value={33} label="Step 1 of 3" />
       <Text variant="question" accessibilityRole="header">What do you want?</Text>
       <SectionLabel title="Your goal" />
       <ChoiceCard icon="accessibility_new" label="Stay fit, full body" selected={draft.goal === 'stay_fit'} onPress={() => void update({ goal: 'stay_fit' })} />
@@ -109,7 +108,7 @@ export function GoalsScreen() {
 
 export function AboutScreen() {
   const nav = useOnboardingNav();
-  const back = useBack('Goals');
+  const back = useBack('Level');
   const { draft, update } = useOnboarding();
   const [hError, setHError] = useState<string | undefined>();
   const [wError, setWError] = useState<string | undefined>();
@@ -119,7 +118,7 @@ export function AboutScreen() {
 
   return (
     <Layout
-      topBar={{ leading: 'back', onLeading: back, stepLabel: '2 of 2' }}
+      topBar={{ leading: 'back', onLeading: back, stepLabel: '3 of 3' }}
       footer={
         <FilledButton
           label={next === 'Building' ? 'Build my plan' : 'Continue'}
@@ -129,7 +128,7 @@ export function AboutScreen() {
         />
       }
     >
-      <ProgressBar value={100} label="Step 2 of 2" />
+      <ProgressBar value={100} label="Step 3 of 3" />
       <Text variant="question" accessibilityRole="header">About you</Text>
       <HeightInput
         valueCm={draft.heightCm}
@@ -153,13 +152,6 @@ export function AboutScreen() {
       />
       <SectionLabel title="Gender" />
       <SegmentedControl label="Gender" options={GENDER_OPTIONS} value={(draft.sex ?? '') as never} onChange={(v) => void update({ sex: v })} />
-      <SectionLabel title="Training experience" />
-      <SegmentedControl
-        label="Training experience"
-        options={EXPERIENCE_OPTIONS}
-        value={(draft.experience ?? '') as never}
-        onChange={(v) => void update({ experience: v })}
-      />
       <SliderField label="Days a week" min={3} max={7} unit="days" value={draft.daysPerWeek} onChange={(v) => void update({ daysPerWeek: v as OnboardingDraft['daysPerWeek'] })} />
       <SectionLabel title="Any pain or past injury?" />
       <ChipGroup

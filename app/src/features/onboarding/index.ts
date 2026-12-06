@@ -7,14 +7,15 @@ import type { NativeStackNavigationOptions } from '@react-navigation/native-stac
 import { AgeScreen, SplashScreen, WelcomeScreen } from './screens/Entry';
 import { OfflineScreen, VerifyScreen, WelcomeBackScreen } from './screens/Verify';
 import { AboutScreen, GoalsScreen, HealthScreen, MixScreen } from './screens/Plan';
+import { LevelScreen } from './screens/Level';
 import { BuildingScreen, WeekOneScreen } from './screens/Finish';
 
 export { SplashScreen, WelcomeScreen, AgeScreen, VerifyScreen, OfflineScreen, WelcomeBackScreen };
-export { GoalsScreen, AboutScreen, MixScreen, HealthScreen, BuildingScreen, WeekOneScreen };
+export { GoalsScreen, LevelScreen, AboutScreen, MixScreen, HealthScreen, BuildingScreen, WeekOneScreen };
 
 export type OnboardingRouteName =
   | 'Splash' | 'Welcome' | 'Age' | 'Verify' | 'Offline' | 'WelcomeBack'
-  | 'Goals' | 'About' | 'Mix' | 'Health' | 'Building' | 'WeekOne';
+  | 'Goals' | 'Level' | 'About' | 'Mix' | 'Health' | 'Building' | 'WeekOne';
 
 export interface OnboardingRouteEntry {
   component: ComponentType<any>;
@@ -32,6 +33,7 @@ export const onboardingRoutes: Record<OnboardingRouteName, OnboardingRouteEntry>
   Offline: { component: OfflineScreen, options: plain },
   WelcomeBack: { component: WelcomeBackScreen, options: locked },
   Goals: { component: GoalsScreen, options: plain },
+  Level: { component: LevelScreen, options: plain },
   About: { component: AboutScreen, options: plain },
   Mix: { component: MixScreen, options: plain },
   Health: { component: HealthScreen, options: plain },

@@ -25,6 +25,7 @@ export type RootStackParamList = {
   Offline: undefined;
   WelcomeBack: undefined;
   Goals: undefined;
+  Level: undefined;
   About: undefined;
   Mix: undefined;
   Health: undefined;
