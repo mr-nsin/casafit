@@ -128,7 +128,7 @@ export function StageScreen({ variant, route }: { variant: Variant; route: Sessi
           exerciseId={step.exerciseId}
           playing={playing}
         />
-        <Text variant="headline" accessibilityRole="header" style={{ textAlign: 'center' }}>
+        <Text variant="question" accessibilityRole="header" style={{ textAlign: 'center' }}>
           {step.name}
         </Text>
 
