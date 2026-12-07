@@ -43,7 +43,7 @@ import {
 
 const MAX_TRIES = 3;
 
-type Props = { route?: { params?: { email?: string } } };
+type Props = { route?: { params?: { email?: string; saveFirst?: boolean } } };
 type Working = 'email' | SocialProvider | 'dev' | null;
 
 export function VerifyScreen({ route }: Props) {
@@ -91,6 +91,8 @@ export function VerifyScreen({ route }: Props) {
     // The stack is reset so Back never returns to sign-in (D4).
     const hasPlan = hasRepositories() && !!(await getRepositories().plan.get());
     const adult = useOnboarding.getState().draft.confirmed18;
+    // Signing in after the plan is built just saves it: go home. A plan made before sign-in is kept.
+    if (route?.params?.saveFirst && hasPlan) return nav.reset({ index: 0, routes: [{ name: 'Main' }] });
     const name = r.isNewAccount ? (adult ? 'Goals' : 'Age') : hasPlan ? 'WelcomeBack' : adult ? 'Goals' : 'Age';
     nav.reset({ index: 0, routes: [{ name }] });
   }
@@ -214,7 +216,7 @@ export function VerifyScreen({ route }: Props) {
       }
     >
       <Text variant="headline" accessibilityRole="header">
-        {email ? 'Check your email' : 'Sign in or create an account'}
+        {email ? 'Check your email' : route?.params?.saveFirst ? 'Save your plan' : 'Sign in or create an account'}
       </Text>
 
       {!auth.configured ? (
@@ -223,7 +225,9 @@ export function VerifyScreen({ route }: Props) {
         </StatusBanner>
       ) : !email ? (
         <>
-          <Text color="osv">We email you a 6-digit code. There is no password to remember.</Text>
+          <Text color="osv">
+            {route?.params?.saveFirst ? 'Your week one is ready. ' : ''}We email you a 6-digit code. There is no password to remember.
+          </Text>
           <TextField
             label="Email address"
             value={raw}

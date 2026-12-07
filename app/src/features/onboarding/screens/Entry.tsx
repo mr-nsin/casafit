@@ -38,6 +38,7 @@ export function SplashScreen() {
       let hasPlan = false;
       if (hasRepositories()) hasPlan = !!(await getRepositories().plan.get().catch(() => null));
       if (!alive) return;
+      if (!session && hasPlan) return nav.reset({ index: 0, routes: [{ name: 'Verify', params: { saveFirst: true } }] });
       const name = !session ? 'Welcome' : hasPlan ? 'Main' : 'Goals';
       nav.reset({ index: 0, routes: [{ name }] });
     };
@@ -117,12 +118,12 @@ export function AgeScreen() {
         <FilledButton
           label="Continue"
           disabled={!ok}
-          onPress={() => nav.navigate(useAuth.getState().session ? 'Goals' : 'Verify')}
+          onPress={() => nav.navigate('Goals')}
         />
       }
     >
       <Text variant="headline">CasaFit is for adults</Text>
-      <Text color="osv">We need to confirm your age before we make your account.</Text>
+      <Text color="osv">We need to confirm your age before we build your plan.</Text>
       <SelectField label="Year of birth" valueLabel={draft.birthYear ? String(draft.birthYear) : undefined} onPress={() => setOpen(true)} />
       <CheckboxRow checked={draft.confirmed18} onChange={(v) => void update({ confirmed18: v })} label="I confirm I am 18 or older." />
       {under ? (

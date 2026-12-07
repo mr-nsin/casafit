@@ -2,7 +2,7 @@
 // One decision for today, then optional paths. Everything is read locally.
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Animated, ScrollView, View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 import type { PlanDayRow } from '../../../db/repositories';
@@ -18,6 +18,7 @@ import {
   Icon,
   IconButton,
   ListRow,
+  PhotoCard,
   ProgressBar,
   ProgressRing,
   SessionSegmentBar,
@@ -28,6 +29,7 @@ import {
   WeekStrip,
   curve,
   elevation,
+  photoFor,
   radius,
   space,
   useEntrance,
@@ -147,7 +149,8 @@ function strip(opts: {
           day,
           kind,
           height: 68,
-          icon: isDone && !isToday ? 'check' : dayIcon(row),
+          icon: isDone && !isToday ? 'check' : undefined,
+          caption: isDone && !isToday ? undefined : String(Number(date.slice(8, 10))),
           a11yLabel: `${full}${isToday ? ', today' : ''}: ${what}`,
           onPress: () => {
             if (row && isToday && row.kind !== 'rest') nav.navigate('Plan', { planDayId: planDayKey(row.planWeek, row.dayIndex) });
@@ -166,9 +169,12 @@ function TodayCard({ row, doneToday, resumeShown, onStart }: { row: PlanDayRow; 
   const nav = useBrowseNav();
   const enter = useEntrance({ duration: 400 });
   const focused = useScreenFocused();
+  const t = useTokens();
   const session = parseSession(row);
   // The picture is the session's first work move.
   const firstMove = workSteps(session)[0]?.exerciseId;
+  const todayPhoto = photoFor(firstMove);
+  const moves = [...new Set(workSteps(session).map((s) => s.exerciseId))].slice(0, 4);
   const mins = phaseMinutes(session);
   const hasSession = !!session;
   const label = doneToday ? 'Done today' : resumeShown ? 'Today, or start fresh' : 'Today';
@@ -183,23 +189,50 @@ function TodayCard({ row, doneToday, resumeShown, onStart }: { row: PlanDayRow; 
       style={{ opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}
     >
       <Card tone="pc" style={{ gap: space.l, ...elevation.card }} radiusSize={radius.xxl}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.l }}>
-          {hasSession ? <ExerciseVisual exerciseId={firstMove} size="card" playing={focused} /> : null}
-          <View style={{ flex: 1, gap: space.xs }}>
-            <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-              <Icon name={doneToday ? 'check_circle' : 'today'} size={20} color="opc" />
-              <Text variant="label" color="opc">
-                {label}
-              </Text>
+        {hasSession && todayPhoto ? (
+          <PhotoCard photo={todayPhoto} style={{ height: 176, padding: space.m, alignItems: 'flex-start', justifyContent: 'flex-start' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: t.el, borderRadius: radius.round, paddingHorizontal: space.m, paddingVertical: space.xs }}>
+              <Icon name={doneToday ? 'check_circle' : 'today'} size={16} color="p" />
+              <Text variant="labelStrong" color="on">{label}</Text>
             </View>
-            <Text variant="headline" color="opc" accessibilityLabel={`Today's session: ${dayTitle(row)}`}>
+          </PhotoCard>
+        ) : hasSession ? (
+          <View style={{ height: 232, borderRadius: radius.xl, ...curve, backgroundColor: t.c1, overflow: 'hidden', padding: space.l, justifyContent: 'space-between' }}>
+            <View style={{ position: 'absolute', right: -24, bottom: -8 }}>
+              <ExerciseVisual exerciseId={firstMove} px={210} playing={focused} tone="c1" style={{ borderWidth: 0, backgroundColor: 'transparent' }} />
+            </View>
+            <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: t.el, borderRadius: radius.round, paddingHorizontal: space.m, paddingVertical: space.xs }}>
+              <Icon name={doneToday ? 'check_circle' : 'today'} size={16} color="p" />
+              <Text variant="labelStrong" color="on">{label}</Text>
+            </View>
+            <View style={{ width: '58%', gap: space.xs }}>
+              <Text variant="headline" color="on" accessibilityRole="header" accessibilityLabel={`Today's session: ${dayTitle(row)}`}>
+                {dayTitle(row)}
+              </Text>
+              <Text variant="bodySmall" color="osv">{sessionMeta(session, row.style)}</Text>
+            </View>
+          </View>
+        ) : (
+          <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+            <Icon name={doneToday ? 'check_circle' : 'today'} size={20} color="opc" />
+            <Text variant="label" color="opc">{label}</Text>
+          </View>
+        )}
+        {!hasSession || todayPhoto ? (
+          <>
+            <Text variant="headline" color="opc" accessibilityRole="header" accessibilityLabel={`Today's session: ${dayTitle(row)}`}>
               {dayTitle(row)}
             </Text>
-          </View>
-        </View>
-        <Text color="opc">{hasSession ? sessionMeta(session, row.style) : row.kind === 'walk' ? 'Easy pace, no equipment' : 'Optional, no equipment'}</Text>
+            <Text color="opc">{hasSession ? sessionMeta(session, row.style) : row.kind === 'walk' ? 'Easy pace, no equipment' : 'Optional, no equipment'}</Text>
+          </>
+        ) : null}
         {hasSession ? (
           <>
+            <View style={{ flexDirection: 'row', gap: space.s }} accessibilityLabel="Moves in this session">
+              {moves.map((id) => (
+                <ExerciseVisual key={id} exerciseId={id} px={64} tone="el" style={{ borderRadius: radius.l }} />
+              ))}
+            </View>
             <SessionSegmentBar warm={mins.warm} work={mins.work} cool={mins.cool} height={36} onTonal />
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <TextButton label="Warm-up" onPress={() => nav.navigate('Parts', { part: 'warmup' })} />
@@ -231,7 +264,7 @@ function ResumeCard({ resume, onResume, onDiscard }: { resume: Resume; onResume:
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <Icon name="pause_circle" size={20} color="osc" />
         <Text variant="label" color="osc">
-          Paused session
+          Paused session {DOT} kept for 24 hours
         </Text>
       </View>
       <Text variant="title" color="osc" accessibilityRole="header">
@@ -245,9 +278,6 @@ function ResumeCard({ resume, onResume, onDiscard }: { resume: Resume; onResume:
         <FilledButton label="Resume" leadingIcon="play_arrow" onPress={onResume} style={{ flex: 1 }} />
         <TextButton label="Discard" onPress={onDiscard} />
       </View>
-      <Text variant="bodySmall" color="osc">
-        We keep it for 24 hours. Discarding does not affect your week.
-      </Text>
     </Card>
   );
 }
@@ -312,23 +342,35 @@ function MythCard() {
   );
 }
 
-function Tile({ exerciseId, title, meta, onPress, width }: { exerciseId: string | undefined; title: string; meta: string; onPress: () => void; width: number }) {
+const TILE_TINTS = [
+  { bg: 'pc', fg: 'opc' },
+  { bg: 'tc', fg: 'otc' },
+  { bg: 'sc', fg: 'osc' },
+] as const;
+
+/** Ready-made plan card: tinted, title and meta on the left, the move picture on the right. */
+function Tile({ planId, exerciseId, title, meta, onPress, width, tint = 0 }: { planId?: string; exerciseId: string | undefined; title: string; meta: string; onPress: () => void; width?: number; tint?: number }) {
   const t = useTokens();
+  const tone = TILE_TINTS[tint % TILE_TINTS.length]!;
+  // A list row: pastel thumbnail, name and length, a round go button.
   return (
     <Touchable
       label={`${title}, ${meta}`}
       onPress={onPress}
       minSize={44}
-      style={{ width, minHeight: 148, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, padding: space.l, gap: space.m, justifyContent: 'space-between' }}
+      style={{ width, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.edge, padding: space.s, gap: space.m, flexDirection: 'row', alignItems: 'center', ...elevation.card }}
     >
-      <ExerciseVisual exerciseId={exerciseId} size="tile" />
-      <View style={{ gap: 2 }}>
-        <Text variant="labelStrong" numberOfLines={2}>
+      <ExerciseVisual exerciseId={exerciseId} px={72} tone={tone.bg} style={{ borderRadius: radius.l }} />
+      <View style={{ flex: 1, gap: space.xs }}>
+        <Text variant="title" numberOfLines={1}>
           {title}
         </Text>
-        <Text variant="label" color="osv" numberOfLines={1}>
+        <Text variant="bodySmall" color="osv" numberOfLines={1}>
           {meta}
         </Text>
+      </View>
+      <View style={{ width: 44, height: 44, borderRadius: radius.round, backgroundColor: t[tone.bg], alignItems: 'center', justifyContent: 'center', marginRight: space.xs }}>
+        <Icon name="play_arrow" size={22} color={tone.fg} />
       </View>
     </Touchable>
   );
@@ -379,91 +421,75 @@ function BodyPartGrid({ focus }: { focus: string[] }) {
   );
 }
 
-function TodaySoFar({ today, stepGoal }: { today: string; stepGoal: number }) {
+type RingCell = { label: string; a11y: string; onPress: () => void; value: number; max: number; tone: 'p' | 't' | 's'; center: string; caption: string; sub?: string };
+
+function RingTile({ cell }: { cell: RingCell }) {
+  return (
+    <Touchable label={cell.a11y} onPress={cell.onPress} minSize={104} style={{ flex: 1, alignItems: 'center', gap: space.xs, paddingVertical: space.s }}>
+      <ProgressRing
+        value={cell.value}
+        max={cell.max}
+        size={76}
+        stroke={8}
+        tone={cell.tone}
+        a11yLabel={cell.caption}
+        center={<Text variant="title" tabular>{cell.center}</Text>}
+      />
+      <Text variant="labelStrong">{cell.caption}</Text>
+      {cell.sub ? <Text variant="label" color="osv" tabular>{cell.sub}</Text> : null}
+    </Touchable>
+  );
+}
+
+function TodaySoFar({ today, stepGoal, weekDone, weekTotal }: { today: string; stepGoal: number; weekDone: number; weekTotal: number }) {
   const t = useTokens();
   const nav = useBrowseNav();
   const showCalories = useShowCalories();
   const extras = useTodayExtras(today);
   const { steps, food } = extras;
+  const protein = extras.proteinTargetG ?? 0;
+  const cells: RingCell[] = [
+    {
+      label: 'Sessions',
+      a11y: `${weekDone} of ${weekTotal} sessions this week`,
+      onPress: () => nav.navigate('WeekPlan'),
+      value: weekDone,
+      max: weekTotal,
+      tone: 'p',
+      center: `${weekDone}/${weekTotal}`,
+      caption: 'Sessions',
+      sub: 'this week',
+    },
+    {
+      label: 'Steps',
+      a11y: steps ? `${formatCount(steps.steps)} of ${formatCount(stepGoal)} steps, ${steps.briskMinutes} brisk minutes` : 'Count your steps',
+      onPress: () => nav.navigate('Steps'),
+      value: steps?.steps ?? 0,
+      max: stepGoal,
+      tone: 't',
+      center: steps ? formatCount(steps.steps) : '-',
+      caption: 'Steps',
+      sub: steps ? `of ${formatCount(stepGoal)}` : 'Tap to count',
+    },
+    {
+      label: 'Protein',
+      a11y: food ? `Food, ${Math.round(food.proteinG)} grams protein` : 'Food, log a meal',
+      onPress: () => nav.navigate('Main', { screen: 'Nutrition' }),
+      value: food?.proteinG ?? 0,
+      max: protein,
+      tone: 's',
+      center: food ? `${Math.round(food.proteinG)}g` : '-',
+      caption: 'Protein',
+      sub: !food ? 'Log a meal' : showCalories ? `${formatCount(food.kcal)} kcal` : protein ? `of ${protein} g` : 'Calories hidden',
+    },
+  ];
   return (
     <View style={{ gap: space.s }}>
       <SectionRow title="Today so far" />
-      <View style={{ flexDirection: 'row', gap: space.s }}>
-        {steps ? (
-          <Touchable
-            label={`${formatCount(steps.steps)} of ${formatCount(stepGoal)} steps, ${steps.briskMinutes} brisk minutes`}
-            onPress={() => nav.navigate('Steps')}
-            minSize={104}
-            style={{ flex: 1, minHeight: 112, borderRadius: radius.xl, ...curve, backgroundColor: t.tc, padding: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}
-          >
-            <ProgressRing value={steps.steps} max={stepGoal} size={56} stroke={6} tone="otc" a11yLabel={`${formatCount(steps.steps)} of ${formatCount(stepGoal)} steps`} />
-            <View style={{ flex: 1 }}>
-              <Text variant="headline" color="otc" tabular>
-                {formatCount(steps.steps)}
-              </Text>
-              <Text variant="label" color="otc">
-                of {formatCount(stepGoal)} steps
-              </Text>
-              <Text variant="label" color="otc" tabular>
-                {steps.briskMinutes} brisk min
-              </Text>
-            </View>
-          </Touchable>
-        ) : (
-          <Touchable
-            label="Count your steps"
-            onPress={() => nav.navigate('Steps')}
-            minSize={104}
-            style={{ flex: 1, minHeight: 112, borderRadius: radius.xl, ...curve, backgroundColor: t.tc, padding: space.l, gap: space.s, justifyContent: 'center' }}
-          >
-            <Icon name="directions_walk" color="otc" />
-            <Text variant="labelStrong" color="otc">
-              Count your steps
-            </Text>
-          </Touchable>
-        )}
-        <Touchable
-          label={food ? `Food, ${Math.round(food.proteinG)} grams protein` : 'Food, log a meal'}
-          onPress={() => nav.navigate('Main', { screen: 'Nutrition' })}
-          minSize={104}
-          style={{ flex: 1, minHeight: 112, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, padding: space.l, justifyContent: 'space-between' }}
-        >
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text variant="label" color="osv">
-              Food
-            </Text>
-            <View style={{ width: 32, height: 32, borderRadius: radius.round, backgroundColor: t.p, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="add" size={20} color="op" />
-            </View>
-          </View>
-          {food ? (
-            <View style={{ gap: space.xs }}>
-              {showCalories ? (
-                <Text variant="headline" tabular>
-                  {formatCount(food.kcal)}
-                  <Text variant="label" color="osv"> kcal</Text>
-                </Text>
-              ) : (
-                <Text variant="headline" tabular>
-                  {Math.round(food.proteinG)}
-                  <Text variant="label" color="osv">{extras.proteinTargetG ? ` of ${extras.proteinTargetG} g protein` : ' g protein'}</Text>
-                </Text>
-              )}
-              {showCalories ? (
-                <Text variant="label" color="osv" tabular>
-                  {Math.round(food.proteinG)}
-                  {extras.proteinTargetG ? ` of ${extras.proteinTargetG}` : ''} g protein
-                </Text>
-              ) : (
-                <Text variant="label" color="osv">
-                  Calories hidden
-                </Text>
-              )}
-            </View>
-          ) : (
-            <Text variant="labelStrong">Log a meal</Text>
-          )}
-        </Touchable>
+      <View style={{ flexDirection: 'row', borderRadius: radius.xxl, ...curve, backgroundColor: t.c3, padding: space.s }}>
+        {cells.map((c) => (
+          <RingTile key={c.label} cell={c} />
+        ))}
       </View>
       {!showCalories ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, backgroundColor: t.sc, borderRadius: radius.l, ...curve, paddingLeft: space.l, minHeight: 48 }}>
@@ -626,27 +652,27 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
         />
       ) : null}
       <TodayCard row={row} doneToday={doneToday} resumeShown={resumeOffered} onStart={start} />
+      <TodaySoFar today={clock.today} stepGoal={data.profile?.stepGoal ?? 7000} weekDone={workouts.filter((r) => done.has(clock.dates[r.dayIndex]!)).length} weekTotal={workouts.length} />
       <SectionRow title="Ready-made plans" action="See all" onAction={() => nav.navigate('Library')} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s }} style={{ marginHorizontal: -space.l }} testID="ready-made">
-        <View style={{ width: space.s }} />
-        {READY_MADE.filter((p) => isSafePlan(loadContent(), p.id, contentFlags(data.profile))).map((p) => (
+      <View style={{ gap: space.s }} testID="ready-made">
+        {READY_MADE.filter((p) => isSafePlan(loadContent(), p.id, contentFlags(data.profile))).map((p, i) => (
           <Tile
             key={p.id}
+            planId={p.id}
+            tint={i}
             exerciseId={typicalMoveId(loadContent().plan(p.id)?.work)}
             title={p.title}
             meta={p.meta}
-            width={156}
+            width={undefined}
             onPress={() => openReadyMade(nav, p.id, data)}
           />
         ))}
-        <View style={{ width: space.s }} />
-      </ScrollView>
+      </View>
       <SectionRow title="Train a body part" />
       <Text variant="bodySmall" color="osv">
         {plan.bodyParts.length ? 'Shaded: your focus' : 'Pick one for a quick session'}
       </Text>
       <BodyPartGrid focus={plan.bodyParts} />
-      <TodaySoFar today={clock.today} stepGoal={data.profile?.stepGoal ?? 7000} />
       <MythCard />
     </Page>
   );

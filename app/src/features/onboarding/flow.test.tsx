@@ -44,11 +44,8 @@ describe('first run, three styles, a health flag', () => {
     await tap('I confirm I am 18 or older.');
     await waitFor(() => expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false));
     await tap('Continue');
-    expect(lastNav()).toBe('Verify');
+    expect(lastNav()).toBe('Goals');
     await view.unmount();
-
-    // Verify is covered in verify.test.tsx; it resets the stack to Goals once signed in.
-    useAuth.setState({ session: fakeSession() });
 
     // Goals
     view = await render(<R.Goals.component />);
@@ -111,7 +108,8 @@ describe('first run, three styles, a health flag', () => {
     await render(<R.WeekOne.component />);
     await act(async () => void jest.advanceTimersByTime(10));
     expect(screen.getByText('Your plan is ready')).toBeTruthy();
-    await tap("Start today's session");
-    expect(mockNav.reset).toHaveBeenLastCalledWith({ index: 1, routes: [{ name: 'Main' }, { name: 'Player' }] });
+    // Signed out: the plan is built, and sign-in is now the step that saves it.
+    await tap('Save my plan');
+    expect(mockNav.navigate).toHaveBeenLastCalledWith('Verify', { saveFirst: true });
   });
 });

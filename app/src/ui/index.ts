@@ -17,3 +17,5 @@ export * from './ExerciseVisual';
 export * from './exercisePoses';
 export * from './haptics';
 export * from './session';
+export * from './PhotoCard';
+export * from './exercisePhotos';

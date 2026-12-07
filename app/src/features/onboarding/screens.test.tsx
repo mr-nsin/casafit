@@ -77,7 +77,7 @@ describe('Age', () => {
     await press('I confirm I am 18 or older.');
     await waitFor(() => expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false));
     await press('Continue');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Verify');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Goals');
   });
   it('shows the under-18 message and keeps Continue off', async () => {
     await useOnboarding.getState().update({ birthYear: 2015, confirmed18: true });
@@ -85,7 +85,7 @@ describe('Age', () => {
     expect(screen.getByText(/we cannot make an account/)).toBeTruthy();
     expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(true);
   });
-  it('skips Verify when already signed in', async () => {
+  it('goes to Goals whether or not signed in', async () => {
     useAuth.setState({ session: fakeSession() });
     await useOnboarding.getState().update({ birthYear: 1990, confirmed18: true });
     await render(<AgeScreen />);
@@ -323,6 +323,10 @@ describe('Building and WeekOne', () => {
     await render(<WeekOneScreen />);
     await act(async () => void jest.advanceTimersByTime(10));
     expect(screen.getByText('Week one')).toBeTruthy();
+    // Signed out, both buttons go to sign-in first.
+    await press('Save my plan');
+    expect(mockNav.navigate).toHaveBeenLastCalledWith('Verify', { saveFirst: true });
+    await act(async () => void useAuth.setState({ session: fakeSession() }));
     // 27 Oct 2026 is a Tuesday: the strip starts on Tue and ends on Mon.
     expect(screen.getByLabelText('Tue, Today, today')).toBeTruthy();
     expect(screen.getByLabelText(/^Mon/)).toBeTruthy();

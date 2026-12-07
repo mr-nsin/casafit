@@ -35,7 +35,7 @@ The app no longer follows the Material 3 look above; `project/m3-*.dc.html` are 
 - Type: Fraunces for headings, Plus Jakarta Sans for UI and all numbers (tabular), Noto Sans Devanagari for Hindi. Use the `Text` variants; never set a font family or weight in a screen.
 - Icons: Lucide through the kit's `Icon`, stroke 1.75. Selected state is a tint and a pill, not a filled icon. No dumbbell.
 - Press: the kit's `Touchable` only (spring and haptics built in). No `TouchableOpacity`.
-- Exercises and workouts always show an `ExerciseVisual`.
+- Exercises and workouts show an `ExerciseVisual`. Home and plan cards may show an original home-workout photo instead (`PhotoCard`, `app/src/ui/exercisePhotos.ts`, files in `app/assets/photos`); the player and exercise pages keep the animated figure. Photos are no equipment, warm light, AI-generated or owned, never scraped.
 - Unchanged: 12 px minimum, 44 px targets, focus rings, sentence case, one motion moment per screen, reduced motion, plain copy, hideable calories, never shame, the 2/11/2 session shape, dark camera screens.
 - Gates, from `app/`: `npm run lint`, `npm test`, `npm run audit`.
 

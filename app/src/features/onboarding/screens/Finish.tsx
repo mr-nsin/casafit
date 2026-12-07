@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import type { OnboardingDraft, PlanDayRow } from '../../../db/repositories';
 import type { PlanDay, SessionPlan } from '../../../engine';
 import { addDays, parseDate } from '../../../engine';
+import { useAuth } from '../../../state/auth';
 import { useOnboarding } from '../../../state/onboardingDraft';
 import { getRepositories } from '../../../state/storage';
 import {
@@ -115,6 +116,7 @@ export function WeekOneScreen() {
   const nav = useOnboardingNav();
   const plan = useVerifyOutcome((s) => s.plan);
   const fellBack = useVerifyOutcome((s) => s.fellBackToNormal);
+  const signedIn = useAuth((s) => !!s.session);
   const [rows, setRows] = useState<PlanDayRow[]>([]);
   const deps = getOnboardingDeps();
   const start = todayKey(deps.now());
@@ -138,7 +140,13 @@ export function WeekOneScreen() {
   const skipped = plan?.skipped ?? [];
   const why = plan?.why.map((w) => w.text).join(' ') ?? 'Built from your answers, on this phone.';
 
+  const needsAccount = () => {
+    if (useAuth.getState().session) return false;
+    nav.navigate('Verify', { saveFirst: true });
+    return true;
+  };
   const startToday = () => {
+    if (needsAccount()) return;
     const day = plan?.days[0] as PlanDay | undefined;
     const route = day?.session ? deps.startToday(day) : null;
     nav.reset({ index: route ? 1 : 0, routes: route ? [{ name: 'Main' }, { name: route }] : [{ name: 'Main' }] });
@@ -149,8 +157,8 @@ export function WeekOneScreen() {
       topBar={{ leading: 'none' }}
       footer={
         <>
-          <FilledButton label="Start today's session" leadingIcon="play_arrow" onPress={startToday} />
-          <TextButton label="Look around first" onPress={() => nav.reset({ index: 0, routes: [{ name: 'Main' }] })} />
+          <FilledButton label={signedIn ? "Start today's session" : 'Save my plan'} leadingIcon="play_arrow" onPress={startToday} />
+          <TextButton label="Look around first" onPress={() => { if (!needsAccount()) nav.reset({ index: 0, routes: [{ name: 'Main' }] }); }} />
         </>
       }
     >

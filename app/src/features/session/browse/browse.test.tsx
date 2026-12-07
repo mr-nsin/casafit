@@ -253,10 +253,10 @@ describe('Home, training day', () => {
     await db.repos.food.add({ id: 'f1', loggedOn: today, meal: 'lunch', foodId: 'dal', unit: 'katori', portions: 1, snapshot: { kcal: 1240, proteinG: 52, packVersion: 1 }, createdAt: 1 });
     await render(<HomeScreen />);
     expect(await screen.findByText('4,820')).toBeTruthy();
-    expect(screen.getByText('of 7,000 steps')).toBeTruthy();
-    expect(screen.getByText('12 brisk min')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText(/^1,240/)).toBeTruthy());
-    expect(screen.getByText(/52/)).toBeTruthy();
+    expect(screen.getByText('of 7,000')).toBeTruthy();
+    expect(screen.getByLabelText(/12 brisk minutes/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('1,240 kcal')).toBeTruthy());
+    expect(screen.getByText('52g')).toBeTruthy();
     expect(screen.queryByText('Calories hidden')).toBeNull();
   });
 
@@ -328,7 +328,7 @@ describe('Home, resume', () => {
     expect(screen.getByText(/Push 15 · 3 of 15 min done/)).toBeTruthy();
     expect(screen.getByLabelText('Start fresh')).toBeTruthy();
     expect(screen.getByText('Today, or start fresh')).toBeTruthy();
-    expect(screen.getByText('We keep it for 24 hours. Discarding does not affect your week.')).toBeTruthy();
+    expect(screen.getByText(/Paused session · kept for 24 hours/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Resume'));
     expect(mockNav.navigate).toHaveBeenCalledWith('Paused');
   });
