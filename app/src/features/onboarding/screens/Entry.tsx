@@ -14,6 +14,7 @@ import {
   IconBadge,
   ProgressBar,
   RadioList,
+  Rise,
   SelectField,
   StatusBanner,
   Text,
@@ -90,14 +91,18 @@ export function WelcomeScreen() {
       }
     >
       <View accessible accessibilityLabel="CasaFit" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
-        <Image
-          source={LOGO}
-          accessibilityIgnoresInvertColors
-          style={{ width: 144, height: 144, borderRadius: radius.xxl }}
-        />
-        <Text variant="display" style={{ textAlign: 'center' }}>
-          CasaFit
-        </Text>
+        <Rise>
+          <Image
+            source={LOGO}
+            accessibilityIgnoresInvertColors
+            style={{ width: 144, height: 144, borderRadius: radius.xxl }}
+          />
+        </Rise>
+        <Rise index={3}>
+          <Text variant="display" style={{ textAlign: 'center' }}>
+            CasaFit
+          </Text>
+        </Rise>
       </View>
     </Layout>
   );

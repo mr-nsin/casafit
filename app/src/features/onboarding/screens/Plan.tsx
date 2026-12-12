@@ -14,12 +14,13 @@ import {
   ChoiceCard,
   CheckboxRow,
   FilledButton,
-  ProgressBar,
   SectionLabel,
   SegmentedControl,
   HeightInput,
   WeightInput,
   SliderField,
+  Rise,
+  StepBar,
   Stepper,
   StatusBanner,
   StatusCard,
@@ -46,6 +47,9 @@ import {
   nextAfterMix,
 } from '../logic';
 
+/** One colour per workout style, used wherever the three appear together. */
+const STYLE_TONE: Record<Style, 'sc' | 'pc' | 'tc'> = { normal: 'sc', dance: 'pc', yoga: 'tc' };
+
 export function GoalsScreen() {
   const nav = useOnboardingNav();
   const back = useBack();
@@ -58,11 +62,15 @@ export function GoalsScreen() {
         <FilledButton label="Next: about you" trailingIcon="arrow_forward" disabled={!canContinueGoals(draft)} onPress={() => nav.navigate('Level')} />
       }
     >
-      <ProgressBar value={33} label="Step 1 of 3" />
+      <StepBar step={1} of={3} />
       <Text variant="question" accessibilityRole="header">What do you want?</Text>
       <SectionLabel title="Your goal" />
-      <ChoiceCard icon="accessibility_new" label="Stay fit, full body" selected={draft.goal === 'stay_fit'} onPress={() => void update({ goal: 'stay_fit' })} />
-      <ChoiceCard icon="gps_fixed" label="Train specific body parts" selected={draft.goal === 'body_part'} onPress={() => void update({ goal: 'body_part' })} />
+      <Rise index={1}>
+        <ChoiceCard icon="accessibility_new" label="Stay fit, full body" selected={draft.goal === 'stay_fit'} onPress={() => void update({ goal: 'stay_fit' })} />
+      </Rise>
+      <Rise index={2}>
+        <ChoiceCard icon="gps_fixed" label="Train specific body parts" selected={draft.goal === 'body_part'} onPress={() => void update({ goal: 'body_part' })} />
+      </Rise>
       {draft.goal === 'body_part' ? (
         <>
           <SectionLabel title="Which body parts?" hint="Up to 2" />
@@ -84,17 +92,18 @@ export function GoalsScreen() {
       ) : null}
       <SectionLabel title="What do you enjoy?" hint="One, two or all three" />
       <View style={{ flexDirection: 'row', gap: space.s }}>
-        {STYLE_OPTIONS.map((o) => (
-          <View key={o.value} style={{ flex: 1 }}>
+        {STYLE_OPTIONS.map((o, i) => (
+          <Rise key={o.value} index={3 + i} style={{ flex: 1 }}>
             <ChoiceCard
               icon={o.icon}
               label={o.label}
               size="tile"
               role="checkbox"
+              tone={STYLE_TONE[o.value]}
               selected={draft.styles.includes(o.value)}
               onPress={() => void update({ styles: toggle<Style>(draft.styles, o.value) })}
             />
-          </View>
+          </Rise>
         ))}
       </View>
       <Text variant="bodySmall" color="osv">
@@ -128,7 +137,7 @@ export function AboutScreen() {
         />
       }
     >
-      <ProgressBar value={100} label="Step 3 of 3" />
+      <StepBar step={3} of={3} />
       <Text variant="question" accessibilityRole="header">About you</Text>
       <HeightInput
         valueCm={draft.heightCm}
@@ -190,7 +199,6 @@ export function MixScreen() {
   }, []);
   const total = mixTotal(draft.mix, styles);
   const t = useTokens();
-  const tones: Record<Style, string> = { normal: t.sc, dance: t.pc, yoga: t.tc };
   return (
     <Layout
       topBar={{ leading: 'back', onLeading: back, title: 'Choose your mix' }}
@@ -201,7 +209,7 @@ export function MixScreen() {
       {STYLE_OPTIONS.map((o) => {
         const n = draft.mix[o.value] ?? 0;
         return (
-          <View key={o.value} style={{ minHeight: 88, borderRadius: radius.xl, backgroundColor: tones[o.value], padding: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+          <View key={o.value} style={{ minHeight: 88, borderRadius: radius.xl, backgroundColor: t[STYLE_TONE[o.value]], padding: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}>
             <View style={{ flex: 1 }}>
               <Text variant="title">{o.label}</Text>
               <Text variant="bodySmall" color="osv">{o.blurb}</Text>

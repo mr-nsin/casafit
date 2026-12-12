@@ -205,7 +205,7 @@ export function Tabs<V extends string>({
   );
 }
 
-/** Icon + label card (goal cards 96 high, style tiles 112 high). */
+/** Icon + label card (goal cards 96 high, style tiles 128 high). `tone` colours it at rest; selected adds a ring and a check. */
 export function ChoiceCard({
   icon,
   label,
@@ -213,6 +213,7 @@ export function ChoiceCard({
   onPress,
   size = 'card',
   role = 'radio',
+  tone = 'c3',
 }: {
   icon: IconName;
   label: string;
@@ -220,9 +221,11 @@ export function ChoiceCard({
   onPress: () => void;
   size?: 'card' | 'tile';
   role?: 'radio' | 'checkbox';
+  tone?: 'c3' | 'pc' | 'sc' | 'tc';
 }) {
   const t = useTokens();
   const tile = size === 'tile';
+  const fg = tone === 'tc' ? 'otc' : 'on';
   return (
     <Touchable
       role={role}
@@ -231,9 +234,12 @@ export function ChoiceCard({
       checked={role === 'checkbox' ? selected : undefined}
       onPress={onPress}
       style={{
-        height: tile ? 112 : 96,
-        borderRadius: radius.xl,
-        backgroundColor: selected ? t.pc : t.c3,
+        minHeight: tile ? 128 : 96,
+        borderRadius: radius.xxl,
+        borderCurve: 'continuous',
+        backgroundColor: t[tone],
+        borderWidth: 2,
+        borderColor: selected ? t.p : 'transparent',
         padding: space.l,
         flexDirection: tile ? 'column' : 'row',
         alignItems: 'center',
@@ -241,11 +247,17 @@ export function ChoiceCard({
         gap: space.m,
       }}
     >
-      <Icon name={icon} size={tile ? 32 : 28} color={selected ? 'opc' : 'osv'} />
-      <Text variant="title" color={selected ? 'opc' : 'on'} style={{ flex: tile ? undefined : 1, fontSize: 16 }}>
+      <View style={{ width: 52, height: 52, borderRadius: radius.round, backgroundColor: selected ? t.p : t.el, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={26} color={selected ? 'op' : 'p'} />
+      </View>
+      <Text variant="title" color={fg} style={{ flex: tile ? undefined : 1, fontSize: 16 }}>
         {label}
       </Text>
-      {selected && !tile ? <Icon name="check_circle" color="opc" /> : null}
+      {selected ? (
+        <View style={tile ? { position: 'absolute', top: space.s, right: space.s } : undefined}>
+          <Icon name="check_circle" size={tile ? 20 : 24} color="p" />
+        </View>
+      ) : null}
     </Touchable>
   );
 }
