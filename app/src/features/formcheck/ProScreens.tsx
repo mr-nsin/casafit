@@ -260,7 +260,7 @@ function SkeletonCard() {
   return <View style={{ minHeight: 76, borderRadius: radius.xl, ...curve, backgroundColor: t.c3 }} />;
 }
 
-/** One line of the Paywall's benefit list: a terracotta icon, the benefit, and one plain sentence. */
+/** One line of the Paywall's benefit list: a sage icon, the benefit, and one plain sentence. */
 function Benefit({ icon, title, body, first }: { icon: IconName; title: string; body: string; first?: boolean }) {
   const t = useTokens();
   return (
@@ -278,7 +278,7 @@ function Benefit({ icon, title, body, first }: { icon: IconName; title: string; 
 
 /**
  * A plan on the Paywall, as a radio card. Both states are solid surfaces, so the card never
- * depends on a hairline; the chosen one adds a terracotta outline and a check.
+ * depends on a hairline; the chosen one adds a sage outline and a check.
  */
 function PlanOption({ title, price, caption, badge, selected, onSelect }: { title: string; price: string; caption?: string; badge?: string; selected: boolean; onSelect: () => void }) {
   const t = useTokens();

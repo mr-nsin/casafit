@@ -456,13 +456,6 @@ describe('Picker', () => {
     await fireEvent.press(scrim[0]!);
     expect(mockNav.goBack).toHaveBeenCalledTimes(2);
   });
-
-  it('Home swap and tune buttons reach the editor for today', async () => {
-    await seedPlan(db);
-    await render(<HomeScreen />);
-    await fireEvent.press(await screen.findByLabelText("Swap today's session"));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Editor');
-  });
 });
 
 describe('Parts', () => {

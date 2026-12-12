@@ -7,7 +7,17 @@ import { useMotion } from './useMotion';
 import { useTokens } from './useTokens';
 
 /** Linear progress. `value` 0..100; undefined = indeterminate. */
-export function ProgressBar({ value, label, height = 8, tone = 'p' }: { value?: number; label: string; height?: number; tone?: ColorKey }) {
+export function ProgressBar({
+  value,
+  label,
+  height = 8,
+  tone = 'p',
+}: {
+  value?: number;
+  label: string;
+  height?: number;
+  tone?: ColorKey;
+}) {
   const t = useTokens();
   const { reduced, timing, loop } = useMotion();
   const [anim] = useState(() => new Animated.Value(value === undefined ? 0 : value / 100));
@@ -24,7 +34,9 @@ export function ProgressBar({ value, label, height = 8, tone = 'p' }: { value?: 
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
-      accessibilityValue={value === undefined ? undefined : { min: 0, max: 100, now: Math.round(value) }}
+      accessibilityValue={
+        value === undefined ? undefined : { min: 0, max: 100, now: Math.round(value) }
+      }
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={{ height, borderRadius: height / 2, backgroundColor: t.sv, overflow: 'hidden' }}
     >
@@ -33,8 +45,21 @@ export function ProgressBar({ value, label, height = 8, tone = 'p' }: { value?: 
           height,
           borderRadius: height / 2,
           backgroundColor: t[tone],
-          width: value === undefined ? barW : anim.interpolate({ inputRange: [0, 1], outputRange: [0, width] }),
-          transform: value === undefined ? [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [0, width * 0.7] }) }] : undefined,
+          width:
+            value === undefined
+              ? barW
+              : anim.interpolate({ inputRange: [0, 1], outputRange: [0, width] }),
+          transform:
+            value === undefined
+              ? [
+                  {
+                    translateX: anim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0, width * 0.7],
+                    }),
+                  },
+                ]
+              : undefined,
         }}
       />
     </View>
@@ -54,7 +79,16 @@ export type RingProps = {
 };
 
 /** Circular progress ring (ProgressRing, StepRing, TimerRing, ScoreRing). */
-export function ProgressRing({ value, max, size = 192, stroke = 16, tone = 'p', a11yLabel, center, role = 'progressbar' }: RingProps) {
+export function ProgressRing({
+  value,
+  max,
+  size = 192,
+  stroke = 16,
+  tone = 'p',
+  a11yLabel,
+  center,
+  role = 'progressbar',
+}: RingProps) {
   const t = useTokens();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -64,7 +98,9 @@ export function ProgressRing({ value, max, size = 192, stroke = 16, tone = 'p', 
       accessible
       accessibilityRole={role}
       accessibilityLabel={a11yLabel}
-      accessibilityValue={role === 'progressbar' ? { min: 0, max, now: Math.min(max, Math.max(0, value)) } : undefined}
+      accessibilityValue={
+        role === 'progressbar' ? { min: 0, max, now: Math.min(max, Math.max(0, value)) } : undefined
+      }
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
     >
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
@@ -88,22 +124,57 @@ export function ProgressRing({ value, max, size = 192, stroke = 16, tone = 'p', 
 }
 export const StepRing = ProgressRing;
 export const ScoreRing = ProgressRing;
-export function TimerRing({ remainingMs, totalMs, size = 240, ...rest }: Omit<RingProps, 'value' | 'max' | 'role'> & { remainingMs: number; totalMs: number }) {
-  return <ProgressRing {...rest} size={size} value={totalMs - remainingMs} max={totalMs} role="timer" />;
+export function TimerRing({
+  remainingMs,
+  totalMs,
+  size = 240,
+  ...rest
+}: Omit<RingProps, 'value' | 'max' | 'role'> & { remainingMs: number; totalMs: number }) {
+  return (
+    <ProgressRing {...rest} size={size} value={totalMs - remainingMs} max={totalMs} role="timer" />
+  );
 }
 
-export type Segment = { weight: number; state: 'done' | 'current' | 'todo'; fill?: number; tone?: ColorKey };
+export type Segment = {
+  weight: number;
+  state: 'done' | 'current' | 'todo';
+  fill?: number;
+  tone?: ColorKey;
+};
 
 /** Weighted segmented bar (session shape, budget). Welcome/WeekOne use SessionSegmentBar. */
-export function SegmentedProgress({ segments, label, height = 12 }: { segments: Segment[]; label: string; height?: number }) {
+export function SegmentedProgress({
+  segments,
+  label,
+  height = 12,
+}: {
+  segments: Segment[];
+  label: string;
+  height?: number;
+}) {
   const t = useTokens();
   const done = segments.filter((s) => s.state === 'done').length;
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: segments.length, now: done }} style={{ flexDirection: 'row', gap: 4 }}>
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: segments.length, now: done }}
+      style={{ flexDirection: 'row', gap: 4 }}
+    >
       {segments.map((s, i) => {
         const fill = s.state === 'done' ? 1 : s.state === 'current' ? (s.fill ?? 0.5) : 0;
         return (
-          <View key={i} style={{ flex: s.weight, height, borderRadius: height / 2, backgroundColor: t.sv, overflow: 'hidden' }}>
+          <View
+            key={i}
+            style={{
+              flex: s.weight,
+              height,
+              borderRadius: height / 2,
+              backgroundColor: t.sv,
+              overflow: 'hidden',
+            }}
+          >
             <View style={{ width: `${fill * 100}%`, height, backgroundColor: t[s.tone ?? 'p'] }} />
           </View>
         );
@@ -140,7 +211,9 @@ export function SessionSegmentBar({
     { label: 'Warm-up', min: warm, bg: t.tc, fg: 'otc' },
     { label: 'Work', min: work, bg: t.p, fg: 'op' },
     // The cool-down tone is nearly the same as an apricot card, so there it takes the secondary colour.
-    onTonal ? { label: 'Cool-down', min: cool, bg: t.s, fg: 'os' } : { label: 'Cool-down', min: cool, bg: t.cd, fg: 'on' },
+    onTonal
+      ? { label: 'Cool-down', min: cool, bg: t.s, fg: 'os' }
+      : { label: 'Cool-down', min: cool, bg: t.cd, fg: 'on' },
   ];
   const h = Math.max(36, height);
   return (
@@ -151,9 +224,26 @@ export function SessionSegmentBar({
       style={{ gap: space.xs }}
     >
       {/* One pill track; the 2 px gaps show the canvas through, so each segment reads as a part. */}
-      <View style={{ flexDirection: 'row', gap: 2, height: h, borderRadius: radius.round, overflow: 'hidden', backgroundColor: t.bg }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 2,
+          height: h,
+          borderRadius: radius.round,
+          overflow: 'hidden',
+          backgroundColor: t.bg,
+        }}
+      >
         {parts.map((p) => (
-          <View key={p.label} style={{ flex: p.min, backgroundColor: p.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            key={p.label}
+            style={{
+              flex: p.min,
+              backgroundColor: p.bg,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             {showLabels && p.min >= 4 ? (
               <Text variant="label" color={p.fg} tabular>
                 {p.label} {p.min} min
@@ -181,16 +271,31 @@ export function SessionSegmentBar({
 }
 
 /** Target bar for nutrition macros. */
-export function MacroBar({ value, target, unit, label }: { value: number; target: number; unit: string; label: string }) {
+export function MacroBar({
+  value,
+  target,
+  unit,
+  label,
+}: {
+  value: number;
+  target: number;
+  unit: string;
+  label: string;
+}) {
   return (
     <View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.xs }}>
+      <View
+        style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.xs }}
+      >
         <Text variant="bodySmall">{label}</Text>
         <Text variant="bodySmall" color="osv" tabular>
           {value} of {target} {unit}
         </Text>
       </View>
-      <ProgressBar value={target > 0 ? (value / target) * 100 : 0} label={`${label}: ${value} of ${target} ${unit}`} />
+      <ProgressBar
+        value={target > 0 ? (value / target) * 100 : 0}
+        label={`${label}: ${value} of ${target} ${unit}`}
+      />
     </View>
   );
 }
@@ -214,17 +319,47 @@ export function WeekBars({
   const t = useTokens();
   const top = Math.max(goal ?? 0, ...values, 1);
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={a11yLabels ? a11yLabels.join('. ') : labels.map((l, i) => `${l} ${values[i] ?? 0}`).join(', ')}>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={
+        a11yLabels
+          ? a11yLabels.join('. ')
+          : labels.map((l, i) => `${l} ${values[i] ?? 0}`).join(', ')
+      }
+    >
       <View style={{ height, flexDirection: 'row', alignItems: 'flex-end', gap: space.s }}>
         {goal !== undefined ? (
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: (goal / top) * height, borderTopWidth: 1, borderStyle: 'dashed', borderColor: t.ol }} />
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: (goal / top) * height,
+              borderTopWidth: 1,
+              borderStyle: 'dashed',
+              borderColor: t.ol,
+            }}
+          />
         ) : null}
         {values.map((v, i) => {
           const met = goal !== undefined && v >= goal;
           const bg = i === highlightIndex ? t.s : met ? t.p : t.pc;
           // The pale tonal bar is nearly invisible on the page (1.2:1), so it gets a darker edge.
           const pale = bg === t.pc;
-          return <View key={i} style={{ flex: 1, height: Math.max(4, (v / top) * height), backgroundColor: bg, borderRadius: radius.s, borderWidth: pale ? 1.5 : 0, borderColor: t.s }} />;
+          return (
+            <View
+              key={i}
+              style={{
+                flex: 1,
+                height: Math.max(4, (v / top) * height),
+                backgroundColor: bg,
+                borderRadius: radius.s,
+                borderWidth: pale ? 1.5 : 0,
+                borderColor: t.s,
+              }}
+            />
+          );
         })}
       </View>
       <View style={{ flexDirection: 'row', gap: space.s, marginTop: space.xs }}>
@@ -243,14 +378,81 @@ export function WeekDots({ days }: { days: { label: string; done: boolean }[] })
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {days.map((d, i) => (
-        <View key={i} accessible accessibilityLabel={`${d.label}, ${d.done ? 'done' : 'not done'}`} style={{ alignItems: 'center', gap: space.xs }}>
-          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: d.done ? t.p : 'transparent', borderWidth: d.done ? 0 : 1, borderColor: t.ol, alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          key={i}
+          accessible
+          accessibilityLabel={`${d.label}, ${d.done ? 'done' : 'not done'}`}
+          style={{ alignItems: 'center', gap: space.xs }}
+        >
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: d.done ? t.p : 'transparent',
+              borderWidth: d.done ? 0 : 1,
+              borderColor: t.ol,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             {d.done ? <Icon name="check" size={20} color="op" /> : null}
           </View>
           <Text variant="label" color="osv">
             {d.label}
           </Text>
         </View>
+      ))}
+    </View>
+  );
+}
+
+export interface WeekCircle {
+  /** Short weekday above the circle. */
+  day: string;
+  /** Day of month, shown inside a circle that is not done. */
+  date: string;
+  done: boolean;
+  today: boolean;
+  /** A rest day: a quiet dot instead of the date, so it never reads as missed. */
+  rest: boolean;
+  a11yLabel: string;
+  onPress: () => void;
+}
+
+/** Seven small circles. Done is filled, today is outlined, everything else is plain. No red, ever. */
+export function WeekCircles({ days }: { days: WeekCircle[] }) {
+  const t = useTokens();
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      {days.map((d) => (
+        <Touchable key={d.day + d.date} label={d.a11yLabel} selected={d.today} onPress={d.onPress} minSize={44} style={{ width: 44, alignItems: 'center', gap: space.xs }}>
+          <Text variant="label" color={d.today ? 'p' : 'osv'}>
+            {d.day}
+          </Text>
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: d.done ? t.p : d.today ? t.el : 'transparent',
+              borderWidth: d.done ? 0 : d.today ? 2 : 1,
+              borderColor: d.today ? t.p : t.edge,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {d.done ? (
+              <Icon name="check" size={18} color="op" />
+            ) : d.rest ? (
+              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.ol }} />
+            ) : (
+              <Text variant="labelStrong" color={d.today ? 'p' : 'on'} tabular>
+                {d.date}
+              </Text>
+            )}
+          </View>
+        </Touchable>
       ))}
     </View>
   );
@@ -275,7 +477,17 @@ export function Heatmap({ cells, summary }: { cells: number[]; summary: string }
     >
       {size > 0
         ? cells.map((c, i) => (
-            <View key={i} style={{ width: size, height: size, borderRadius: radius.s, backgroundColor: shade[Math.min(3, Math.max(0, c))], borderWidth: c === 1 ? 1.5 : 0, borderColor: t.s }} />
+            <View
+              key={i}
+              style={{
+                width: size,
+                height: size,
+                borderRadius: radius.s,
+                backgroundColor: shade[Math.min(3, Math.max(0, c))],
+                borderWidth: c === 1 ? 1.5 : 0,
+                borderColor: t.s,
+              }}
+            />
           ))
         : null}
     </View>
@@ -284,14 +496,30 @@ export function Heatmap({ cells, summary }: { cells: number[]; summary: string }
 
 export type DayKind = 'today' | 'planned' | 'active-rest' | 'rest' | 'done' | 'yoga' | 'optional';
 
-export function DayPill({ day, kind, icon, caption, height = 88, onPress, a11yLabel }: { day: string; kind: DayKind; icon?: IconName; caption?: string; height?: number; onPress?: () => void; /** Spoken label; defaults to day, caption and "today". */ a11yLabel?: string }) {
+export function DayPill({
+  day,
+  kind,
+  icon,
+  caption,
+  height = 88,
+  onPress,
+  a11yLabel,
+}: {
+  day: string;
+  kind: DayKind;
+  icon?: IconName;
+  caption?: string;
+  height?: number;
+  onPress?: () => void;
+  /** Spoken label; defaults to day, caption and "today". */ a11yLabel?: string;
+}) {
   const t = useTokens();
   const isToday = kind === 'today';
-  // Today is terracotta, upcoming days solid peach, rest and done days canvas with a hairline.
+  // Today is sage, upcoming days solid peach, rest and done days canvas with a hairline.
   // No dashed borders: the icon and caption say what kind of day it is.
   const isDone = kind === 'done';
   const quiet = kind === 'rest' || kind === 'active-rest';
-  // Done days wear the chartreuse container with a check; text on it is always espresso.
+  // Done days wear the lavender container with a check; text on it is always espresso.
   const bg = isToday ? t.p : isDone ? t.tc : quiet ? t.bg : t.c3;
   const fg: ColorKey = isToday ? 'op' : isDone ? 'otc' : quiet ? 'osv' : 'on';
   const desc = `${day}${caption ? `, ${caption}` : ''}${isToday ? ', today' : ''}`;

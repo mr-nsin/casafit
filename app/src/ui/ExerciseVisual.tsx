@@ -71,7 +71,7 @@ function Figure({ j, front, accent, ink, hot, far }: { j: Joints; front: boolean
 
 /**
  * The picture of a move: a jointed figure that eases between the move's two key poses.
- * Body in ink, the working part in terracotta, the floor and props in chartreuse, all from
+ * Body in ink, the working part in sage, the floor and props in lavender, all from
  * tokens, so it reads in light and dark. A Lottie file registered for the id in
  * `exerciseAnimations.ts` takes over when the Lottie module is in the build.
  */

@@ -19,3 +19,5 @@ export * from './haptics';
 export * from './session';
 export * from './PhotoCard';
 export * from './exercisePhotos';
+export * from './Rise';
+export * from './StepBar';

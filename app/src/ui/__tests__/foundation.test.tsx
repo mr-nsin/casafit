@@ -17,18 +17,18 @@ describe('tokens', () => {
     expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
   });
   it('holds the brand palette on the existing role keys', () => {
-    expect(light.bg).toBe('#FDFBF7'); // canvas
-    expect(light.c3).toBe('#F6E6DC'); // surfacePeach
-    expect(light.pc).toBe('#FADBC8'); // surfaceApricot
-    expect(light.el).toBe('#FFFDFB'); // surfaceElevated
-    expect(light.p).toBe('#9E4700'); // brandTerracotta
-    expect(light.pp).toBe('#7D3800'); // brandTerracottaPressed
-    expect(light.tc).toBe('#E4EC8A'); // accentChartreuse
-    expect(light.on).toBe('#2C221E'); // inkPrimary
-    expect(light.osv).toBe('#6E5D54'); // inkSecondary
-    expect(light.olv).toBe('#EAD8CC'); // borderSubtle
-    expect(dark.p).toBe('#FFB68E');
-    expect(dark.bg).toBe('#1A120D');
+    expect(light.bg).toBe('#FBF9F5'); // canvas
+    expect(light.c3).toBe('#EFEBE2'); // surfaceSand
+    expect(light.pc).toBe('#DCE7DA'); // surfaceSage
+    expect(light.el).toBe('#FFFEFC'); // surfaceElevated
+    expect(light.p).toBe('#4A6B55'); // brandSage
+    expect(light.pp).toBe('#3A5544'); // brandSagePressed
+    expect(light.tc).toBe('#E6E1F2'); // accentLavender
+    expect(light.on).toBe('#2A2A26'); // inkPrimary
+    expect(light.osv).toBe('#66665D'); // inkSecondary
+    expect(light.olv).toBe('#E5DFD4'); // borderSubtle
+    expect(dark.p).toBe('#A9CDB4');
+    expect(dark.bg).toBe('#151713');
   });
   it('keeps every text pairing at 4.5:1 or better, in light and dark', () => {
     const lum = (hex: string) => {

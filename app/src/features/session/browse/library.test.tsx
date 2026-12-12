@@ -195,20 +195,6 @@ describe('Library', () => {
 });
 
 describe('Home ready-made tiles', () => {
-  it('Yoga and Dance tiles start a real session and Desk opens Desk', async () => {
-    await seedPlan(db, { painAreas: [] });
-    await render(<HomeScreen />);
-    await fireEvent.press(await screen.findByLabelText('Yoga flow 15, 15 min · Medium'));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Yoga');
-    expect(useSessionStore.getState().plan?.style).toBe('yoga');
-    expect(useSessionStore.getState().planDay).toBe(0);
-    useSessionStore.getState().reset();
-    await fireEvent.press(screen.getByLabelText('Dance cardio 15, 15 min · Easy'));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Dance');
-    await fireEvent.press(screen.getByLabelText(/^Desk reset/));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Desk');
-  });
-
   it('leaves out tiles that do not suit the user', async () => {
     await seedPlan(db);
     await render(<HomeScreen />);

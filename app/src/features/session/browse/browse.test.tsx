@@ -169,16 +169,15 @@ describe('model', () => {
 
 describe('Home, training day', () => {
   it('shows the greeting, the week, today and the session shape', async () => {
-    const today = await seed();
+    await seed();
     await render(<HomeScreen />);
-    expect(await screen.findByText("Let's move, Priya")).toBeTruthy();
-    expect(screen.getByText(`${WEEKDAY_LONG[weekdayIndex(today)]} · Week 1`)).toBeTruthy();
-    expect(screen.getByText('Today is session 1 of 4')).toBeTruthy();
+    expect(await screen.findByText('Priya')).toBeTruthy();
+    expect(screen.getByText(/^Good (morning|afternoon|evening),$/)).toBeTruthy();
     expect(screen.getByText('Push 15')).toBeTruthy();
     expect(screen.getByText(/Normal · 5 moves · no equipment · knee-friendly/)).toBeTruthy();
-    expect(screen.getByLabelText(/, today: Push 15$/)).toBeTruthy();
-    expect(screen.getAllByLabelText(/^(Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day/)).toHaveLength(7);
-    expect(screen.getByText('15 min total')).toBeTruthy();
+    expect(screen.getByText('Today · Session 1 of 4')).toBeTruthy();
+    expect(screen.getByLabelText(/^Push 15, /)).toBeTruthy();
+    expect(screen.getByText('Your progress')).toBeTruthy();
     expect(screen.getByLabelText('Form check, 2 free left')).toBeTruthy();
     expect(screen.queryByText('Resume your session')).toBeNull();
   });
@@ -194,21 +193,14 @@ describe('Home, training day', () => {
     expect(s.planDay).toBe(0);
   });
 
-  it('opens the plan, the week, the editor and parts from today', async () => {
+  it('opens the plan and the week from today', async () => {
     await seed();
     await render(<HomeScreen />);
     await screen.findByText('Push 15');
-    await fireEvent.press(screen.getByLabelText(/, today: Push 15$/));
+    await fireEvent.press(screen.getByLabelText(/^Push 15, /));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Plan', { planDayId: '1-0' });
     await fireEvent.press(screen.getByLabelText('Full plan'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('WeekPlan');
-    await fireEvent.press(screen.getByLabelText("Swap today's session"));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Editor');
-    await fireEvent.press(screen.getByLabelText("Edit today's session"));
-    await fireEvent.press(screen.getByLabelText('Warm-up'));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Parts', { part: 'warmup' });
-    await fireEvent.press(screen.getByLabelText('Cool-down'));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Parts', { part: 'cooldown' });
     await fireEvent.press(screen.getByLabelText('Form check, 2 free left'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Paywall');
     await fireEvent.press(screen.getByLabelText('Profile'));
@@ -229,8 +221,6 @@ describe('Home, training day', () => {
     await screen.findByText('Push 15');
     await fireEvent.press(screen.getByLabelText('Full body starter, 15 min · Easy'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Plan', { readyMadeId: 'full_body_starter' });
-    await fireEvent.press(screen.getByLabelText(/^Desk reset/));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Desk');
     await fireEvent.press(screen.getByLabelText('See all'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Library');
     await fireEvent.press(screen.getByLabelText('Core'));
@@ -246,40 +236,23 @@ describe('Home, training day', () => {
     expect(screen.getByText('Shaded: your focus')).toBeTruthy();
   });
 
-  it('shows today steps and food from local data when it exists', async () => {
+  it('shows today steps from local data when it exists', async () => {
     const today = await seed();
     await db.repos.steps.upsert({ onDate: today, steps: 4820, briskMinutes: 12, source: 'pedometer', updatedAt: 0 });
     await db.repos.profile.save({ stepGoal: 7000 });
-    await db.repos.food.add({ id: 'f1', loggedOn: today, meal: 'lunch', foodId: 'dal', unit: 'katori', portions: 1, snapshot: { kcal: 1240, proteinG: 52, packVersion: 1 }, createdAt: 1 });
     await render(<HomeScreen />);
     expect(await screen.findByText('4,820')).toBeTruthy();
-    expect(screen.getByText('of 7,000')).toBeTruthy();
+    expect(screen.getByText('of 7,000 steps')).toBeTruthy();
     expect(screen.getByLabelText(/12 brisk minutes/)).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('1,240 kcal')).toBeTruthy());
-    expect(screen.getByText('52g')).toBeTruthy();
-    expect(screen.queryByText('Calories hidden')).toBeNull();
+    expect(screen.queryByText(/protein|kcal/i)).toBeNull();
   });
 
-  it('hides calories when the pref says so, keeps protein, and Show brings them back', async () => {
-    const today = await seed();
-    await db.repos.food.add({ id: 'f1', loggedOn: today, meal: 'lunch', foodId: 'dal', unit: 'katori', portions: 1, snapshot: { kcal: 1240, proteinG: 52, packVersion: 1 }, createdAt: 1 });
-    usePreferences.setState({ showCalories: false });
-    await render(<HomeScreen />);
-    expect(await screen.findByText('Calories hidden')).toBeTruthy();
-    expect(screen.queryByText(/1,240/)).toBeNull();
-    expect(screen.queryByText(/kcal/)).toBeNull();
-    expect(screen.getByText('Calories are hidden everywhere in CasaFit. Protein still counts.')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Show'));
-    await waitFor(() => expect(usePreferences.getState().showCalories).toBe(true));
-  });
-
-  it('offers to count steps and log a meal when there is no data yet', async () => {
+  it('offers to count steps when there is no data yet, and keeps food off the workout tab', async () => {
     await seed();
     await render(<HomeScreen />);
     await fireEvent.press(await screen.findByLabelText('Count your steps'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Steps');
-    await fireEvent.press(screen.getByLabelText('Food, log a meal'));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Main', { screen: 'Nutrition' });
+    expect(screen.queryByLabelText(/Food|Protein/)).toBeNull();
   });
 
   it('asks for a plan when there is none', async () => {
@@ -297,7 +270,7 @@ describe('Home, training day', () => {
     expect(await screen.findByText('We could not load your plan')).toBeTruthy();
     expect(screen.queryByLabelText('Build my plan')).toBeNull();
     await fireEvent.press(screen.getByLabelText('Try again'));
-    expect(await screen.findByText("Let's move, Priya")).toBeTruthy();
+    expect(await screen.findByText('Priya')).toBeTruthy();
     expect(screen.queryByText('We could not load your plan')).toBeNull();
     spy.mockRestore();
   });
@@ -327,7 +300,7 @@ describe('Home, resume', () => {
     expect(await screen.findByText('Resume your session')).toBeTruthy();
     expect(screen.getByText(/Push 15 · 3 of 15 min done/)).toBeTruthy();
     expect(screen.getByLabelText('Start fresh')).toBeTruthy();
-    expect(screen.getByText('Today, or start fresh')).toBeTruthy();
+    expect(screen.getByText(/^Today, or start fresh/)).toBeTruthy();
     expect(screen.getByText(/Paused session · kept for 24 hours/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Resume'));
     expect(mockNav.navigate).toHaveBeenCalledWith('Paused');
@@ -363,7 +336,7 @@ describe('Home, finished but not saved', () => {
     expect(screen.queryByText('Resume your session')).toBeNull();
     expect(screen.queryByText(/15 of 15 min/)).toBeNull();
     expect(screen.getByText(/Push 15 · 15 min done/)).toBeTruthy();
-    expect(screen.getByText('Today')).toBeTruthy();
+    expect(screen.getByText(/^Today · Session/)).toBeTruthy();
     expect(screen.getByLabelText('Start')).toBeTruthy();
     expect(screen.queryByText(/missed|failed|gave up/i)).toBeNull();
   });
@@ -433,7 +406,7 @@ describe('Home, comeback', () => {
     const longAgo = Date.now() - 9 * DAY_MS;
     await db.repos.sessionLog.insert({ id: 'l1', planWeek: 1, planDay: 0, style: 'normal', status: 'complete', durationS: 900, movesDone: 5, movesPlanned: 5, felt: 'about_right', rungChanges: [], feelSignals: [], warmupSkipped: false, formChecks: 0, quiet: false, completedAt: longAgo });
     await render(<HomeScreen />);
-    expect(await screen.findByText('Welcome back, Priya')).toBeTruthy();
+    expect(await screen.findByText('Welcome back,')).toBeTruthy();
     expect(screen.getByText('Start where you are. One session today is plenty.')).toBeTruthy();
     expect(screen.queryByText(/missed/i)).toBeNull();
     expect(today).toBeTruthy();
@@ -443,7 +416,7 @@ describe('Home, comeback', () => {
     await seed();
     await db.repos.sessionLog.insert({ id: 'l1', planWeek: 1, planDay: 0, style: 'normal', status: 'complete', durationS: 900, movesDone: 5, movesPlanned: 5, felt: null, rungChanges: [], feelSignals: [], warmupSkipped: false, formChecks: 0, quiet: false, completedAt: Date.now() - 2 * DAY_MS });
     await render(<HomeScreen />);
-    expect(await screen.findByText("Let's move, Priya")).toBeTruthy();
+    expect(await screen.findByText('Priya')).toBeTruthy();
   });
 });
 
@@ -490,7 +463,7 @@ describe('Home, comeback rebuild', () => {
     await gap();
     await db.repos.prefs.set(COMEBACK_KEY, String(Date.now()));
     await render(<HomeScreen />);
-    await screen.findByText('Welcome back, Priya');
+    await screen.findByText('Welcome back,');
     expect(screen.queryByLabelText('Make this week a bit lighter')).toBeNull();
   });
 
@@ -498,7 +471,7 @@ describe('Home, comeback rebuild', () => {
     await seed();
     await db.repos.sessionLog.insert({ id: 'l2', planWeek: 1, planDay: 0, style: 'normal', status: 'complete', durationS: 900, movesDone: 5, movesPlanned: 5, felt: null, rungChanges: [], feelSignals: [], warmupSkipped: false, formChecks: 0, quiet: false, completedAt: Date.now() - DAY_MS });
     await render(<HomeScreen />);
-    await screen.findByText("Let's move, Priya");
+    await screen.findByText('Priya');
     expect(screen.queryByLabelText('Make this week a bit lighter')).toBeNull();
   });
 

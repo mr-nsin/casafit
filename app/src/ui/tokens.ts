@@ -1,33 +1,34 @@
 // CasaFit colour, type, shape and motion tokens. The keys are the Material role names the
-// screens already use; the values are the warm cream, peach and terracotta palette from
-// docs/plans/ui-redesign-master-prompt.md. This is the only file that may contain hex colours.
+// screens already use; the values are a calm palette: warm cream canvas, deep sage brand,
+// peach and lavender accents. This is the only file that may contain hex colours.
 
 export const light = {
-  // Brand terracotta and its pressed tint; apricot container for hero cards.
-  p: '#9E4700', pp: '#7D3800', op: '#FDFBF7', pc: '#FADBC8', opc: '#2C221E',
-  s: '#765849', os: '#FDFBF7', sc: '#F3D5C0', osc: '#2C221E',
-  // Chartreuse accent: warm-up, "2 free", cardio. Never carries text on its own colour.
-  t: '#5F6219', ot: '#FDFBF7', tc: '#E4EC8A', otc: '#2C221E',
-  // Canvas, espresso ink, warm taupe, hairline.
-  bg: '#FDFBF7', on: '#2C221E', sv: '#F1E1D6', osv: '#6E5D54',
-  ol: '#85736A', olv: '#EAD8CC',
-  // Surfaces from lightest to deepest. c3 is the resting peach card; el is the elevated surface.
-  el: '#FFFDFB', c1: '#FBF4EE', c2: '#F9EEE6', c3: '#F6E6DC', c4: '#F0DFD5',
-  // Cool-down segment and the warm 12% edge used on cards and illustration frames.
-  cd: '#F3D5C0', edge: 'rgba(158,71,0,0.12)',
+  // Brand sage and its pressed tint; soft sage container for hero cards.
+  p: '#4A6B55', pp: '#3A5544', op: '#FBF9F5', pc: '#DCE7DA', opc: '#1F2A22',
+  // Secondary peach: warm text colour and the peach container.
+  s: '#7A5B4C', os: '#FBF9F5', sc: '#F3E0D3', osc: '#3A2A22',
+  // Lavender accent: warm-up, cardio, the "2 free" chip. Never carries text on its own colour.
+  t: '#5B5480', ot: '#FBF9F5', tc: '#E6E1F2', otc: '#2A2540',
+  // Canvas, charcoal ink, soft grey-brown text, hairline.
+  bg: '#FBF9F5', on: '#2A2A26', sv: '#EFEAE2', osv: '#66665D',
+  ol: '#85817A', olv: '#E5DFD4',
+  // Surfaces from lightest to deepest. c3 is the resting sand card; el is the elevated surface.
+  el: '#FFFEFC', c1: '#F8F5EF', c2: '#F4F0E8', c3: '#EFEBE2', c4: '#E8E3D8',
+  // Cool-down segment and the soft 12% edge used on cards and illustration frames.
+  cd: '#F3E0D3', edge: 'rgba(74,107,85,0.12)',
   er: '#BA1A1A', erc: '#FFDAD6', eoc: '#410002',
 };
 
 export type Tokens = { [K in keyof typeof light]: string };
 
 export const dark: Tokens = {
-  p: '#FFB68E', pp: '#F0A27A', op: '#552100', pc: '#793100', opc: '#FFDBC8',
-  s: '#E6BEAB', os: '#432B1D', sc: '#5C4130', osc: '#FFDBCA',
-  t: '#C8CB77', ot: '#303300', tc: '#464900', otc: '#E4E790',
-  bg: '#1A120D', on: '#F0DFD5', sv: '#52443B', osv: '#D7C2B8',
-  ol: '#9F8D83', olv: '#52443B',
-  el: '#3D332D', c1: '#221A15', c2: '#271E19', c3: '#322823', c4: '#3D332D',
-  cd: '#5C4130', edge: 'rgba(255,182,142,0.16)',
+  p: '#A9CDB4', pp: '#98BCA3', op: '#12261A', pc: '#2F4A39', opc: '#DCE7DA',
+  s: '#E3C5B3', os: '#3A2519', sc: '#5A4033', osc: '#F6DFD0',
+  t: '#CFC8E8', ot: '#231E3E', tc: '#3E3862', otc: '#E6E1F2',
+  bg: '#151713', on: '#E8E6DE', sv: '#3F433B', osv: '#C3C4B8',
+  ol: '#8D9185', olv: '#3F433B',
+  el: '#2B2E28', c1: '#1B1D19', c2: '#1F221D', c3: '#262922', c4: '#2B2E28',
+  cd: '#5A4033', edge: 'rgba(169,205,180,0.16)',
   er: '#FFB4AB', erc: '#93000A', eoc: '#FFDAD6',
 };
 
@@ -40,7 +41,7 @@ export const fixed = {
   scrim: 'rgba(0,0,0,0.4)',
   camera: { bg: '#000000', fg: '#FFFFFF', overlay: 'rgba(0,0,0,0.55)' },
   /** Text and scrim over a photo card. Warm espresso scrim, never pure black. */
-  photo: { scrim: 'rgba(44,34,30,0.42)', fg: '#FDFBF7' },
+  photo: { scrim: 'rgba(42,42,38,0.42)', fg: '#FBF9F5' },
   illustration: {
     skinDeep: '#8D5524',
     skinMedium: '#B07445',
