@@ -103,7 +103,7 @@ final class HybridCasafitPose: HybridCasafitPoseSpec {
     }
     let buffer = ArrayBuffer.allocate(size: floats.count * MemoryLayout<Float>.size)
     floats.withUnsafeBytes { raw in
-      buffer.data.copyMemory(from: raw.baseAddress!, byteCount: raw.count)
+      UnsafeMutableRawPointer(buffer.data).copyMemory(from: raw.baseAddress!, byteCount: raw.count)
     }
     return buffer
   }
