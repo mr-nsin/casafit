@@ -436,6 +436,7 @@ function HeroCard({
 /** Minutes trained on each day of this week, as seven soft bars. */
 function WeekProgress({ data }: { data: PlanData }) {
   const t = useTokens();
+  const nav = useBrowseNav();
   const clock = data.clock!;
   const values = clock.dates.map((d) =>
     data.logs
@@ -449,9 +450,7 @@ function WeekProgress({ data }: { data: PlanData }) {
         <Text variant="title" accessibilityRole="header">
           Your progress
         </Text>
-        <Text variant="bodySmall" color="osv">
-          This week
-        </Text>
+        <TextButton label="See progress" onPress={() => nav.navigate('Progress')} />
       </View>
       <View
         style={{

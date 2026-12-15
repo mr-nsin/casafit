@@ -204,6 +204,7 @@ describe('Settings', () => {
       [/^Privacy and data/, 'Privacy'],
       [/^Help and support/, 'Help'],
       [/^Delete my account/, 'DeleteAccount'],
+
     ];
     for (const [label, route] of go) {
       mockNav.navigate.mockClear();
@@ -440,7 +441,7 @@ describe('Profile', () => {
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Settings');
     await tap('Change profile photo');
     expect(mockNav.navigate).toHaveBeenLastCalledWith('EditProfile');
-    for (const [label, route] of [[/^My goal/, 'Why'], [/^My plan/, 'WeekPlan'], [/^Food plan/, 'NutriPlan'], [/^Language and voice/, 'Language'], [/^Privacy and data/, 'Privacy'], [/^Help and support/, 'Help'], [/^Weekly check-in/, 'CheckIn']] as const) {
+    for (const [label, route] of [[/^Your progress/, 'Progress'], [/^My goal/, 'Why'], [/^My plan/, 'WeekPlan'], [/^Food plan/, 'NutriPlan'], [/^Language and voice/, 'Language'], [/^Privacy and data/, 'Privacy'], [/^Help and support/, 'Help'], [/^Weekly check-in/, 'CheckIn']] as const) {
       await tap(label);
       expect(mockNav.navigate).toHaveBeenLastCalledWith(route);
     }

@@ -15,6 +15,8 @@ import {
   Badge,
   Chip,
   ChipGroup,
+  SearchField,
+  SegmentedControl,
   EmptyState,
   Expandable,
   ExerciseRow,
@@ -48,6 +50,7 @@ import {
   moveMeta,
   partInfo,
   partMoves,
+  searchMoves,
   partsLabel,
   planMeta,
   isSafePlan,
@@ -59,7 +62,7 @@ import {
   type LibraryFilter,
   type PartStyle,
 } from './library';
-import { cap, phaseMinutes, workSteps } from './model';
+import { BODY_PART_TILES, cap, phaseMinutes, workSteps } from './model';
 import { Page, useBrowseNav, useBackOrHome } from './Page';
 import { getSessionDeps } from '../deps';
 
@@ -195,12 +198,69 @@ function PlanListRow({ exerciseId, title, meta, onPress }: { exerciseId: string 
   );
 }
 
+function ModeSwitch({ mode, onChange }: { mode: 'plans' | 'moves'; onChange: (m: 'plans' | 'moves') => void }) {
+  return (
+    <SegmentedControl
+      label="Show"
+      value={mode}
+      onChange={onChange}
+      options={[
+        { value: 'plans', label: 'Workouts' },
+        { value: 'moves', label: 'Moves' },
+      ]}
+    />
+  );
+}
+
+/** Every move you can do, with a search box and a body-part filter. Each row opens its steps in place. */
+function MovesBrowser({ flags }: { flags: ReturnType<typeof contentFlags> }) {
+  const nav = useBrowseNav();
+  const content = loadContent();
+  const [query, setQuery] = useState('');
+  const [part, setPart] = useState('all');
+  const moves = searchMoves(content, flags, { query, part });
+  return (
+    <View style={{ gap: space.m }}>
+      <SearchField label="Search moves" placeholder="Search moves" value={query} onChange={setQuery} onClear={() => setQuery('')} />
+      <ChipGroup
+        label="Filter by body part"
+        scrollable
+        options={[{ value: 'all', label: 'All' }, ...BODY_PART_TILES.map((b) => ({ value: b.id, label: b.label }))]}
+        selected={[part]}
+        onChange={(next) => setPart(next[0] ?? 'all')}
+      />
+      <Text variant="bodySmall" color="osv" tabular accessibilityLiveRegion="polite">
+        {moves.length} {moves.length === 1 ? 'move' : 'moves'}
+      </Text>
+      {moves.length ? (
+        <View style={{ gap: space.s }}>
+          {moves.map((ex) => (
+            <MoveRow
+              key={ex.id}
+              exerciseId={ex.id}
+              title={exerciseName(content, ex)}
+              subtitle={content.t(ex.cueKey)}
+              trailing={`${ex.defaultSets} × ${ex.defaultWorkS}s`}
+              steps={ex.stepKeys.map((k) => content.t(k))}
+              muscles={ex.muscles}
+              onPress={() => nav.navigate('Exercise', { exerciseId: ex.id })}
+            />
+          ))}
+        </View>
+      ) : (
+        <EmptyState icon="search" title="No moves match" body="Try a different word, or pick All." />
+      )}
+    </View>
+  );
+}
+
 /** `tabRoot`: the screen is the Exercises tab, so it has no back arrow and its own title. */
 export function LibraryScreen({ tabRoot }: { tabRoot?: boolean } = {}) {
   const nav = useBrowseNav();
   const back = useBackOrHome();
   const data = usePlanData();
   const [filter, setFilter] = useState<LibraryFilter>('all');
+  const [mode, setMode] = useState<'plans' | 'moves'>('plans');
   const content = loadContent();
   const topBar = tabRoot ? { title: 'Exercises', leading: 'none' as const } : { title: 'Ready-made plans', leading: 'back' as const, onLeading: back };
   if (data.loading) return <Page tabRoot={tabRoot} topBar={topBar}><View /></Page>;
@@ -208,8 +268,18 @@ export function LibraryScreen({ tabRoot }: { tabRoot?: boolean } = {}) {
   const flags = contentFlags(data.profile);
   const { shown, hiddenCount } = libraryPlans(content, flags, filter);
 
+  if (tabRoot && mode === 'moves') {
+    return (
+      <Page tabRoot topBar={topBar}>
+        <ModeSwitch mode={mode} onChange={setMode} />
+        <MovesBrowser flags={flags} />
+      </Page>
+    );
+  }
+
   return (
     <Page tabRoot={tabRoot} topBar={topBar}>
+      {tabRoot ? <ModeSwitch mode={mode} onChange={setMode} /> : null}
       <ChipGroup
         label="Filter by style"
         scrollable

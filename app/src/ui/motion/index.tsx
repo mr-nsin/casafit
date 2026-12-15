@@ -6,7 +6,7 @@
 // All of it collapses to the final state under reduced motion. Rings, bars and the progress bar get their
 // own animated versions in progress.tsx, built on the same `useMotion` hook.
 
-import React, { useEffect, useRef, useState, type ReactNode } from 'react';
+import React, { useEffect, useState, type ReactNode } from 'react';
 import { Animated, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { radius } from '../tokens';
@@ -23,26 +23,24 @@ export function CountUp({
 }: { value: number; duration?: number; format?: (n: number) => string } & Omit<AppTextProps, 'children'>) {
   const { reduced, timing } = useMotion();
   const [shown, setShown] = useState(reduced ? value : 0);
-  const anim = useRef(new Animated.Value(reduced ? value : 0)).current;
+  const [anim] = useState(() => new Animated.Value(reduced ? value : 0));
   useEffect(() => {
     if (reduced) {
-      setShown(value);
       anim.setValue(value);
-      return undefined;
     }
     const id = anim.addListener(({ value: v }) => setShown(v));
-    timing(anim, { toValue: value, duration }).start();
+    if (!reduced) timing(anim, { toValue: value, duration }).start();
     return () => anim.removeListener(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, reduced]);
-  return <Text {...textProps}>{format(shown)}</Text>;
+  return <Text {...textProps}>{format(reduced ? value : shown)}</Text>;
 }
 
 /** Opens and closes its children. The parent owns the `open` state and the button that toggles it. */
 export function Expandable({ open, children, style }: { open: boolean; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { reduced, timing } = useMotion();
   const [height, setHeight] = useState(0);
-  const progress = useRef(new Animated.Value(open ? 1 : 0)).current;
+  const [progress] = useState(() => new Animated.Value(open ? 1 : 0));
   useEffect(() => {
     timing(progress, { toValue: open ? 1 : 0, duration: 260 }).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -74,7 +72,7 @@ export function Expandable({ open, children, style }: { open: boolean; children:
 export function Skeleton({ width = '100%', height = 16, round = radius.s, style }: { width?: number | `${number}%`; height?: number; round?: number; style?: StyleProp<ViewStyle> }) {
   const t = useTokens();
   const { reduced, loop } = useMotion();
-  const pulse = useRef(new Animated.Value(0)).current;
+  const [pulse] = useState(() => new Animated.Value(0));
   useEffect(() => loop(pulse, 1600), [loop, pulse]);
   const opacity = reduced ? 0.7 : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] });
   return (
@@ -89,7 +87,7 @@ export function Skeleton({ width = '100%', height = 16, round = radius.s, style 
 /** Fades its children in once. For blocks that appear after their data loads. */
 export function Reveal({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
   const { timing } = useMotion();
-  const v = useRef(new Animated.Value(0)).current;
+  const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
     timing(v, { toValue: 1, duration: 360, delay, useNativeDriver: true }).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps

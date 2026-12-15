@@ -223,6 +223,8 @@ describe('Home, training day', () => {
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Plan', { readyMadeId: 'full_body_starter' });
     await fireEvent.press(screen.getByLabelText('See all'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Main', { screen: 'Exercises' });
+    await fireEvent.press(screen.getByLabelText('See progress'));
+    expect(mockNav.navigate).toHaveBeenLastCalledWith('Progress');
     await fireEvent.press(screen.getByLabelText('Core'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('BodyPart', { part: 'core' });
     expect(screen.getByText('Pick one for a quick session')).toBeTruthy();

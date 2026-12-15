@@ -93,6 +93,7 @@ export function ProfileScreen({ tabRoot }: { tabRoot?: boolean } = {}) {
       </View>
 
       <Group>
+        <ListRow icon="bar_chart" title="Your progress" subtitle="Sessions, minutes and your weekly recap" onPress={() => nav.navigate('Progress')} />
         <ListRow icon="gps_fixed" title="My goal" subtitle={goalSummary(plan)} onPress={() => nav.navigate(plan ? 'Why' : 'Goals')} />
         <ListRow icon="monitor_weight" title="Weekly check-in" subtitle="Only you see this" trailing="Due Sunday" onPress={() => nav.navigate('CheckIn')} />
       </Group>

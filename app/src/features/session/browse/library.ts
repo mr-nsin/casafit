@@ -181,6 +181,23 @@ function matchesPart(ex: ContentExercise, part: string): boolean {
   return ex.bodyParts.includes(part as never);
 }
 
+/**
+ * Every move the user can do, for the Exercises tab. `query` matches the name (any case); `part` is a body
+ * part tile id or 'all'. Easy moves come first, then by name.
+ */
+export function searchMoves(
+  content: Content,
+  flags: readonly ContentFlag[],
+  { query = '', part = 'all' }: { query?: string; part?: string } = {},
+): ContentExercise[] {
+  const q = query.trim().toLocaleLowerCase();
+  return content.exercises
+    .filter((e) => content.isAllowed(e, flags))
+    .filter((e) => part === 'all' || matchesPart(e, part))
+    .filter((e) => !q || content.t(e.nameKey).toLocaleLowerCase().includes(q))
+    .sort((a, b) => ORDER[a.difficulty] - ORDER[b.difficulty] || content.t(a.nameKey).localeCompare(content.t(b.nameKey)));
+}
+
 /** Moves for a body part, split into those the user can do and those hidden for their answers. */
 export function partMoves(
   content: Content,
