@@ -891,7 +891,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
           kicker={kicker}
           title={title}
           back={standalone ? back : undefined}
-          onProfile={() => nav.navigate('Profile')}
+          onProfile={() => nav.navigate('Main', { screen: 'ProfileTab' })}
         />
       }
     >
@@ -1009,7 +1009,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
         />
       </Rise>
       <WeekProgress data={data} />
-      <SectionRow title="Explore workouts" action="See all" onAction={() => nav.navigate('Library')} />
+      <SectionRow title="Explore workouts" action="See all" onAction={() => nav.navigate('Main', { screen: 'Exercises' })} />
       <SideRow testID="ready-made">
         {safePlans.slice(2).map(
           (p, i) => (
@@ -1064,7 +1064,7 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
           kicker={`${WEEKDAY_LONG[weekdayIndex(clock.today)]} ${DOT} Week ${plan.weekNumber}`}
           title={name ? `Rest well, ${name}` : 'Rest well'}
           back={standalone ? back : undefined}
-          onProfile={() => nav.navigate('Profile')}
+          onProfile={() => nav.navigate('Main', { screen: 'ProfileTab' })}
         />
       }
     >

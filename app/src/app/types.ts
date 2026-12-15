@@ -6,11 +6,17 @@ import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigat
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-/** The three bottom tabs: Workout, Nutrition, Progress. */
+/**
+ * The five bottom tabs: Home, Exercises, Nutrition, Community and Profile. The Profile tab is
+ * `ProfileTab` so it does not clash with the pushed `Profile` stack route. Progress is no longer a tab:
+ * it lives on Home and opens as the stack route `Progress`.
+ */
 export type TabParamList = {
-  Workout: undefined;
+  Home: undefined;
+  Exercises: undefined;
   Nutrition: undefined;
-  Progress: undefined;
+  Community: undefined;
+  ProfileTab: undefined;
 };
 
 export type RootStackParamList = {
@@ -81,6 +87,7 @@ export type RootStackParamList = {
   StepsPermission: undefined;
   Reverse: undefined;
   ReverseTimer: undefined;
+  Progress: undefined;
   ProgressEmpty: undefined;
   Recap: undefined;
   Learn: undefined;

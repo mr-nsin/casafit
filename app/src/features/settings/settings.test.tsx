@@ -210,8 +210,8 @@ describe('Settings', () => {
       await tap(label);
       expect(mockNav.navigate).toHaveBeenCalledWith(route);
     }
-    await tap('Progress');
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Main', { screen: 'Progress' });
+    await tap('Exercises');
+    expect(mockNav.navigate).toHaveBeenLastCalledWith('Main', { screen: 'Exercises' });
   });
 
   it('saves a new daily steps goal', async () => {

@@ -54,13 +54,13 @@ describe('navigation', () => {
     const onSelect = jest.fn();
     await render(<BottomNav current="nutrition" onSelect={onSelect} />);
     expect(screen.getByRole('tab', { name: 'Nutrition', selected: true })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Workout', selected: false })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Progress' }));
-    expect(onSelect).toHaveBeenCalledWith('progress');
+    expect(screen.getByRole('tab', { name: 'Home', selected: false })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Community' }));
+    expect(onSelect).toHaveBeenCalledWith('community');
   });
-  it('BottomNav has three tabs and allows no current tab', async () => {
+  it('BottomNav has five tabs and allows no current tab', async () => {
     await render(<BottomNav current={null} />);
-    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
   });
 });
 

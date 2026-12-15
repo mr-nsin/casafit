@@ -20,6 +20,8 @@ export const ICONS: Record<string, Glyph> = {
   man: g(L.User),
   woman: g(L.User),
   person: g(L.User),
+  groups: g(L.Users),
+  forum: g(L.MessagesSquare),
   account_circle: g(L.CircleUser),
   waving_hand: g(L.Hand),
   music_note: g(L.Music),

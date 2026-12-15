@@ -17,7 +17,7 @@ import { laneRoutes, placeholderRoutes, RootNavigator, type InitialRoute } from 
 import { implementedRootRoutes, rootRouteLanes, tabIcons, tabRouteLanes } from './routes';
 
 // Every route named in docs/plans/implementation.md section 1, minus the three
-// that live in tabs or on the Main container (Home, Nutrition, Progress).
+// that live in tabs or on the Main container (Home, Exercises, Nutrition, Community, Profile).
 const sectionOneRoutes = [
   'Splash', 'Welcome', 'Age', 'Verify', 'Offline', 'WelcomeBack', 'Goals', 'Level', 'About', 'Mix',
   'Health', 'Building', 'WeekOne',
@@ -27,7 +27,7 @@ const sectionOneRoutes = [
   'CameraPermission', 'FormCheck', 'LiveCheck', 'FormResult', 'CameraDenied', 'NoCredits',
   'Paywall', 'ManagePro', 'ProWelcome',
   'NutriProfile', 'NutriPlan', 'FoodSearch', 'Meal', 'FoodEmpty',
-  'Steps', 'StepsPermission', 'Reverse', 'ReverseTimer', 'ProgressEmpty', 'Recap', 'Learn',
+  'Steps', 'StepsPermission', 'Reverse', 'ReverseTimer', 'Progress', 'ProgressEmpty', 'Recap', 'Learn',
   'Myth', 'Concepts',
   'Settings', 'Notify', 'Language', 'Privacy', 'Profile', 'EditProfile', 'Help', 'DeleteAccount',
 ];
@@ -51,12 +51,13 @@ describe('route map', () => {
     expect(Object.keys(rootRouteLanes).sort()).toEqual([...sectionOneRoutes].sort());
   });
 
-  it('uses the design Workout icon on the tab bar, the same one the Settings bottom bar shows', () => {
-    expect(tabIcons.Workout).toBe('sports-gymnastics');
+  it('uses the same icons on the tab bar and on the bottom bar of screens outside the tabs', () => {
+    expect(tabIcons).toEqual({ Home: 'home', Exercises: 'accessibility-new', Nutrition: 'restaurant', Community: 'groups', ProfileTab: 'person' });
   });
 
-  it('has the three tabs', () => {
-    expect(Object.keys(tabRouteLanes)).toEqual(['Workout', 'Nutrition', 'Progress']);
+  it('has the five tabs, with Progress a stack route and not a tab', () => {
+    expect(Object.keys(tabRouteLanes)).toEqual(['Home', 'Exercises', 'Nutrition', 'Community', 'ProfileTab']);
+    expect(Object.keys(rootRouteLanes)).toContain('Progress');
   });
 
   it('registers a placeholder only for routes without a lane screen', () => {
@@ -126,7 +127,7 @@ describe('RootNavigator', () => {
     expect(screen.getByText('Get my 15-minute plan')).toBeTruthy();
   });
 
-  it('opens on the Workout tab when signed in', async () => {
+  it('opens on the Home tab when signed in', async () => {
     await renderNav('Main');
     expect(await screen.findByText('Your plan is on its way')).toBeTruthy();
   });

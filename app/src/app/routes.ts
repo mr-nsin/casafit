@@ -1,6 +1,7 @@
 // Which lane builds which route. Drives PlaceholderScreen and the registration
 // test. Every key of RootStackParamList and TabParamList must appear exactly once.
 
+import type { TabKey } from '../ui/nav';
 import type { RootRouteName, TabRouteName } from './types';
 
 export type Lane =
@@ -10,6 +11,7 @@ export type Lane =
   | 'formcheck-pro'
   | 'nutrition'
   | 'steps-progress'
+  | 'community'
   | 'settings';
 
 export const rootRouteLanes: Record<Exclude<RootRouteName, 'Main'>, Lane> = {
@@ -70,6 +72,7 @@ export const rootRouteLanes: Record<Exclude<RootRouteName, 'Main'>, Lane> = {
   StepsPermission: 'steps-progress',
   Reverse: 'steps-progress',
   ReverseTimer: 'steps-progress',
+  Progress: 'steps-progress',
   ProgressEmpty: 'steps-progress',
   Recap: 'steps-progress',
   Learn: 'steps-progress',
@@ -87,22 +90,37 @@ export const rootRouteLanes: Record<Exclude<RootRouteName, 'Main'>, Lane> = {
 };
 
 export const tabRouteLanes: Record<TabRouteName, Lane> = {
-  Workout: 'session',
+  Home: 'session',
+  Exercises: 'session',
   Nutrition: 'nutrition',
-  Progress: 'steps-progress',
+  Community: 'community',
+  ProfileTab: 'settings',
 };
 
 export const tabLabels: Record<TabRouteName, string> = {
-  Workout: 'Workout',
+  Home: 'Home',
+  Exercises: 'Exercises',
   Nutrition: 'Nutrition',
-  Progress: 'Progress',
+  Community: 'Community',
+  ProfileTab: 'Profile',
 };
 
 /** Icon names for the tabs, hyphenated; TabNavigator converts them for the kit's Icon. */
-export const tabIcons: Record<TabRouteName, 'sports-gymnastics' | 'restaurant' | 'bar-chart'> = {
-  Workout: 'sports-gymnastics',
+export const tabIcons: Record<TabRouteName, string> = {
+  Home: 'home',
+  Exercises: 'accessibility-new',
   Nutrition: 'restaurant',
-  Progress: 'bar-chart',
+  Community: 'groups',
+  ProfileTab: 'person',
+};
+
+/** The kit's BottomNav keys (screens outside the tabs draw their own bar) and the tab each one opens. */
+export const tabRouteFor: Record<TabKey, TabRouteName> = {
+  home: 'Home',
+  exercises: 'Exercises',
+  nutrition: 'Nutrition',
+  community: 'Community',
+  profile: 'ProfileTab',
 };
 
 /**
@@ -123,7 +141,7 @@ export const implementedRootRoutes = [
   'NutriProfile', 'NutriPlan', 'FoodSearch', 'Meal', 'FoodEmpty',
   // steps, learn, progress
   'Steps', 'StepsPermission', 'Reverse', 'ReverseTimer', 'Learn', 'Myth', 'Concepts',
-  'ProgressEmpty', 'Recap',
+  'Progress', 'ProgressEmpty', 'Recap',
   // settings
   'Settings', 'Notify', 'Language', 'Privacy', 'Profile', 'EditProfile', 'Help', 'DeleteAccount',
 ] as const satisfies readonly Exclude<RootRouteName, 'Main'>[];

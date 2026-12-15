@@ -35,10 +35,10 @@ import {
 import { chipVerdict, ctaTarget, nextOf, reviewInfo, sortedConcepts, sortedMyths, type ReviewInfo } from './model';
 import { Page } from './Page';
 
+import { tabRouteFor } from '../../app/routes';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type HubTab = 'myths' | 'concepts' | 'form';
 
-const TAB_TARGET = { workout: 'Workout', nutrition: 'Nutrition', progress: 'Progress' } as const;
 /** Article headline: Fraunces, a step above the card headline. */
 const ARTICLE_TITLE = { fontSize: 30, lineHeight: 36 } as const;
 /** Opening paragraph of a read: a little larger than the body that follows. */
@@ -133,7 +133,7 @@ function Hub({ initial }: { initial: HubTab }) {
           </>
         ) : null}
       </Page>
-      <BottomNav current={null} onSelect={(k: TabKey) => nav.navigate('Main', { screen: TAB_TARGET[k] })} />
+      <BottomNav current={null} onSelect={(k: TabKey) => nav.navigate('Main', { screen: tabRouteFor[k] })} />
     </View>
   );
 }

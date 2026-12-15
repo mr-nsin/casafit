@@ -204,7 +204,7 @@ describe('Home, training day', () => {
     await fireEvent.press(screen.getByLabelText('Form check, 2 free left'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Paywall');
     await fireEvent.press(screen.getByLabelText('Profile'));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Profile');
+    expect(mockNav.navigate).toHaveBeenLastCalledWith('Main', { screen: 'ProfileTab' });
   });
 
   it('hides the form check chip for Pro', async () => {
@@ -222,7 +222,7 @@ describe('Home, training day', () => {
     await fireEvent.press(screen.getByLabelText('Full body starter, 15 min · Easy'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Plan', { readyMadeId: 'full_body_starter' });
     await fireEvent.press(screen.getByLabelText('See all'));
-    expect(mockNav.navigate).toHaveBeenLastCalledWith('Library');
+    expect(mockNav.navigate).toHaveBeenLastCalledWith('Main', { screen: 'Exercises' });
     await fireEvent.press(screen.getByLabelText('Core'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('BodyPart', { part: 'core' });
     expect(screen.getByText('Pick one for a quick session')).toBeTruthy();

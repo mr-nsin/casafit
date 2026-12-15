@@ -44,7 +44,8 @@ function Figure({ value, label }: { value: number; label: string }) {
   );
 }
 
-export function ProfileScreen() {
+/** `tabRoot`: the screen is the Profile tab, so it has no back arrow. */
+export function ProfileScreen({ tabRoot }: { tabRoot?: boolean } = {}) {
   const t = useTokens();
   const nav = useNavigation<Nav>();
   const { profile, plan } = useProfileData();
@@ -57,7 +58,7 @@ export function ProfileScreen() {
     <Page
       topBar={{
         title: 'Profile',
-        leading: 'back',
+        leading: tabRoot ? 'none' : 'back',
         onLeading: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Main')),
         trailing: [{ icon: 'settings', label: 'Settings', onPress: () => nav.navigate('Settings') }],
       }}
@@ -107,3 +108,6 @@ export function ProfileScreen() {
     </Page>
   );
 }
+
+/** The Profile tab. */
+export const ProfileTab = () => <ProfileScreen tabRoot />;

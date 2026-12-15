@@ -134,19 +134,21 @@ function PlanListRow({ exerciseId, title, meta, onPress }: { exerciseId: string 
   );
 }
 
-export function LibraryScreen() {
+/** `tabRoot`: the screen is the Exercises tab, so it has no back arrow and its own title. */
+export function LibraryScreen({ tabRoot }: { tabRoot?: boolean } = {}) {
   const nav = useBrowseNav();
   const back = useBackOrHome();
   const data = usePlanData();
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const content = loadContent();
-  if (data.loading) return <Page topBar={{ title: 'Ready-made plans', leading: 'back', onLeading: back }}><View /></Page>;
+  const topBar = tabRoot ? { title: 'Exercises', leading: 'none' as const } : { title: 'Ready-made plans', leading: 'back' as const, onLeading: back };
+  if (data.loading) return <Page tabRoot={tabRoot} topBar={topBar}><View /></Page>;
 
   const flags = contentFlags(data.profile);
   const { shown, hiddenCount } = libraryPlans(content, flags, filter);
 
   return (
-    <Page topBar={{ title: 'Ready-made plans', leading: 'back', onLeading: back }}>
+    <Page tabRoot={tabRoot} topBar={topBar}>
       <ChipGroup
         label="Filter by style"
         scrollable
@@ -521,3 +523,6 @@ export function ReadyMadePlanView({ id, data, back }: { id: string; data: PlanDa
     </Page>
   );
 }
+
+/** The Exercises tab. */
+export const ExercisesTab = () => <LibraryScreen tabRoot />;

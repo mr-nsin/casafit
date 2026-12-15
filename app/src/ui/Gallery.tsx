@@ -24,7 +24,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function GalleryBody({ onToggleScheme }: { onToggleScheme: () => void }) {
   const t = useTokens();
-  const [tab, setTab] = useState<TabKey>('workout');
+  const [tab, setTab] = useState<TabKey>('home');
   const [chips, setChips] = useState<string[]>(['knees']);
   const [seg, setSeg] = useState('a');
   const [on, setOn] = useState(true);

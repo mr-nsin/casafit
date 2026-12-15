@@ -40,7 +40,7 @@ export interface ScreenProps {
 export interface Scenario {
   /** Unique, e.g. "Home / training day". */
   id: string;
-  /** Route name the screen is registered under (or "Main/Workout" for tab roots). */
+  /** Route name the screen is registered under (or "Main/Home" for tab roots). */
   screen: string;
   variant: string;
   /** Gets the props React Navigation would pass every screen. */
@@ -378,7 +378,7 @@ async function replay(sc: Scenario, via: string[], noisy: boolean): Promise<Moun
   return m;
 }
 
-const TAB_ROOTS = new Set(['Workout', 'Nutrition', 'Progress']);
+const TAB_ROOTS = new Set(['Home', 'Exercises', 'Nutrition', 'Community', 'ProfileTab']);
 
 /**
  * Checks that read the tree instead of pressing it.
