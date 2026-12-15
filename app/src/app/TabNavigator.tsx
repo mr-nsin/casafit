@@ -16,7 +16,7 @@ export function TabNavigator() {
     <Tab.Navigator
       initialRouteName="Home"
       tabBar={(props) => <FloatingTabBar {...props} />}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, animation: 'fade', transitionSpec: { animation: 'timing', config: { duration: 180 } } }}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Exercises" component={ExercisesTab} />

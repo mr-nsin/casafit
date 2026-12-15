@@ -18,6 +18,7 @@ import {
   IconButton,
   ListRow,
   ProgressBar,
+  ProgressRing,
   Rise,
   StatusBanner,
   Text,
@@ -408,7 +409,7 @@ function HeroCard({
         minSize={64}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}
       >
-        <ExerciseVisual exerciseId={exerciseId} px={132} playing tone="el" style={{ borderRadius: radius.xl, borderWidth: 0 }} />
+        <ExerciseVisual exerciseId={exerciseId} px={132} playing={false} tone="el" style={{ borderRadius: radius.xl, borderWidth: 0 }} />
         <View style={{ flex: 1, gap: space.xs }}>
           <Text variant="label" color="opc">
             {kicker}
@@ -444,6 +445,9 @@ function WeekProgress({ data }: { data: PlanData }) {
       .reduce((a, l) => a + Math.round(l.durationS / 60), 0),
   );
   const total = values.reduce((a, b) => a + b, 0);
+  const planned = data.rows.filter((r) => r.kind === 'workout');
+  const plannedCount = planned.length;
+  const doneCount = planned.filter((r) => values[r.dayIndex]! > 0).length;
   return (
     <View style={{ gap: space.s }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -463,11 +467,25 @@ function WeekProgress({ data }: { data: PlanData }) {
           gap: space.m,
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.xs }}>
-          <CountUp value={total} variant="headline" tabular />
-          <Text variant="bodySmall" color="osv">
-            {total === 1 ? 'minute trained' : 'minutes trained'}
-          </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }}>
+          <ProgressRing
+            value={doneCount}
+            max={Math.max(1, plannedCount)}
+            size={84}
+            stroke={9}
+            a11yLabel={`${doneCount} of ${plannedCount} workouts done this week`}
+            center={
+              <Text variant="labelStrong" tabular>
+                {doneCount}/{plannedCount}
+              </Text>
+            }
+          />
+          <View style={{ flex: 1 }}>
+            <CountUp value={total} variant="headline" tabular />
+            <Text variant="bodySmall" color="osv">
+              {total === 1 ? 'minute trained this week' : 'minutes trained this week'}
+            </Text>
+          </View>
         </View>
         {total === 0 ? (
           <Text variant="bodySmall" color="osv">
