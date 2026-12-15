@@ -41,7 +41,7 @@ export const fixed = {
   scrim: 'rgba(0,0,0,0.4)',
   camera: { bg: '#000000', fg: '#FFFFFF', overlay: 'rgba(0,0,0,0.55)' },
   /** Text and scrim over a photo card. Warm espresso scrim, never pure black. */
-  photo: { scrim: 'rgba(42,42,38,0.42)', fg: '#FBF9F5' },
+  photo: { scrim: 'rgba(42,42,38,0.42)', scrimInk: '#2A2A26', fg: '#FBF9F5' },
   illustration: {
     skinDeep: '#8D5524',
     skinMedium: '#B07445',

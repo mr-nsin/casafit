@@ -12,6 +12,9 @@ const yoga = require('../../assets/photos/yoga.jpg');
 const dance = require('../../assets/photos/dance.jpg');
 const desk = require('../../assets/photos/desk.jpg');
 const stretch = require('../../assets/photos/stretch.jpg');
+const superman = require('../../assets/photos/superman.jpg');
+const birddog = require('../../assets/photos/birddog.jpg');
+const cobra = require('../../assets/photos/cobra.jpg');
 
 /**
  * All eight were generated for CasaFit on 15 December 2026 with Figma AI (gpt-image-2.5-flare), from the
@@ -40,6 +43,11 @@ const PHOTOS: Readonly<Record<string, ImageSourcePropType>> = {
   glute_bridge: bridge, single_leg_bridge: bridge,
   pushup, knee_pushup: pushup, wall_pushup: pushup, diamond_pushup: pushup, pike_pushup: pushup,
   jumping_jacks: jacks, step_jacks: jacks,
+  // Back and pull moves (generated 15 December 2026, same tool and look)
+  superman, shoulder_blade_squeeze: superman,
+  bird_dog: birddog, cat_cow: birddog,
+  cobra_pose: cobra, childs_pose: stretch, seated_twist: stretch, downward_dog: yoga,
+  plank: pushup, knee_plank: pushup, forearm_plank: pushup, side_plank: pushup,
 };
 
 export const photoFor = (id: string | null | undefined): ImageSourcePropType | undefined => (id ? PHOTOS[id] : undefined);

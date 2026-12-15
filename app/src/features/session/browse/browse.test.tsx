@@ -179,7 +179,7 @@ describe('Home, training day', () => {
     expect(screen.getByLabelText(/^Push 15, /)).toBeTruthy();
     expect(screen.getByText('Your progress')).toBeTruthy();
     expect(screen.getByLabelText('Form check, 2 free left')).toBeTruthy();
-    expect(screen.queryByText('Resume your session')).toBeNull();
+    expect(screen.queryByText('Ongoing workout')).toBeNull();
   });
 
   it('Start goes straight to the player and starts the session', async () => {
@@ -199,7 +199,7 @@ describe('Home, training day', () => {
     await screen.findByText('Push 15');
     await fireEvent.press(screen.getByLabelText(/^Push 15, /));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Plan', { planDayId: '1-0' });
-    await fireEvent.press(screen.getByLabelText('Full plan'));
+    await fireEvent.press(screen.getByLabelText(/^Wednesday: /)); // a later training day opens the week
     expect(mockNav.navigate).toHaveBeenLastCalledWith('WeekPlan');
     await fireEvent.press(screen.getByLabelText('Form check, 2 free left'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Paywall');
@@ -299,11 +299,11 @@ describe('Home, resume', () => {
     configureSessionDeps({ clock: harness.clock });
     await pauseOne();
     await render(<HomeScreen />);
-    expect(await screen.findByText('Resume your session')).toBeTruthy();
+    expect(await screen.findByText('Ongoing workout')).toBeTruthy();
     expect(screen.getByText(/Push 15 · 3 of 15 min done/)).toBeTruthy();
     expect(screen.getByLabelText('Start fresh')).toBeTruthy();
     expect(screen.getByText(/^Today, or start fresh/)).toBeTruthy();
-    expect(screen.getByText(/Paused session · kept for 24 hours/)).toBeTruthy();
+    expect(screen.getByText('12 min left')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Resume'));
     expect(mockNav.navigate).toHaveBeenCalledWith('Paused');
   });
@@ -314,7 +314,7 @@ describe('Home, resume', () => {
     await pauseOne();
     await render(<HomeScreen />);
     await fireEvent.press(await screen.findByLabelText('Discard'));
-    await waitFor(() => expect(screen.queryByText('Resume your session')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Ongoing workout')).toBeNull());
     expect(harness.getSnapshot()).toBeNull();
     expect(useSessionStore.getState().status).toBe('idle');
   });
@@ -335,7 +335,7 @@ describe('Home, finished but not saved', () => {
     await finishOne();
     await render(<HomeScreen />);
     expect(await screen.findByText('Save your session')).toBeTruthy();
-    expect(screen.queryByText('Resume your session')).toBeNull();
+    expect(screen.queryByText('Ongoing workout')).toBeNull();
     expect(screen.queryByText(/15 of 15 min/)).toBeNull();
     expect(screen.getByText(/Push 15 · 15 min done/)).toBeTruthy();
     expect(screen.getByText(/^Today · Session/)).toBeTruthy();

@@ -459,35 +459,32 @@ export function WeekCircles({ days }: { days: WeekCircle[] }) {
   );
 }
 
+/**
+ * One day: weekday, a round badge, minutes. Done is a dark circle with a check that pops in, today is warm
+ * with a flame, a day to come is a soft empty circle, rest is a quiet dot. The seven rise in one after the
+ * other, which is the only motion on the strip.
+ */
 function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
   const t = useTokens();
   const { timing } = useMotion();
   const [pop] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    timing(pop, { toValue: 1, duration: 420, delay: 60 + index * 45, useNativeDriver: true }).start();
+    timing(pop, { toValue: 1, duration: 440, delay: 40 + index * 55, useNativeDriver: true }).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const scale = pop.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.6, 1.08, 1] });
-  const bg = d.done ? t.p : d.today ? t.s : 'transparent';
+  const scale = pop.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.6, 1.1, 1] });
+  const bg = d.done ? t.p : d.today ? t.s : t.c3;
   return (
-    <Touchable
-      label={d.a11yLabel}
-      selected={d.today}
-      onPress={d.onPress}
-      minSize={44}
-      style={{ width: 44, alignItems: 'center', gap: space.xs }}
-    >
+    <Touchable label={d.a11yLabel} selected={d.today} onPress={d.onPress} minSize={44} style={{ width: 44, alignItems: 'center', gap: space.xs }}>
       <Text variant="label" color={d.today ? 'on' : 'osv'}>
         {d.day}
       </Text>
       <Animated.View
         style={{
-          width: 40,
-          height: 40,
-          borderRadius: 20,
+          width: 42,
+          height: 42,
+          borderRadius: 21,
           backgroundColor: bg,
-          borderWidth: d.done || d.today ? 0 : 1,
-          borderColor: t.edge,
           alignItems: 'center',
           justifyContent: 'center',
           opacity: pop,
@@ -500,11 +497,7 @@ function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
           <Icon name="whatshot" size={20} color="op" />
         ) : d.rest ? (
           <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.ol }} />
-        ) : (
-          <Text variant="labelStrong" color="on" tabular>
-            {d.date}
-          </Text>
-        )}
+        ) : null}
       </Animated.View>
       <Text variant="label" color="osv" tabular>
         {d.minutes ? `${d.minutes}m` : ' '}

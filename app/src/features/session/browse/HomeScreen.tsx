@@ -72,6 +72,8 @@ const firstName = (name: string | null | undefined): string =>
 
 interface Resume {
   title: string;
+  /** Exercise ids of the work moves, for the thumbnails. */
+  moves: string[];
   minutesDone: number;
   budgetMin: number;
   /** Nothing left to play, but never saved to the week. Offer to save it instead of resuming. */
@@ -103,7 +105,13 @@ function useResume(): [Resume | null, () => void] {
         if (!live) return;
         const plan = useSessionStore.getState().plan;
         setResume(
-          r ? { ...r, budgetMin: Math.max(1, Math.round((plan?.budgetS ?? 900) / 60)) } : null,
+          r
+            ? {
+                ...r,
+                moves: (plan?.steps ?? []).filter((x) => x.phase === 'work').map((x) => x.exerciseId),
+                budgetMin: Math.max(1, Math.round((plan?.budgetS ?? 900) / 60)),
+              }
+            : null,
         );
       })().catch(() => undefined);
       return () => {
@@ -124,12 +132,15 @@ function Header({
   kicker,
   title,
   onProfile,
+  onReminders,
   back,
   initials,
 }: {
   kicker: string;
   title: string;
   onProfile: () => void;
+  /** The bell. Opens the reminder settings. */
+  onReminders?: () => void;
   back?: () => void;
   /** One or two letters from the user's name. Without a name the button shows the person icon. */
   initials?: string;
@@ -138,6 +149,22 @@ function Header({
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingTop: space.s }}>
       {back ? <IconButton icon="arrow_back" label="Back" onPress={back} /> : null}
+      {!back ? (
+        <Touchable
+          label="Profile"
+          onPress={onProfile}
+          minSize={52}
+          style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}
+        >
+          {initials ? (
+            <Text variant="title" color="opc">
+              {initials}
+            </Text>
+          ) : (
+            <Icon name="person" size={26} color="opc" />
+          )}
+        </Touchable>
+      ) : null}
       <View style={{ flex: 1 }}>
         <Text variant="bodySmall" color="osv">
           {kicker}
@@ -146,20 +173,7 @@ function Header({
           {title}
         </Text>
       </View>
-      {initials ? (
-        <Touchable
-          label="Profile"
-          onPress={onProfile}
-          minSize={48}
-          style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <Text variant="labelStrong" color="opc">
-            {initials}
-          </Text>
-        </Touchable>
-      ) : (
-        <IconButton icon="person" label="Profile" tone="tonal" size={48} onPress={onProfile} />
-      )}
+      {!back ? <IconButton icon="notifications" label="Reminders" tone="tonal" size={48} onPress={onReminders ?? onProfile} /> : null}
     </View>
   );
 }
@@ -224,20 +238,9 @@ function WeekStrip({ data, done }: { data: PlanData; done: Set<string> }) {
   );
 }
 
-/** Heading, "Full plan" link and the calendar strip. */
+/** The calendar strip. Tap a day to open it; the full plan is one tap away from any rest or future day. */
 function CalendarBlock({ data, done }: { data: PlanData; done: Set<string> }) {
-  const nav = useBrowseNav();
-  return (
-    <View style={{ gap: space.xs }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text variant="title" accessibilityRole="header">
-          This week
-        </Text>
-        <TextButton label="Full plan" onPress={() => nav.navigate('WeekPlan')} />
-      </View>
-      <WeekStrip data={data} done={done} />
-    </View>
-  );
+  return <WeekStrip data={data} done={done} />;
 }
 
 
@@ -330,6 +333,16 @@ function PlanRow({
   );
 }
 
+/** Which photo fronts today's hero: by style, then any move in the session that has one, then a calm default. */
+function photoIdForRow(row: PlanDayRow, firstMove: string | undefined): string {
+  if (row.style === 'yoga') return 'yoga_flow_15';
+  if (row.style === 'dance') return 'dance_cardio_15';
+  if (row.kind === 'walk' || row.kind === 'rest') return 'gentle_morning';
+  const moves = workSteps(parseSession(row)).map((x) => x.exerciseId);
+  const withPhoto = [firstMove, ...moves].find((id) => photoFor(id));
+  return withPhoto ?? 'full_body_starter';
+}
+
 /** Today's session, the strongest row in the list. */
 function TodayRow({
   row,
@@ -371,6 +384,7 @@ function TodayRow({
     <Rise index={1}>
       <HeroCard
         exerciseId={firstMove}
+        photoId={photoIdForRow(row, firstMove)}
         kicker={position ? `${label} ${DOT} ${position}` : label}
         title={dayTitle(row)}
         meta={meta}
@@ -390,6 +404,7 @@ function TodayRow({
  */
 function HeroCard({
   exerciseId,
+  photoId,
   kicker,
   title,
   meta,
@@ -400,6 +415,7 @@ function HeroCard({
   onPlay,
 }: {
   exerciseId: string | undefined;
+  photoId?: string;
   kicker: string;
   title: string;
   meta: string;
@@ -410,10 +426,10 @@ function HeroCard({
   onPlay: () => void;
 }) {
   const t = useTokens();
-  const photo = photoFor(exerciseId);
+  const photo = photoFor(photoId) ?? photoFor(exerciseId);
   if (photo) {
     return (
-      <PhotoCard photo={photo} corner={radius.xxl} style={{ minHeight: 300, padding: space.l, gap: space.m }}>
+      <PhotoCard photo={photo} corner={radius.xxl} style={{ minHeight: 280, padding: space.l, gap: space.m }}>
         <Touchable label={`${title}, ${meta}`} onPress={onOpen} minSize={64} style={{ gap: space.xs }}>
           <Text variant="label" style={{ color: fixed.photo.fg }}>
             {kicker}
@@ -617,25 +633,46 @@ function ResumeCard({
   onResume: () => void;
   onDiscard: () => void;
 }) {
+  const t = useTokens();
+  const left = Math.max(0, resume.budgetMin - resume.minutesDone);
   const pct = Math.min(100, Math.round((resume.minutesDone / resume.budgetMin) * 100));
+  const thumbs = Array.from(new Set(resume.moves)).slice(0, 4);
   return (
-    <SessionCard
-      icon="pause_circle"
-      kicker={`Paused session ${DOT} kept for 24 hours`}
-      title="Resume your session"
-      detail={`${resume.title} ${DOT} ${resume.minutesDone} of ${resume.budgetMin} min done`}
-      pct={pct}
-    >
-      <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
-        <FilledButton
+    <View style={{ borderRadius: radius.xxl, ...curve, backgroundColor: t.c3, padding: space.m, gap: space.m }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+        <Icon name="timer" size={22} color="osv" />
+        <Text variant="labelStrong" color="osv" style={{ flex: 1 }}>
+          Ongoing workout
+        </Text>
+        <Touchable
           label="Resume"
-          leadingIcon="play_arrow"
           onPress={onResume}
-          style={{ flex: 1, minHeight: 56 }}
-        />
-        <TextButton label="Discard" onPress={onDiscard} />
+          minSize={44}
+          style={{ minHeight: 44, borderRadius: radius.round, backgroundColor: t.el, paddingHorizontal: space.m, justifyContent: 'center' }}
+        >
+          <Text variant="labelStrong" color="on">
+            Resume
+          </Text>
+        </Touchable>
       </View>
-    </SessionCard>
+      <View style={{ gap: 2 }}>
+        <Text variant="headline" accessibilityRole="header" tabular>
+          {left} min left
+        </Text>
+        <Text variant="bodySmall" color="osv">
+          {`${resume.title} ${DOT} ${resume.minutesDone} of ${resume.budgetMin} min done`}
+        </Text>
+      </View>
+      {thumbs.length ? (
+        <View style={{ flexDirection: 'row', gap: space.s }}>
+          {thumbs.map((id) => (
+            <ExerciseVisual key={id} exerciseId={id} photoId={id} px={68} playing={false} tone="el" style={{ borderRadius: radius.l, borderWidth: 0 }} />
+          ))}
+        </View>
+      ) : null}
+      <ProgressBar value={pct} label="Session progress" height={8} />
+      <TextButton label="Discard" onPress={onDiscard} />
+    </View>
   );
 }
 
@@ -1063,6 +1100,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
           back={standalone ? back : undefined}
           initials={initialsOf(data.profile?.name)}
           onProfile={() => nav.navigate('Main', { screen: 'ProfileTab' })}
+          onReminders={() => nav.navigate('Notify')}
         />
       }
     >
