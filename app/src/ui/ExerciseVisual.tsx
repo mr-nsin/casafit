@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 import { ANIMATIONS } from './exerciseAnimations';
 import { posesFor, tween, type Joints, type Pt } from './exercisePoses';
-import { curve, radius, type ColorKey } from './tokens';
+import { curve, fixed, radius, type ColorKey } from './tokens';
 import { useReducedMotion } from './useMotion';
 import { useTokens } from './useTokens';
 
@@ -48,26 +48,50 @@ function useRep(on: boolean, period: number): number {
   return on ? t : 1;
 }
 
-function Figure({ j, front, accent, ink, hot, far }: { j: Joints; front: boolean; accent: 'legs' | 'arms' | 'core'; ink: string; hot: string; far: number }) {
-  const limb = (a: Pt, b: Pt, c: Pt, color: string, w: number, opacity = 1) => (
-    <Path d={`M${pt(a)} L${pt(b)} L${pt(c)}`} stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={opacity} />
+/**
+ * A flat-illustration person built from the move's joints: skin, hair, a terracotta top, dark
+ * leggings and light trainers, so it reads as a character and not as a diagram. The limb on the
+ * far side of the body is faded in side views. Colours come from tokens (and the shared skin and
+ * hair tones), so it works on any backdrop in light and dark.
+ */
+function Figure({ j, front, colors, far }: { j: Joints; front: boolean; colors: FigureColors; far: number }) {
+  const { top, pants, shoe, skin, hair } = colors;
+  const path = (pts: Pt[], color: string, w: number, opacity = 1) => (
+    <Path d={`M${pts.map(pt).join(' L')}`} stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={opacity} />
   );
-  const legs = accent === 'legs' ? hot : ink;
-  const arms = accent === 'arms' ? hot : ink;
-  const core = accent === 'core' ? hot : ink;
   const back = front ? 1 : far;
   const spine = j.sp ? `M${pt(j.sh)} Q${pt(j.sp)} ${pt(j.hip)}` : `M${pt(j.sh)} L${pt(j.hip)}`;
+  // Which way the face points: towards the side the head leans to; straight on when it is above the shoulders.
+  const lean = j.head[0] - j.sh[0];
+  const face = front || Math.abs(lean) < 3 ? 0 : Math.sign(lean);
+  const arm = (e: Pt, h: Pt, o: number) => (
+    <>
+      {path([j.sh, e], top, 6.4, o)}
+      {path([e, h], skin, 4.6, o)}
+      <Circle cx={h[0]} cy={h[1]} r={3.1} fill={skin} opacity={o} />
+    </>
+  );
+  const leg = (k: Pt, f: Pt, o: number) => (
+    <>
+      {path([j.hip, k, f], pants, 7.4, o)}
+      <Ellipse cx={f[0] + (f[0] > j.hip[0] ? 1.6 : -1.6)} cy={f[1] + 0.6} rx={4.6} ry={2.7} fill={shoe} opacity={o} />
+    </>
+  );
   return (
     <>
-      {limb(j.hip, j.kB, j.fB, legs, 6.5, back)}
-      {limb(j.sh, j.eB, j.hB, arms, 5.5, back)}
-      <Path d={spine} stroke={core} strokeWidth={9} strokeLinecap="round" fill="none" />
-      {limb(j.hip, j.kF, j.fF, legs, 6.5)}
-      {limb(j.sh, j.eF, j.hF, arms, 5.5)}
-      <Circle cx={j.head[0]} cy={j.head[1]} r={8} fill={ink} />
+      {leg(j.kB, j.fB, back)}
+      {arm(j.eB, j.hB, back)}
+      <Path d={spine} stroke={top} strokeWidth={11} strokeLinecap="round" fill="none" />
+      {leg(j.kF, j.fF, 1)}
+      {arm(j.eF, j.hF, 1)}
+      {path([j.sh, [j.head[0], j.head[1] + 5]], skin, 4)}
+      <Circle cx={j.head[0]} cy={j.head[1]} r={8.6} fill={hair} />
+      <Circle cx={j.head[0] + face * 2.4} cy={j.head[1] + 1.9} r={7.2} fill={skin} />
     </>
   );
 }
+
+type FigureColors = { top: string; pants: string; shoe: string; skin: string; hair: string };
 
 /**
  * The picture of a move: a jointed figure that eases between the move's two key poses.
@@ -101,7 +125,7 @@ export function ExerciseVisual({ exerciseId, size = 'row', playing = false, loop
           {moves.prop === 'wall' ? <Rect x={moves.a.head[0] < 60 ? 32 : 97} y={14} width={5} height={92} rx={2.5} fill={t.tc} /> : null}
           {moves.prop === 'chair' ? <Path d="M36 50 L36 106 M36 80 L62 80 M62 80 L62 106" stroke={t.tc} strokeWidth={5} strokeLinecap="round" fill="none" /> : null}
           {moves.prop === 'mat' ? <Rect x={10} y={105} width={100} height={5} rx={2.5} fill={t.tc} /> : <Line x1={16} y1={108} x2={104} y2={108} stroke={t.tc} strokeWidth={4} strokeLinecap="round" />}
-          <Figure j={j} front={!!moves.front} accent={moves.accent} ink={t.on} hot={t.p} far={0.42} />
+          <Figure j={j} front={!!moves.front} far={0.5} colors={{ top: t.p, pants: t.on, shoe: t.el, skin: fixed.illustration.skinMedium, hair: fixed.illustration.hair }} />
         </Svg>
       )}
     </View>
