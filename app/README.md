@@ -13,6 +13,19 @@ pnpm --filter @casafit/app start
 
 The first `pnpm install` prebuilds Android/iOS folders. On a mid-range Pixel this takes a few minutes.
 
+### Scripts and Windows notes
+
+From `app/`: `npm start`, `npm test`, `npm run lint`, `npm run audit`. These call the tools through `scripts/bin.js`
+with the current Node, not through `npx`, because since the Node 26 update on Windows `npx` resolves the Expo and
+Jest launchers to the wrong folder (`Cannot find module ...\expo\bin\cli`).
+
+- Metro: `npm start -- --port 8087 --clear`. In a script or CI add `CI=1` (no file watcher), and restart it after code changes.
+- The dev-client URL for the emulator: `casafit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8087`, after `adb reverse tcp:8087 tcp:8087` and `adb reverse tcp:5080 tcp:5080`.
+- The emulator (Pixel_7, 3 GB) needs about 4 GB of free Windows memory commit. If Docker is running as well and the emulator will not start, wait for Docker's VM to shrink or stop Docker first.
+- After a cold boot Android may show "System UI isn't responding". Tap Wait.
+- While the emulator is open run Jest with `--maxWorkers=1`, or tests time out.
+- The control audit: `npm run audit` (about 7 minutes), or `AUDIT_ONLY=<regex> npm run audit` for a few screens.
+
 ## Layout
 
 - `App.tsx` — stack navigator; auth-aware initial route.
