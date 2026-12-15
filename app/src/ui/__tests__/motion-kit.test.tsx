@@ -85,3 +85,15 @@ describe('motion kit v2', () => {
     expect(screen.getByLabelText('M 1, T 2, W 0, T 3')).toBeTruthy();
   });
 });
+
+describe('WeekCircles', () => {
+  const { WeekCircles } = require('..');
+  const day = (over: object) => ({ day: 'Mon', date: '14', done: false, today: false, rest: false, a11yLabel: 'Monday', onPress: jest.fn(), ...over });
+
+  it('shows the minutes trained under a day and keeps the spoken label', async () => {
+    await render(<WeekCircles days={[day({ done: true, minutes: 30, a11yLabel: 'Monday: done' }), day({ day: 'Tue', date: '15', today: true, a11yLabel: 'Tuesday, today' })]} />);
+    expect(screen.getByText('30m')).toBeTruthy();
+    expect(screen.getByLabelText('Monday: done')).toBeTruthy();
+    expect(screen.getByLabelText('Tuesday, today')).toBeTruthy();
+  });
+});

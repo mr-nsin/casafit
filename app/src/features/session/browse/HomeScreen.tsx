@@ -205,6 +205,9 @@ function WeekStrip({ data, done }: { data: PlanData; done: Set<string> }) {
           done: isDone,
           today: isToday,
           rest: !row || row.kind === 'rest',
+          minutes: data.logs
+            .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === date)
+            .reduce((m, l) => m + Math.round(l.durationS / 60), 0),
           a11yLabel: `${full}${isToday ? ', today' : ''}: ${what}`,
           onPress: () => {
             if (row && isToday && row.kind !== 'rest')
@@ -445,6 +448,8 @@ function WeekProgress({ data }: { data: PlanData }) {
       .reduce((a, l) => a + Math.round(l.durationS / 60), 0),
   );
   const total = values.reduce((a, b) => a + b, 0);
+  const active = values.filter((v) => v > 0);
+  const average = active.length ? Math.round(total / active.length) : 0;
   const planned = data.rows.filter((r) => r.kind === 'workout');
   const plannedCount = planned.length;
   const doneCount = planned.filter((r) => values[r.dayIndex]! > 0).length;
@@ -491,11 +496,16 @@ function WeekProgress({ data }: { data: PlanData }) {
           <Text variant="bodySmall" color="osv">
             Your first session fills these bars in.
           </Text>
-        ) : null}
+        ) : (
+          <Text variant="bodySmall" color="osv" tabular>
+            Dashed line: your average, {average} min on days you train.
+          </Text>
+        )}
         <WeekBars
           values={values}
           labels={clock.dates.map((d) => WEEKDAY_SHORT[weekdayIndex(d)]!.slice(0, 1))}
           highlightIndex={clock.dayIndex}
+          goal={average > 0 ? average : undefined}
           height={104}
           a11yLabels={clock.dates.map(
             (d, i) => `${WEEKDAY_LONG[weekdayIndex(d)]}: ${values[i]} minutes`,
@@ -856,12 +866,15 @@ const TYPE_TINTS = [
 /** A kind of workout: tinted card, round icon, name, length and level. */
 function TypeCard({
   icon,
+  exerciseId,
   title,
   meta,
   tint,
   onPress,
 }: {
   icon: string;
+  /** When set, the tile shows this move's figure instead of the icon. */
+  exerciseId?: string;
   title: string;
   meta: string;
   tint: number;
@@ -876,7 +889,7 @@ function TypeCard({
       minSize={120}
       style={{
         width: 156,
-        minHeight: 144,
+        minHeight: 168,
         borderRadius: radius.xxl,
         ...curve,
         backgroundColor: t[tone.bg],
@@ -885,18 +898,22 @@ function TypeCard({
         justifyContent: 'space-between',
       }}
     >
-      <View
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: 24,
-          backgroundColor: t.el,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon name={icon} size={24} color={tone.fg} />
-      </View>
+      {exerciseId ? (
+        <ExerciseVisual exerciseId={exerciseId} px={72} playing={false} tone="el" style={{ borderRadius: radius.l, borderWidth: 0 }} />
+      ) : (
+        <View
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            backgroundColor: t.el,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name={icon} size={24} color={tone.fg} />
+        </View>
+      )}
       <View style={{ gap: 2 }}>
         <Text variant="title" color={tone.fg} numberOfLines={2}>
           {title}
@@ -1134,6 +1151,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
             <TypeCard
               key={p.id}
               icon={p.icon}
+              exerciseId={typicalMoveId(loadContent().plan(p.id)?.work)}
               tint={i}
               title={p.title}
               meta={p.meta}

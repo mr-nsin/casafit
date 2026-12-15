@@ -440,44 +440,76 @@ export interface WeekCircle {
   /** A rest day: a quiet dot instead of the date, so it never reads as missed. */
   rest: boolean;
   a11yLabel: string;
+  /** Minutes trained that day, shown under the circle. */
+  minutes?: number;
   onPress: () => void;
 }
 
-/** Seven small circles. Done is filled, today is outlined, everything else is plain. No red, ever. */
+/**
+ * The week as seven day circles with the minutes trained under each. Done is filled with a check that pops
+ * in, today is warm with a flame, rest is a quiet dot. No red, ever. Circles pop in one after the other.
+ */
 export function WeekCircles({ days }: { days: WeekCircle[] }) {
-  const t = useTokens();
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      {days.map((d) => (
-        <Touchable key={d.day + d.date} label={d.a11yLabel} selected={d.today} onPress={d.onPress} minSize={44} style={{ width: 44, alignItems: 'center', gap: space.xs }}>
-          <Text variant="label" color={d.today ? 'p' : 'osv'}>
-            {d.day}
-          </Text>
-          <View
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: d.done ? t.p : d.today ? t.el : 'transparent',
-              borderWidth: d.done ? 0 : d.today ? 2 : 1,
-              borderColor: d.today ? t.p : t.edge,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {d.done ? (
-              <Icon name="check" size={18} color="op" />
-            ) : d.rest ? (
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.ol }} />
-            ) : (
-              <Text variant="labelStrong" color={d.today ? 'p' : 'on'} tabular>
-                {d.date}
-              </Text>
-            )}
-          </View>
-        </Touchable>
+      {days.map((d, i) => (
+        <DayCircle key={d.day + d.date} day={d} index={i} />
       ))}
     </View>
+  );
+}
+
+function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
+  const t = useTokens();
+  const { timing } = useMotion();
+  const [pop] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    timing(pop, { toValue: 1, duration: 420, delay: 60 + index * 45, useNativeDriver: true }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const scale = pop.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.6, 1.08, 1] });
+  const bg = d.done ? t.p : d.today ? t.s : 'transparent';
+  return (
+    <Touchable
+      label={d.a11yLabel}
+      selected={d.today}
+      onPress={d.onPress}
+      minSize={44}
+      style={{ width: 44, alignItems: 'center', gap: space.xs }}
+    >
+      <Text variant="label" color={d.today ? 'on' : 'osv'}>
+        {d.day}
+      </Text>
+      <Animated.View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: bg,
+          borderWidth: d.done || d.today ? 0 : 1,
+          borderColor: t.edge,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: pop,
+          transform: [{ scale }],
+        }}
+      >
+        {d.done ? (
+          <Icon name="check" size={20} color="op" />
+        ) : d.today ? (
+          <Icon name="whatshot" size={20} color="op" />
+        ) : d.rest ? (
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.ol }} />
+        ) : (
+          <Text variant="labelStrong" color="on" tabular>
+            {d.date}
+          </Text>
+        )}
+      </Animated.View>
+      <Text variant="label" color="osv" tabular>
+        {d.minutes ? `${d.minutes}m` : ' '}
+      </Text>
+    </Touchable>
   );
 }
 
