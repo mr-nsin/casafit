@@ -16,6 +16,7 @@ import {
   Chip,
   ChipGroup,
   EmptyState,
+  Expandable,
   ExerciseRow,
   ExerciseVisual,
   FilledButton,
@@ -83,29 +84,89 @@ export function useScreenFocused(): boolean {
   return focused;
 }
 
-/** One move of a plan: its picture, name, cue and "sets × seconds". Opens the move. */
-export function MoveRow({ exerciseId, title, subtitle, trailing, onPress }: { exerciseId: string; title: string; subtitle?: string; trailing: string; onPress: () => void }) {
+const muscleName = (m: string): string => m.charAt(0).toUpperCase() + m.slice(1).replace(/_/g, ' ');
+
+/**
+ * One move of a plan: its picture, name, cue and "sets x seconds". Tapping the row opens the move. When the
+ * move has steps, a small button opens them in place (how to do it, and which muscles it works).
+ */
+export function MoveRow({
+  exerciseId,
+  title,
+  subtitle,
+  trailing,
+  onPress,
+  steps,
+  muscles,
+}: {
+  exerciseId: string;
+  title: string;
+  subtitle?: string;
+  trailing: string;
+  onPress: () => void;
+  steps?: string[];
+  muscles?: string[];
+}) {
   const t = useTokens();
+  const [open, setOpen] = useState(false);
+  const hasMore = !!steps?.length;
   return (
-    <Touchable
-      label={subtitle ? `${title}, ${subtitle}` : title}
-      onPress={onPress}
-      minSize={72}
-      style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s, paddingRight: space.l }}
-    >
-      <ExerciseVisual exerciseId={exerciseId} size="row" />
-      <View style={{ flex: 1 }}>
-        <Text>{title}</Text>
-        {subtitle ? (
-          <Text variant="bodySmall" color="osv">
-            {subtitle}
+    <View style={{ borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: space.s }}>
+        <Touchable
+          label={subtitle ? `${title}, ${subtitle}` : title}
+          onPress={onPress}
+          minSize={72}
+          style={{ flex: 1, minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
+        >
+          <ExerciseVisual exerciseId={exerciseId} size="row" />
+          <View style={{ flex: 1 }}>
+            <Text>{title}</Text>
+            {subtitle ? (
+              <Text variant="bodySmall" color="osv">
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+          <Text variant="bodySmall" color="osv" tabular>
+            {trailing}
           </Text>
+        </Touchable>
+        {hasMore ? (
+          <Touchable
+            label={`${open ? 'Hide' : 'Show'} steps for ${title}`}
+            onPress={() => setOpen((v) => !v)}
+            minSize={44}
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Icon name={open ? 'expand_less' : 'expand_more'} size={22} color="osv" />
+          </Touchable>
         ) : null}
       </View>
-      <Text variant="bodySmall" color="osv" tabular>
-        {trailing}
-      </Text>
-    </Touchable>
+      {hasMore ? (
+        <Expandable open={open}>
+          <View style={{ gap: space.s, paddingHorizontal: space.l, paddingBottom: space.l }}>
+            {steps!.map((step, i) => (
+              <View key={i} style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start' }}>
+                <View style={{ width: 24, height: 24, borderRadius: radius.round, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text variant="labelStrong" color="opc" tabular>
+                    {i + 1}
+                  </Text>
+                </View>
+                <Text variant="bodySmall" style={{ flex: 1 }}>
+                  {step}
+                </Text>
+              </View>
+            ))}
+            {muscles?.length ? (
+              <Text variant="bodySmall" color="osv">
+                Works: {muscles.map(muscleName).join(', ')}
+              </Text>
+            ) : null}
+          </View>
+        </Expandable>
+      ) : null}
+    </View>
   );
 }
 
@@ -509,6 +570,8 @@ export function ReadyMadePlanView({ id, data, back }: { id: string; data: PlanDa
               exerciseId={m.exerciseId}
               title={ex ? exerciseName(content, ex) : m.name}
               subtitle={ex ? content.t(ex.cueKey) : undefined}
+              steps={ex?.stepKeys.map((k) => content.t(k))}
+              muscles={ex?.muscles}
               trailing={`${m.sets} × ${m.workS}s`}
               onPress={() => nav.navigate('Exercise', { exerciseId: m.exerciseId })}
             />

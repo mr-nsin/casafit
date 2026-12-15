@@ -10,6 +10,7 @@ import { useAuth } from '../../../state/auth';
 import {
   Card,
   ConfirmDialog,
+  CountUp,
   EmptyState,
   ExerciseVisual,
   FilledButton,
@@ -120,12 +121,16 @@ function Header({
   title,
   onProfile,
   back,
+  initials,
 }: {
   kicker: string;
   title: string;
   onProfile: () => void;
   back?: () => void;
+  /** One or two letters from the user's name. Without a name the button shows the person icon. */
+  initials?: string;
 }) {
+  const t = useTokens();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingTop: space.s }}>
       {back ? <IconButton icon="arrow_back" label="Back" onPress={back} /> : null}
@@ -137,10 +142,32 @@ function Header({
           {title}
         </Text>
       </View>
-      <IconButton icon="person" label="Profile" tone="tonal" size={48} onPress={onProfile} />
+      {initials ? (
+        <Touchable
+          label="Profile"
+          onPress={onProfile}
+          minSize={48}
+          style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text variant="labelStrong" color="opc">
+            {initials}
+          </Text>
+        </Touchable>
+      ) : (
+        <IconButton icon="person" label="Profile" tone="tonal" size={48} onPress={onProfile} />
+      )}
     </View>
   );
 }
+
+const initialsOf = (name: string | null | undefined): string =>
+  (name ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toLocaleUpperCase())
+    .join('');
 
 const greetingFor = (ms: number): string => {
   const hour = new Date(ms).getHours();
@@ -329,20 +356,80 @@ function TodayRow({
     else if (row.kind === 'walk') nav.navigate('Steps');
     else open();
   };
+  const minutes = session ? Math.max(1, Math.round(session.budgetS / 60)) : null;
   return (
     <Rise index={1}>
-      <PlanRow
-        tone="p"
+      <HeroCard
         exerciseId={firstMove}
         kicker={position ? `${label} ${DOT} ${position}` : label}
         title={dayTitle(row)}
         meta={meta}
+        minutes={minutes}
         onOpen={open}
         playLabel={playLabel}
         playIcon={row.kind === 'walk' ? 'directions_walk' : 'play_arrow'}
         onPlay={play}
       />
     </Rise>
+  );
+}
+
+/**
+ * Today's session as the one big card on Home: the figure on a white tile, the name, a few quiet facts as
+ * pills and a single Start button. Tapping the picture or name opens the plan; Start begins it.
+ */
+function HeroCard({
+  exerciseId,
+  kicker,
+  title,
+  meta,
+  minutes,
+  onOpen,
+  playLabel,
+  playIcon,
+  onPlay,
+}: {
+  exerciseId: string | undefined;
+  kicker: string;
+  title: string;
+  meta: string;
+  minutes: number | null;
+  onOpen: () => void;
+  playLabel: string;
+  playIcon: 'play_arrow' | 'directions_walk';
+  onPlay: () => void;
+}) {
+  const t = useTokens();
+  return (
+    <View style={{ borderRadius: radius.xxl, ...curve, backgroundColor: t.pc, padding: space.m, gap: space.m }}>
+      <Touchable
+        label={`${title}, ${meta}`}
+        onPress={onOpen}
+        minSize={64}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}
+      >
+        <ExerciseVisual exerciseId={exerciseId} px={132} playing tone="el" style={{ borderRadius: radius.xl, borderWidth: 0 }} />
+        <View style={{ flex: 1, gap: space.xs }}>
+          <Text variant="label" color="opc">
+            {kicker}
+          </Text>
+          <Text variant="headline" color="opc" numberOfLines={3}>
+            {title}
+          </Text>
+          {minutes ? (
+            <View style={{ alignSelf: 'flex-start', backgroundColor: t.el, borderRadius: radius.round, paddingHorizontal: space.s, paddingVertical: 2 }}>
+              <Text variant="labelStrong" color="on" tabular>
+                {minutes} min
+              </Text>
+            </View>
+          ) : null}
+          <Text variant="bodySmall" color="opc" numberOfLines={2}>
+            {meta}
+          </Text>
+        </View>
+      </Touchable>
+      <FilledButton label={playLabel} leadingIcon={playIcon} onPress={onPlay} />
+    </View>
   );
 }
 
@@ -355,6 +442,7 @@ function WeekProgress({ data }: { data: PlanData }) {
       .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === d)
       .reduce((a, l) => a + Math.round(l.durationS / 60), 0),
   );
+  const total = values.reduce((a, b) => a + b, 0);
   return (
     <View style={{ gap: space.s }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -373,8 +461,20 @@ function WeekProgress({ data }: { data: PlanData }) {
           borderWidth: 1,
           borderColor: t.edge,
           padding: space.l,
+          gap: space.m,
         }}
       >
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.xs }}>
+          <CountUp value={total} variant="headline" tabular />
+          <Text variant="bodySmall" color="osv">
+            {total === 1 ? 'minute trained' : 'minutes trained'}
+          </Text>
+        </View>
+        {total === 0 ? (
+          <Text variant="bodySmall" color="osv">
+            Your first session fills these bars in.
+          </Text>
+        ) : null}
         <WeekBars
           values={values}
           labels={clock.dates.map((d) => WEEKDAY_SHORT[weekdayIndex(d)]!.slice(0, 1))}
@@ -891,6 +991,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
           kicker={kicker}
           title={title}
           back={standalone ? back : undefined}
+          initials={initialsOf(data.profile?.name)}
           onProfile={() => nav.navigate('Main', { screen: 'ProfileTab' })}
         />
       }
