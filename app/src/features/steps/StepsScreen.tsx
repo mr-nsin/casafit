@@ -29,9 +29,9 @@ import { useStepsData, type StepsData } from './hooks';
 import { formatCount, reverseHidden } from './model';
 import { Page, QuietNote } from './Page';
 
+import { tabRouteFor } from '../../app/routes';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-const TAB_TARGET = { workout: 'Workout', nutrition: 'Nutrition', progress: 'Progress' } as const;
 
 /** One calm card per paused state: a title, one sentence, one button. Never red, never shaming. */
 export function pausedCopy(p: StepsData['permission']): { title: string; body: string; action?: string } | null {
@@ -156,7 +156,7 @@ export function StepsScreen() {
 
         <QuietNote icon="location_off" text="No GPS. Counted by your phone's step sensor or Health Connect." />
       </Page>
-      <BottomNav current={null} onSelect={(k: TabKey) => nav.navigate('Main', { screen: TAB_TARGET[k] })} />
+      <BottomNav current={null} onSelect={(k: TabKey) => nav.navigate('Main', { screen: tabRouteFor[k] })} />
     </View>
   );
 }

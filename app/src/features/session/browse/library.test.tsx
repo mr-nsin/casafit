@@ -448,3 +448,32 @@ describe('Exercise', () => {
     expect(await screen.findByText('We could not find that move')).toBeTruthy();
   });
 });
+
+describe('searchMoves', () => {
+  const { searchMoves } = require('./library');
+  const content = loadContent();
+
+  it('lists every allowed move, easiest first', () => {
+    const all = searchMoves(content, []);
+    expect(all.length).toBeGreaterThan(20);
+    const order = { easy: 0, medium: 1, hard: 2 } as Record<string, number>;
+    for (let i = 1; i < all.length; i += 1) expect(order[all[i].difficulty]!).toBeGreaterThanOrEqual(order[all[i - 1].difficulty]!);
+  });
+
+  it('matches names in any case and filters by body part', () => {
+    const squats = searchMoves(content, [], { query: 'SQUAT' });
+    expect(squats.length).toBeGreaterThan(0);
+    for (const e of squats) expect(content.t(e.nameKey).toLowerCase()).toContain('squat');
+    const core = searchMoves(content, [], { part: 'core' });
+    expect(core.length).toBeGreaterThan(0);
+    for (const e of core) expect(e.bodyParts).toContain('core');
+    expect(searchMoves(content, [], { query: 'zzzz' })).toEqual([]);
+  });
+
+  it('leaves out moves hidden by the user health flags', () => {
+    const flagged = content.exercises.find((e: { excludedByFlags: string[] }) => e.excludedByFlags.length > 0);
+    const f = flagged!;
+    expect(f).toBeTruthy();
+    expect(searchMoves(content, f.excludedByFlags).map((e: { id: string }) => e.id)).not.toContain(f.id);
+  });
+});

@@ -1,6 +1,6 @@
 # UI audit: tap every control
 
-Generated 2026-11-13 by `npm run audit` (`app/src/__audit__`). Machine-readable copy: `app/audit-report.json`. Known issues live in `app/src/__audit__/allowlist.json`; a finding that is not listed there fails the audit test.
+Generated 2026-12-15 by `npm run audit` (`app/src/__audit__`). Machine-readable copy: `app/audit-report.json`. Known issues live in `app/src/__audit__/allowlist.json`; a finding that is not listed there fails the audit test.
 
 ## How it works
 
@@ -12,11 +12,11 @@ Limits: Jest cannot see layout, so hit areas are only checked where a size is wr
 
 ## Summary
 
-- Routes covered: 68 (149 screen states)
-- Controls found: 1572; pressed: 1526
+- Routes covered: 72 (155 screen states)
+- Controls found: 1696; pressed: 1650
 - Findings (distinct screen, control and issue): 24
-- By severity (control results): ok 1538, suspicious 34
-- By outcome: navigated 961, opened-overlay 13, state-changed 468, disabled 35, called-dep 41, nothing 1, noop-expected 42, skipped-hidden 11
+- By severity (control results): ok 1662, suspicious 34
+- By outcome: navigated 1034, opened-overlay 13, state-changed 514, disabled 35, called-dep 42, nothing 1, noop-expected 46, skipped-hidden 11
 - Findings by issue: disabled-no-hint 22, no-exit 1, nothing-happens 1
 
 ## Broken (0)
@@ -28,7 +28,7 @@ None.
 | Screen | Control | Issue | Seen in | Detail | Likely cause |
 |---|---|---|---|---|---|
 | Offline | (whole screen: no way out) | no-exit | offline | No control on this screen (or in what it opens) navigates anywhere. The user can only leave with the system back gesture, if the screen allows it. | unknown |
-| Verify | Continue with email > One-time code, 0 of 6 digits entered | nothing-happens | email prefilled | Pressed with a handler present, but no navigation, store, screen, dependency or overlay change followed. | `src/features/onboarding/screens/Verify.tsx:293` |
+| Verify | Continue with email > One-time code, 0 of 6 digits entered | nothing-happens | email prefilled | Pressed with a handler present, but no navigation, store, screen, dependency or overlay change followed. | `src/features/onboarding/screens/Verify.tsx:283` |
 
 ## Disabled with no explanation (review: usually correct for that state) (22)
 
@@ -72,16 +72,17 @@ None.
 | Offline | offline | 3 | 3 | 0 | 1 | 0 |
 | WelcomeBack | returning user | 1 | 1 | 0 | 0 | 0 |
 | Goals | empty; body part goal | 25 | 24 | 0 | 1 | 0 |
-| About | filled; empty | 74 | 74 | 0 | 0 | 0 |
+| Level | unanswered; answered | 10 | 10 | 0 | 0 | 0 |
+| About | filled; empty | 68 | 68 | 0 | 0 | 0 |
 | Mix | three styles | 8 | 5 | 0 | 3 | 0 |
 | Health | none ticked; flag ticked | 8 | 8 | 0 | 0 | 0 |
 | Building | building | 1 | 1 | 0 | 0 | 0 |
 | WeekOne | after build | 2 | 2 | 0 | 0 | 0 |
-| Workout | training day; training day, Pro; training day, steps and food logged; calories hidden; rest day, walk; rest day, stretch; resume card; finished but not saved; comeback after 9 days; no plan; plan load error | 274 | 274 | 0 | 0 | 0 |
-| HomeRest | rest layout | 13 | 13 | 0 | 0 | 0 |
+| Home | training day; training day, Pro; training day, steps and food logged; calories hidden; rest day, walk; rest day, stretch; resume card; finished but not saved; comeback after 9 days; no plan; plan load error | 276 | 276 | 0 | 0 | 0 |
+| HomeRest | rest layout | 14 | 14 | 0 | 0 | 0 |
 | WeekPlan | this week; rest day today; no plan | 40 | 35 | 0 | 3 | 0 |
 | Why | answers; no pain areas | 15 | 15 | 0 | 0 | 0 |
-| Plan | today; stretch day; walk day; ready-made; day not found | 26 | 26 | 0 | 0 | 0 |
+| Plan | today; stretch day; walk day; ready-made; day not found | 48 | 48 | 0 | 0 | 0 |
 | Library | all plans; knee pain | 38 | 38 | 0 | 0 | 0 |
 | BodyPart | core; arms with wrist pain | 35 | 35 | 0 | 0 | 0 |
 | Editor | today; from plan; add a move; no session on day | 89 | 81 | 0 | 4 | 0 |
@@ -109,27 +110,30 @@ None.
 | Paywall | store offers; offline | 16 | 16 | 0 | 0 | 0 |
 | ManagePro | active, renews; trial; cancelled; billing issue; lapsed | 20 | 20 | 0 | 0 | 0 |
 | ProWelcome | after purchase; after restore | 4 | 4 | 0 | 0 | 0 |
+| Exercises | all plans; knee pain | 58 | 58 | 0 | 0 | 0 |
+| Community | coming soon | 1 | 1 | 0 | 0 | 0 |
+| ProfileTab | signed in | 12 | 12 | 0 | 0 | 0 |
 | Nutrition | no profile; profile and plan; calories hidden; load error | 10 | 7 | 0 | 1 | 0 |
 | NutriProfile | new; existing profile | 65 | 64 | 0 | 1 | 0 |
 | NutriPlan | with plan; no profile | 16 | 16 | 0 | 0 | 0 |
 | FoodSearch | lunch; no slot | 106 | 106 | 0 | 0 | 0 |
 | Meal | dal for lunch; no food chosen | 23 | 23 | 0 | 0 | 0 |
-| FoodEmpty | nothing logged | 6 | 5 | 0 | 1 | 0 |
-| Steps | granted; needs primer; denied; unavailable | 21 | 21 | 0 | 0 | 0 |
+| FoodEmpty | nothing logged | 8 | 7 | 0 | 1 | 0 |
+| Steps | granted; needs primer; denied; unavailable | 29 | 29 | 0 | 0 | 0 |
 | StepsPermission | primer | 3 | 3 | 0 | 0 | 0 |
 | Reverse | ready; blocked by a health flag | 6 | 5 | 0 | 1 | 0 |
 | ReverseTimer | bout running; no bout | 4 | 3 | 0 | 1 | 0 |
-| Progress | with history; empty; load error | 2 | 2 | 0 | 0 | 0 |
-| ProgressEmpty | nothing yet | 1 | 1 | 0 | 0 | 0 |
+| Progress | with history; empty; load error | 5 | 5 | 0 | 0 | 0 |
+| ProgressEmpty | nothing yet | 2 | 2 | 0 | 0 | 0 |
 | Recap | with history; empty | 4 | 4 | 0 | 0 | 0 |
-| Learn | myths | 21 | 21 | 0 | 0 | 0 |
+| Learn | myths | 23 | 23 | 0 | 0 | 0 |
 | Myth | first myth; unknown id | 5 | 5 | 0 | 0 | 0 |
-| Concepts | first concept; no id | 22 | 22 | 0 | 0 | 0 |
-| Settings | free user; Pro user | 52 | 50 | 0 | 0 | 0 |
+| Concepts | first concept; no id | 24 | 24 | 0 | 0 | 0 |
+| Settings | free user; Pro user | 56 | 54 | 0 | 0 | 0 |
 | Notify | permission granted; permission denied; not asked | 53 | 49 | 0 | 1 | 0 |
 | Language | languages | 7 | 7 | 0 | 0 | 0 |
 | Privacy | consents | 13 | 9 | 0 | 0 | 0 |
-| Profile | signed in; no name | 24 | 24 | 0 | 0 | 0 |
+| Profile | signed in; no name | 26 | 26 | 0 | 0 | 0 |
 | EditProfile | edit | 21 | 21 | 0 | 0 | 0 |
 | Help | closed; privacy open | 20 | 20 | 0 | 0 | 0 |
 | DeleteAccount | confirm; offline | 9 | 9 | 0 | 0 | 0 |
@@ -140,7 +144,7 @@ Jest cannot judge these. Check each on the emulator or a phone.
 
 - Google, Apple and Facebook sign-in open a system browser or native sheet (Verify)
 - Email code arrives from Supabase (Verify)
-- Tab bar and scroll position are not rendered here (Workout)
+- Tab bar and scroll position are not rendered here (Home)
 - Sound cues and haptics (Player)
 - Keep-awake (Player)
 - Screen rotation and the backgrounded timer (Player)

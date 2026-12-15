@@ -74,14 +74,16 @@ export function TopBar({
   );
 }
 
-export type TabKey = 'workout' | 'nutrition' | 'progress';
+export type TabKey = 'home' | 'exercises' | 'nutrition' | 'community' | 'profile';
 const TABS: { key: TabKey; label: string; icon: IconName }[] = [
-  { key: 'workout', label: 'Workout', icon: 'sports_gymnastics' },
+  { key: 'home', label: 'Home', icon: 'home' },
+  { key: 'exercises', label: 'Exercises', icon: 'accessibility_new' },
   { key: 'nutrition', label: 'Nutrition', icon: 'restaurant' },
-  { key: 'progress', label: 'Progress', icon: 'bar_chart' },
+  { key: 'community', label: 'Community', icon: 'groups' },
+  { key: 'profile', label: 'Profile', icon: 'person' },
 ];
 
-/** Three-tab bottom navigation, 80 px, selected tab has a 64x32 pill. `current` may be null. */
+/** Five-tab bottom navigation for screens that sit outside the tabs. `current` may be null. */
 export function BottomNav({ current, onSelect }: { current: TabKey | null; onSelect?: (k: TabKey) => void }) {
   const t = useTokens();
   return (

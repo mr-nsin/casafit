@@ -243,7 +243,7 @@ export function Stage({
   if (exerciseId) {
     return (
       <View style={{ alignItems: 'center', gap: space.m, marginBottom: space.m }}>
-        <ExerciseVisual exerciseId={exerciseId} size="hero" px={200} playing={playing} label={description} />
+        <ExerciseVisual exerciseId={exerciseId} size="hero" px={248} playing={playing} label={description} />
         {pill ? <StagePill text={pill} /> : null}
       </View>
     );

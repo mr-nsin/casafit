@@ -8,10 +8,24 @@ import { ConfirmDialog, BottomSheet } from './overlays';
 import { Heatmap, ProgressBar, ProgressRing, SessionSegmentBar, WeekBars, WeekDots, WeekStrip } from './progress';
 import { ChipGroup, CheckboxRow, ChoiceCard, RadioList, SegmentedControl, Stepper, Tabs, ToggleRow } from './selection';
 import { Text } from './primitives';
+import { CountUp, Skeleton } from './motion';
 import { Accordion, Badge, BenefitRow, ChecklistItem, CreditBadge, EmptyState, InfoNote, ListRow, PaywallPlanCard, SectionHeader, StatTile, StatusBanner, VerdictChip } from './surfaces';
 import { space } from './tokens';
 import { UIProvider, useTokens } from './useTokens';
 import type { Scheme } from './tokens';
+
+function MotionDemo() {
+  const [open, setOpen] = useState(false);
+  const [n, setN] = useState(3200);
+  return (
+    <View style={{ gap: 12 }}>
+      <CountUp value={n} variant="headline" tabular format={(v) => `${Math.round(v).toLocaleString('en-US')} steps`} />
+      <TonalButton label="Add 800 steps" onPress={() => setN((v) => v + 800)} />
+      <Accordion question="Expandable content" answer="Opens with a soft height and fade ease." expanded={open} onToggle={() => setOpen((v) => !v)} />
+      <Skeleton height={18} width="70%" />
+    </View>
+  );
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -24,7 +38,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function GalleryBody({ onToggleScheme }: { onToggleScheme: () => void }) {
   const t = useTokens();
-  const [tab, setTab] = useState<TabKey>('workout');
+  const [tab, setTab] = useState<TabKey>('home');
   const [chips, setChips] = useState<string[]>(['knees']);
   const [seg, setSeg] = useState('a');
   const [on, setOn] = useState(true);
@@ -105,6 +119,9 @@ function GalleryBody({ onToggleScheme }: { onToggleScheme: () => void }) {
           <View style={{ alignItems: 'center' }}>
             <PeopleIllustration pose="squat" a11yLabel="A person doing a squat" />
           </View>
+        </Section>
+        <Section title="Motion">
+          <MotionDemo />
         </Section>
         <Section title="Overlays">
           <TonalButton label="Open sheet" onPress={() => setSheet(true)} />

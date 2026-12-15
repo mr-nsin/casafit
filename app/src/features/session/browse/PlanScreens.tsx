@@ -53,6 +53,7 @@ import {
   workSteps,
 } from './model';
 import { Page, useBackOrHome, useBrowseNav, type Nav } from './Page';
+import { loadContent } from '../../../content';
 import { MoveRow, ReadyMadePlanView, typicalMoveId } from './LibraryScreens';
 
 function useStartDay(nav: Nav) {
@@ -347,6 +348,7 @@ export function PlanScreen() {
   const label = isToday ? "Today's plan" : `${date ? WEEKDAY_LONG[weekdayIndex(date)] : 'Planned'}'s plan`;
   const content = getSessionDeps().content;
   const skip = skipped[0];
+  const full = loadContent();
 
   return (
     <Page
@@ -395,6 +397,8 @@ export function PlanScreen() {
                   exerciseId={m.exerciseId}
                   title={m.name}
                   subtitle={cue ?? undefined}
+                  steps={full.exercise(m.exerciseId)?.stepKeys.map((k) => full.t(k))}
+                  muscles={full.exercise(m.exerciseId)?.muscles}
                   trailing={`${m.sets} × ${m.workS}s`}
                   onPress={() => nav.navigate('Exercise', { exerciseId: m.exerciseId })}
                 />

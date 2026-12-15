@@ -12,6 +12,9 @@ import { sessionRoutes } from '../features/session';
 import { settingsRoutes } from '../features/settings';
 import { stepsRoutes } from '../features/steps';
 import { HomeScreen } from '../screens/Home';
+import { CommunityScreen } from '../features/community';
+import { ExercisesTab } from '../features/session/browse/LibraryScreens';
+import { ProfileTab } from '../features/settings/ProfileScreen';
 import { useBout } from '../features/steps/reverseStore';
 import { useFormCheck } from '../features/formcheck/controller';
 import { useEntitlements } from '../features/formcheck/entitlements';
@@ -37,7 +40,6 @@ import { NOW, type World } from './world';
 type AnyRoutes = Record<string, { component: ComponentType<any> }>;
 
 /** Every stack route's component, keyed by route name. Same merge as RootNavigator, without the navigator. */
-const { Progress: progressTabEntry, ...progressStack } = progressRoutes;
 export const screens: Record<string, ComponentType<any>> = Object.fromEntries(
   Object.entries({
     ...(onboardingRoutes as AnyRoutes),
@@ -46,14 +48,16 @@ export const screens: Record<string, ComponentType<any>> = Object.fromEntries(
     ...(nutritionRoutes as AnyRoutes),
     ...(stepsRoutes as AnyRoutes),
     ...(learnRoutes as AnyRoutes),
-    ...(progressStack as AnyRoutes),
+    ...(progressRoutes as AnyRoutes),
     ...(settingsRoutes as AnyRoutes),
   }).map(([k, v]) => [k, v.component]),
 );
 export const tabScreens: Record<string, ComponentType<any>> = {
-  Workout: HomeScreen,
+  Home: HomeScreen,
+  Exercises: ExercisesTab,
   Nutrition: nutritionTab,
-  Progress: progressTabEntry.component,
+  Community: CommunityScreen,
+  ProfileTab: ProfileTab,
 };
 
 const content = loadContent();
@@ -150,13 +154,13 @@ export const scenarios: Scenario[] = [
   sc('WeekOne', 'after build', { world: { plan: true } }),
 
   // ----- Home (Workout tab) and plan -----
-  sc('Workout', 'training day', { needsDevice: ['Tab bar and scroll position are not rendered here'] }),
-  sc('Workout', 'training day, Pro', { world: { pro: {} } }),
-  sc('Workout', 'training day, steps and food logged', { world: { history: true } }),
-  sc('Workout', 'calories hidden', { world: { hideCalories: true } }),
-  sc('Workout', 'rest day, walk', { world: { dayOffset: 2 } }),
-  sc('Workout', 'rest day, stretch', { world: { dayOffset: 4 } }),
-  sc('Workout', 'resume card', {
+  sc('Home', 'training day', { needsDevice: ['Tab bar and scroll position are not rendered here'] }),
+  sc('Home', 'training day, Pro', { world: { pro: {} } }),
+  sc('Home', 'training day, steps and food logged', { world: { history: true } }),
+  sc('Home', 'calories hidden', { world: { hideCalories: true } }),
+  sc('Home', 'rest day, walk', { world: { dayOffset: 2 } }),
+  sc('Home', 'rest day, stretch', { world: { dayOffset: 4 } }),
+  sc('Home', 'resume card', {
     setup: async (w) => {
       w.harness.store.getState().start(makePlan({ title: 'Push 15' }), { planWeek: 1, planDay: 0 });
       w.harness.advance(200_000);
@@ -166,7 +170,7 @@ export const scenarios: Scenario[] = [
       configureSessionDeps({ clock: w.harness.clock });
     },
   }),
-  sc('Workout', 'finished but not saved', {
+  sc('Home', 'finished but not saved', {
     setup: async (w) => {
       w.harness.store.getState().start(makePlan({ title: 'Push 15' }), { planWeek: 1, planDay: 0 });
       w.harness.advance(900_000);
@@ -174,9 +178,9 @@ export const scenarios: Scenario[] = [
       configureSessionDeps({ clock: w.harness.clock });
     },
   }),
-  sc('Workout', 'comeback after 9 days', { setup: (w) => loginHistory(w, 9) }),
-  sc('Workout', 'no plan', { world: { plan: false } }),
-  sc('Workout', 'plan load error', {
+  sc('Home', 'comeback after 9 days', { setup: (w) => loginHistory(w, 9) }),
+  sc('Home', 'no plan', { world: { plan: false } }),
+  sc('Home', 'plan load error', {
     setup: (w) => {
       jest.spyOn(w.rawRepos.plan, 'get').mockRejectedValueOnce(new Error('disk'));
     },
@@ -275,6 +279,12 @@ export const scenarios: Scenario[] = [
   sc('ManagePro', 'lapsed', { world: { pro: { active: false } } }),
   sc('ProWelcome', 'after purchase', { world: { pro: {} } }),
   sc('ProWelcome', 'after restore', { world: { pro: {} }, setup: () => useEntitlements.setState({ welcomeKind: 'restore' } as never) }),
+
+  // ----- Exercises, Community and Profile tabs -----
+  sc('Exercises', 'all plans'),
+  sc('Exercises', 'knee pain', { world: { painAreas: ['knees'] } }),
+  sc('Community', 'coming soon', { noControls: true }),
+  sc('ProfileTab', 'signed in', {}),
 
   // ----- Nutrition -----
   sc('Nutrition', 'no profile'),

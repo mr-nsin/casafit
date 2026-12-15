@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 import { Icon, Text, Touchable, type IconName } from './primitives';
 import { curve, radius, space, type ColorKey } from './tokens';
 import { useMotion } from './useMotion';
@@ -20,15 +22,16 @@ export function ProgressBar({
 }) {
   const t = useTokens();
   const { reduced, timing, loop } = useMotion();
-  const [anim] = useState(() => new Animated.Value(value === undefined ? 0 : value / 100));
+  // Two values so each keeps one driver: `fill` is native (scaleX), `sweep` is the JS-driven indeterminate loop.
+  const [fill] = useState(() => new Animated.Value(value === undefined ? 0 : Math.min(100, Math.max(0, value)) / 100));
+  const [sweep] = useState(() => new Animated.Value(0));
   const [width, setWidth] = useState(0);
   useEffect(() => {
-    if (value === undefined) return loop(anim, 1600);
-    timing(anim, { toValue: Math.min(100, Math.max(0, value)) / 100, duration: 500 }).start();
+    if (value === undefined) return loop(sweep, 1600);
+    timing(fill, { toValue: Math.min(100, Math.max(0, value)) / 100, duration: 500, useNativeDriver: true }).start();
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, reduced]);
-  const barW = value === undefined ? width * 0.3 : width;
   return (
     <View
       accessible
@@ -40,28 +43,28 @@ export function ProgressBar({
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={{ height, borderRadius: height / 2, backgroundColor: t.sv, overflow: 'hidden' }}
     >
-      <Animated.View
-        style={{
-          height,
-          borderRadius: height / 2,
-          backgroundColor: t[tone],
-          width:
-            value === undefined
-              ? barW
-              : anim.interpolate({ inputRange: [0, 1], outputRange: [0, width] }),
-          transform:
-            value === undefined
-              ? [
-                  {
-                    translateX: anim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [0, width * 0.7],
-                    }),
-                  },
-                ]
-              : undefined,
-        }}
-      />
+      {value === undefined ? (
+        <Animated.View
+          style={{
+            height,
+            width: width * 0.3,
+            borderRadius: height / 2,
+            backgroundColor: t[tone],
+            transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [0, width * 0.7] }) }],
+          }}
+        />
+      ) : (
+        <Animated.View
+          style={{
+            height,
+            width: '100%',
+            borderRadius: height / 2,
+            backgroundColor: t[tone],
+            transformOrigin: 'left center',
+            transform: [{ scaleX: fill }],
+          }}
+        />
+      )}
     </View>
   );
 }
@@ -93,6 +96,15 @@ export function ProgressRing({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const frac = max <= 0 ? 0 : Math.min(1, Math.max(0, value / max));
+  // The arc sweeps to its value on mount and whenever the value changes. A timer ring updates every tick, so
+  // it follows the value directly instead of easing.
+  const { reduced, timing } = useMotion();
+  const [sweep] = useState(() => new Animated.Value(role === 'timer' || reduced ? frac : 0));
+  useEffect(() => {
+    if (role === 'timer' || reduced) sweep.setValue(frac);
+    else timing(sweep, { toValue: frac, duration: 900 }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frac, reduced, role]);
   return (
     <View
       accessible
@@ -105,7 +117,7 @@ export function ProgressRing({
     >
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.sv} strokeWidth={stroke} fill="none" />
-        <Circle
+        <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -113,7 +125,8 @@ export function ProgressRing({
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
-          strokeDasharray={`${c * frac} ${c}`}
+          strokeDasharray={`${c} ${c}`}
+          strokeDashoffset={sweep.interpolate({ inputRange: [0, 1], outputRange: [c, 0] })}
           rotation={-90}
           origin={`${size / 2}, ${size / 2}`}
         />
@@ -348,16 +361,11 @@ export function WeekBars({
           // The pale tonal bar is nearly invisible on the page (1.2:1), so it gets a darker edge.
           const pale = bg === t.pc;
           return (
-            <View
+            <GrowBar
               key={i}
-              style={{
-                flex: 1,
-                height: Math.max(4, (v / top) * height),
-                backgroundColor: bg,
-                borderRadius: radius.s,
-                borderWidth: pale ? 1.5 : 0,
-                borderColor: t.s,
-              }}
+              index={i}
+              height={Math.max(4, (v / top) * height)}
+              style={{ backgroundColor: bg, borderRadius: radius.s, borderWidth: pale ? 1.5 : 0, borderColor: t.s }}
             />
           );
         })}
@@ -370,6 +378,21 @@ export function WeekBars({
         ))}
       </View>
     </View>
+  );
+}
+
+/** One bar that grows up from its base, a beat after the one before it. */
+function GrowBar({ index, height, style }: { index: number; height: number; style: object }) {
+  const { timing } = useMotion();
+  const [grow] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    timing(grow, { toValue: 1, duration: 520, delay: 80 + index * 50, useNativeDriver: true }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <Animated.View
+      style={[{ flex: 1, height, transformOrigin: 'center bottom', transform: [{ scaleY: grow }] }, style]}
+    />
   );
 }
 

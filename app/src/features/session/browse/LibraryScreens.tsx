@@ -15,7 +15,10 @@ import {
   Badge,
   Chip,
   ChipGroup,
+  SearchField,
+  SegmentedControl,
   EmptyState,
+  Expandable,
   ExerciseRow,
   ExerciseVisual,
   FilledButton,
@@ -47,6 +50,7 @@ import {
   moveMeta,
   partInfo,
   partMoves,
+  searchMoves,
   partsLabel,
   planMeta,
   isSafePlan,
@@ -58,7 +62,7 @@ import {
   type LibraryFilter,
   type PartStyle,
 } from './library';
-import { cap, phaseMinutes, workSteps } from './model';
+import { BODY_PART_TILES, cap, phaseMinutes, workSteps } from './model';
 import { Page, useBrowseNav, useBackOrHome } from './Page';
 import { getSessionDeps } from '../deps';
 
@@ -83,29 +87,89 @@ export function useScreenFocused(): boolean {
   return focused;
 }
 
-/** One move of a plan: its picture, name, cue and "sets × seconds". Opens the move. */
-export function MoveRow({ exerciseId, title, subtitle, trailing, onPress }: { exerciseId: string; title: string; subtitle?: string; trailing: string; onPress: () => void }) {
+const muscleName = (m: string): string => m.charAt(0).toUpperCase() + m.slice(1).replace(/_/g, ' ');
+
+/**
+ * One move of a plan: its picture, name, cue and "sets x seconds". Tapping the row opens the move. When the
+ * move has steps, a small button opens them in place (how to do it, and which muscles it works).
+ */
+export function MoveRow({
+  exerciseId,
+  title,
+  subtitle,
+  trailing,
+  onPress,
+  steps,
+  muscles,
+}: {
+  exerciseId: string;
+  title: string;
+  subtitle?: string;
+  trailing: string;
+  onPress: () => void;
+  steps?: string[];
+  muscles?: string[];
+}) {
   const t = useTokens();
+  const [open, setOpen] = useState(false);
+  const hasMore = !!steps?.length;
   return (
-    <Touchable
-      label={subtitle ? `${title}, ${subtitle}` : title}
-      onPress={onPress}
-      minSize={72}
-      style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s, paddingRight: space.l }}
-    >
-      <ExerciseVisual exerciseId={exerciseId} size="row" />
-      <View style={{ flex: 1 }}>
-        <Text>{title}</Text>
-        {subtitle ? (
-          <Text variant="bodySmall" color="osv">
-            {subtitle}
+    <View style={{ borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: space.s }}>
+        <Touchable
+          label={subtitle ? `${title}, ${subtitle}` : title}
+          onPress={onPress}
+          minSize={72}
+          style={{ flex: 1, minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
+        >
+          <ExerciseVisual exerciseId={exerciseId} size="row" />
+          <View style={{ flex: 1 }}>
+            <Text>{title}</Text>
+            {subtitle ? (
+              <Text variant="bodySmall" color="osv">
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+          <Text variant="bodySmall" color="osv" tabular>
+            {trailing}
           </Text>
+        </Touchable>
+        {hasMore ? (
+          <Touchable
+            label={`${open ? 'Hide' : 'Show'} steps for ${title}`}
+            onPress={() => setOpen((v) => !v)}
+            minSize={44}
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Icon name={open ? 'expand_less' : 'expand_more'} size={22} color="osv" />
+          </Touchable>
         ) : null}
       </View>
-      <Text variant="bodySmall" color="osv" tabular>
-        {trailing}
-      </Text>
-    </Touchable>
+      {hasMore ? (
+        <Expandable open={open}>
+          <View style={{ gap: space.s, paddingHorizontal: space.l, paddingBottom: space.l }}>
+            {steps!.map((step, i) => (
+              <View key={i} style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start' }}>
+                <View style={{ width: 24, height: 24, borderRadius: radius.round, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text variant="labelStrong" color="opc" tabular>
+                    {i + 1}
+                  </Text>
+                </View>
+                <Text variant="bodySmall" style={{ flex: 1 }}>
+                  {step}
+                </Text>
+              </View>
+            ))}
+            {muscles?.length ? (
+              <Text variant="bodySmall" color="osv">
+                Works: {muscles.map(muscleName).join(', ')}
+              </Text>
+            ) : null}
+          </View>
+        </Expandable>
+      ) : null}
+    </View>
   );
 }
 
@@ -134,19 +198,88 @@ function PlanListRow({ exerciseId, title, meta, onPress }: { exerciseId: string 
   );
 }
 
-export function LibraryScreen() {
+function ModeSwitch({ mode, onChange }: { mode: 'plans' | 'moves'; onChange: (m: 'plans' | 'moves') => void }) {
+  return (
+    <SegmentedControl
+      label="Show"
+      value={mode}
+      onChange={onChange}
+      options={[
+        { value: 'plans', label: 'Workouts' },
+        { value: 'moves', label: 'Moves' },
+      ]}
+    />
+  );
+}
+
+/** Every move you can do, with a search box and a body-part filter. Each row opens its steps in place. */
+function MovesBrowser({ flags }: { flags: ReturnType<typeof contentFlags> }) {
+  const nav = useBrowseNav();
+  const content = loadContent();
+  const [query, setQuery] = useState('');
+  const [part, setPart] = useState('all');
+  const moves = searchMoves(content, flags, { query, part });
+  return (
+    <View style={{ gap: space.m }}>
+      <SearchField label="Search moves" placeholder="Search moves" value={query} onChange={setQuery} onClear={() => setQuery('')} />
+      <ChipGroup
+        label="Filter by body part"
+        scrollable
+        options={[{ value: 'all', label: 'All' }, ...BODY_PART_TILES.map((b) => ({ value: b.id, label: b.label }))]}
+        selected={[part]}
+        onChange={(next) => setPart(next[0] ?? 'all')}
+      />
+      <Text variant="bodySmall" color="osv" tabular accessibilityLiveRegion="polite">
+        {moves.length} {moves.length === 1 ? 'move' : 'moves'}
+      </Text>
+      {moves.length ? (
+        <View style={{ gap: space.s }}>
+          {moves.map((ex) => (
+            <MoveRow
+              key={ex.id}
+              exerciseId={ex.id}
+              title={exerciseName(content, ex)}
+              subtitle={content.t(ex.cueKey)}
+              trailing={`${ex.defaultSets} × ${ex.defaultWorkS}s`}
+              steps={ex.stepKeys.map((k) => content.t(k))}
+              muscles={ex.muscles}
+              onPress={() => nav.navigate('Exercise', { exerciseId: ex.id })}
+            />
+          ))}
+        </View>
+      ) : (
+        <EmptyState icon="search" title="No moves match" body="Try a different word, or pick All." />
+      )}
+    </View>
+  );
+}
+
+/** `tabRoot`: the screen is the Exercises tab, so it has no back arrow and its own title. */
+export function LibraryScreen({ tabRoot }: { tabRoot?: boolean } = {}) {
   const nav = useBrowseNav();
   const back = useBackOrHome();
   const data = usePlanData();
   const [filter, setFilter] = useState<LibraryFilter>('all');
+  const [mode, setMode] = useState<'plans' | 'moves'>('plans');
   const content = loadContent();
-  if (data.loading) return <Page topBar={{ title: 'Ready-made plans', leading: 'back', onLeading: back }}><View /></Page>;
+  const topBar = tabRoot ? { title: 'Exercises', leading: 'none' as const } : { title: 'Ready-made plans', leading: 'back' as const, onLeading: back };
+  if (data.loading) return <Page tabRoot={tabRoot} topBar={topBar}><View /></Page>;
 
   const flags = contentFlags(data.profile);
   const { shown, hiddenCount } = libraryPlans(content, flags, filter);
 
+  if (tabRoot && mode === 'moves') {
+    return (
+      <Page tabRoot topBar={topBar}>
+        <ModeSwitch mode={mode} onChange={setMode} />
+        <MovesBrowser flags={flags} />
+      </Page>
+    );
+  }
+
   return (
-    <Page topBar={{ title: 'Ready-made plans', leading: 'back', onLeading: back }}>
+    <Page tabRoot={tabRoot} topBar={topBar}>
+      {tabRoot ? <ModeSwitch mode={mode} onChange={setMode} /> : null}
       <ChipGroup
         label="Filter by style"
         scrollable
@@ -507,6 +640,8 @@ export function ReadyMadePlanView({ id, data, back }: { id: string; data: PlanDa
               exerciseId={m.exerciseId}
               title={ex ? exerciseName(content, ex) : m.name}
               subtitle={ex ? content.t(ex.cueKey) : undefined}
+              steps={ex?.stepKeys.map((k) => content.t(k))}
+              muscles={ex?.muscles}
               trailing={`${m.sets} × ${m.workS}s`}
               onPress={() => nav.navigate('Exercise', { exerciseId: m.exerciseId })}
             />
@@ -521,3 +656,6 @@ export function ReadyMadePlanView({ id, data, back }: { id: string; data: PlanDa
     </Page>
   );
 }
+
+/** The Exercises tab. */
+export const ExercisesTab = () => <LibraryScreen tabRoot />;

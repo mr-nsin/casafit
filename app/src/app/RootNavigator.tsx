@@ -22,8 +22,7 @@ export interface RouteEntry {
   options: NativeStackNavigationOptions;
 }
 
-/** Every lane's stack routes, merged. Progress is the tab root, so only its stack routes are here. */
-const { Progress: _progressTab, ...progressStack } = progressRoutes;
+/** Every lane's stack routes, merged. */
 export const laneRoutes: Partial<Record<Exclude<RootRouteName, 'Main'>, RouteEntry>> = {
   ...onboardingRoutes,
   ...sessionRoutes,
@@ -31,7 +30,7 @@ export const laneRoutes: Partial<Record<Exclude<RootRouteName, 'Main'>, RouteEnt
   ...nutritionRoutes,
   ...stepsRoutes,
   ...learnRoutes,
-  ...progressStack,
+  ...progressRoutes,
   ...settingsRoutes,
 };
 

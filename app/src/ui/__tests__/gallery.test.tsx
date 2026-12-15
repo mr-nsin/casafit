@@ -5,7 +5,7 @@ describe('UIGallery', () => {
   it('renders in light and toggles to dark', async () => {
     await render(<UIGallery />);
     expect(screen.getByText('UI gallery')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Workout', selected: true })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Home', selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Toggle dark mode' }));
     expect(screen.getByText('UI gallery')).toBeTruthy();
   });

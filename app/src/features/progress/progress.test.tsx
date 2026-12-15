@@ -160,12 +160,12 @@ describe('screens', () => {
     for (let i = 0; i < 6; i += 1) await act(async () => Promise.resolve());
   };
 
-  it('Progress tab shows the empty state, with the CTA to Workout', async () => {
+  it('Progress shows the empty state, with the CTA to Home', async () => {
     await render(<ProgressScreen />);
     await settle();
     expect(screen.getByText('Your progress starts with session one')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: "Start today's session" }));
-    expect(mockNav.navigate).toHaveBeenCalledWith('Main', { screen: 'Workout' });
+    expect(mockNav.navigate).toHaveBeenCalledWith('Main', { screen: 'Home' });
   });
 
   it('Progress shows a calm retry when the phone cannot read its data, then recovers', async () => {

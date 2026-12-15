@@ -8,6 +8,7 @@ import { useTopInset } from '../guard';
 import { copyYesterday, useNav, useNutritionData } from '../hooks';
 import { SLOT_LABEL, slotForHour, slotTotals, type PlanDays } from '../logic';
 
+import { tabRouteFor } from '../../../app/routes';
 function suggestion(planDays: unknown, now: Date): string | null {
   const days = planDays as PlanDays | null;
   if (!Array.isArray(days)) return null;
@@ -102,7 +103,7 @@ export function FoodEmptyScreen() {
       />
       <BottomNav
         current="nutrition"
-        onSelect={(k) => nav.navigate('Main', { screen: k === 'workout' ? 'Workout' : k === 'nutrition' ? 'Nutrition' : 'Progress' })}
+        onSelect={(k) => nav.navigate('Main', { screen: tabRouteFor[k] })}
       />
     </View>
   );

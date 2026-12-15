@@ -6,7 +6,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import type { RootStackParamList } from '../../../app/types';
-import { Text, space } from '../../../ui';
+import { ExerciseVisual, Text, curve, radius, space, useTokens } from '../../../ui';
 import { resolveFormCheckEntry } from '../../formcheck/gate';
 import { BigTimer, Btn, IconBtn, InfoNote, Notice, RadioGroup, RUNG_OPTIONS, Screen, SegmentedProgress, Stage, TimerRing, TopBar } from '../components';
 import { getSessionDeps } from '../deps';
@@ -49,6 +49,30 @@ const COPY: Record<Variant, { unit: string; options: { value: Rung; label: strin
 };
 
 const variantStyle = (v: Variant) => ({ style: v === 'normal' ? ('normal' as const) : v });
+
+/** A quiet look at what comes next, so the end of this move is never a surprise. */
+function UpNextCard({ next }: { next: NonNullable<ReturnType<typeof useSessionScreen>['upNext']> }) {
+  const t = useTokens();
+  const detail = next.sameStep ? `Set ${next.set} of ${next.sets}` : `${next.sets} × ${next.workS}s`;
+  return (
+    <View
+      accessible
+      accessibilityLabel={`Next: ${next.name}, ${detail}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, marginTop: space.m, padding: space.s, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv }}
+    >
+      <ExerciseVisual exerciseId={next.exerciseId} px={56} tone="bg" />
+      <View style={{ flex: 1 }}>
+        <Text variant="label" color="osv">
+          Next
+        </Text>
+        <Text numberOfLines={1}>{next.name}</Text>
+      </View>
+      <Text variant="bodySmall" color="osv" tabular>
+        {detail}
+      </Text>
+    </View>
+  );
+}
 
 export function StageScreen({ variant, route }: { variant: Variant; route: SessionRouteName }) {
   const nav = useNavigation<Nav>();
@@ -153,6 +177,7 @@ export function StageScreen({ variant, route }: { variant: Variant; route: Sessi
             {cue}
           </Text>
         ) : null}
+        {!ready && v.upNext && !v.upNext.sameStep ? <UpNextCard next={v.upNext} /> : null}
         <View style={{ height: space.l }} />
 
         <RadioGroup

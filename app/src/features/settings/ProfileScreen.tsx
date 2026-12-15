@@ -44,7 +44,8 @@ function Figure({ value, label }: { value: number; label: string }) {
   );
 }
 
-export function ProfileScreen() {
+/** `tabRoot`: the screen is the Profile tab, so it has no back arrow. */
+export function ProfileScreen({ tabRoot }: { tabRoot?: boolean } = {}) {
   const t = useTokens();
   const nav = useNavigation<Nav>();
   const { profile, plan } = useProfileData();
@@ -57,7 +58,7 @@ export function ProfileScreen() {
     <Page
       topBar={{
         title: 'Profile',
-        leading: 'back',
+        leading: tabRoot ? 'none' : 'back',
         onLeading: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Main')),
         trailing: [{ icon: 'settings', label: 'Settings', onPress: () => nav.navigate('Settings') }],
       }}
@@ -92,6 +93,7 @@ export function ProfileScreen() {
       </View>
 
       <Group>
+        <ListRow icon="bar_chart" title="Your progress" subtitle="Sessions, minutes and your weekly recap" onPress={() => nav.navigate('Progress')} />
         <ListRow icon="gps_fixed" title="My goal" subtitle={goalSummary(plan)} onPress={() => nav.navigate(plan ? 'Why' : 'Goals')} />
         <ListRow icon="monitor_weight" title="Weekly check-in" subtitle="Only you see this" trailing="Due Sunday" onPress={() => nav.navigate('CheckIn')} />
       </Group>
@@ -107,3 +109,6 @@ export function ProfileScreen() {
     </Page>
   );
 }
+
+/** The Profile tab. */
+export const ProfileTab = () => <ProfileScreen tabRoot />;

@@ -28,10 +28,10 @@ import { Group, Inset, Page } from './Page';
 import { appVersion, useDataExport, useProfileData } from './hooks';
 import { formatTime, languageFor, painSummary } from './model';
 
+import { tabRouteFor } from '../../app/routes';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 const STYLE_LABEL = { normal: 'Normal', yoga: 'Yoga', dance: 'Dance' } as const;
-const TAB_ROUTE: Record<TabKey, 'Workout' | 'Nutrition' | 'Progress'> = { workout: 'Workout', nutrition: 'Nutrition', progress: 'Progress' };
 const formatCount = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 export function SettingsScreen() {
@@ -64,7 +64,7 @@ export function SettingsScreen() {
     <Page
       topBar={{ title: 'Settings', leading: 'back', onLeading: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Main')) }}
       tabRoot
-      bottom={<BottomNav current={null} onSelect={(k) => nav.navigate('Main', { screen: TAB_ROUTE[k] })} />}
+      bottom={<BottomNav current={null} onSelect={(k) => nav.navigate('Main', { screen: tabRouteFor[k] })} />}
     >
       <Group title="Plan">
         <ListRow icon="tune" title="Edit my plan" subtitle={planSub} onPress={() => nav.navigate(plan ? 'WeekPlan' : 'Goals')} />

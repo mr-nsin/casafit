@@ -4,11 +4,11 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
-    "start": "expo start --dev-client",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
-    "lint": "eslint . && tsc --noEmit",
-    "test": "jest",
+    "start": "node scripts/bin.js expo start --dev-client",
+    "android": "node scripts/bin.js expo run:android",
+    "ios": "node scripts/bin.js expo run:ios",
+    "lint": "node scripts/bin.js eslint . && node scripts/bin.js tsc --noEmit",
+    "test": "node scripts/bin.js jest",
     "audit": "node scripts/audit.js"
   },
   "dependencies": {

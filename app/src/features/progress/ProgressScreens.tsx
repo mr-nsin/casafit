@@ -30,17 +30,24 @@ import { Page } from './Page';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 /** Progress tab root. Shows the empty state until the first session is logged. */
+/** Progress opens from Home, so it has a back arrow when there is somewhere to go back to. */
+function ProgressTop({ title = 'Progress' }: { title?: string }) {
+  const nav = useNavigation<Nav>();
+  const canGoBack = !!nav.canGoBack?.();
+  return <TopBar title={title} leading={canGoBack ? 'back' : 'none'} onLeading={() => nav.goBack()} />;
+}
+
 export function ProgressScreen() {
   const { view, error, retry } = useProgress();
   if (error) return <LoadError title="Progress" onRetry={retry} />;
-  if (!view) return <Page top={<TopBar title="Progress" leading="none" />}>{null}</Page>;
+  if (!view) return <Page top={<ProgressTop />}>{null}</Page>;
   return view.empty ? <ProgressEmptyScreen /> : <ProgressBody view={view} />;
 }
 
 /** The phone could not read its own data. Calm, no blame, one way to try again. */
 export function LoadError({ title, onRetry, onClose }: { title: string; onRetry: () => void; onClose?: () => void }) {
   return (
-    <Page top={onClose ? <TopBar leading="close" title={title} onLeading={onClose} /> : <TopBar title={title} leading="none" />}>
+    <Page top={onClose ? <TopBar leading="close" title={title} onLeading={onClose} /> : <ProgressTop title={title} />}>
       <EmptyState icon="info" title="We could not load this" body="Your sessions and steps are safe on this phone. Try again in a moment.">
         <FilledButton label="Try again" leadingIcon="refresh" onPress={onRetry} />
       </EmptyState>
@@ -51,7 +58,7 @@ export function LoadError({ title, onRetry, onClose }: { title: string; onRetry:
 export function ProgressBody({ view }: { view: ProgressView }) {
   const t = useTokens();
   return (
-    <Page top={<TopBar title="Progress" leading="none" />}>
+    <Page top={<ProgressTop />}>
       {/* The streak is the one number that leads; it is the only raised card on the screen. */}
       <View
         accessible
@@ -134,8 +141,8 @@ export function ProgressEmptyScreen() {
   const t = useTokens();
   return (
     <Page
-      top={<TopBar title="Progress" leading="none" />}
-      footer={<FilledButton label="Start today's session" leadingIcon="play_arrow" onPress={() => nav.navigate('Main', { screen: 'Workout' })} />}
+      top={<ProgressTop />}
+      footer={<FilledButton label="Start today's session" leadingIcon="play_arrow" onPress={() => nav.navigate('Main', { screen: 'Home' })} />}
     >
       <EmptyState
         icon="flag"
