@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 
-import { ChipGroup, FilledButton, HeightInput, InfoRow, SegmentedControl, Text, TextField, TopBar, WeightInput, space, useTokens } from '../../../ui';
+import { ChipGroup, FilledButton, HeightInput, Icon, InfoRow, SegmentedControl, Text, TextField, TopBar, WeightInput, curve, radius, space, useTokens } from '../../../ui';
 import type { NutritionProfile, Sex } from '../../../db/repositories';
 import { GENDER_OPTIONS } from '../../onboarding/logic';
 import { useTopInset } from '../guard';
@@ -118,7 +118,7 @@ export function NutriProfileScreen() {
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: topInset }}>
       <TopBar title="Your food plan" onLeading={() => nav.goBack()} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, gap: space.xl, paddingBottom: space.xxxl }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.l, gap: space.xxl, paddingBottom: space.xxxl }}>
         {loaded ? (
           <>
             <Section title="How do you eat?">
@@ -183,11 +183,15 @@ export function NutriProfileScreen() {
               ) : null}
             </Section>
             {notice ? <InfoRow icon="info" text={notice} /> : null}
-            <InfoRow icon="health_and_safety" text="This is a starting guide, not medical advice. If you have a health condition, talk to your doctor or a dietitian." />
-            <InfoRow icon="lock" text="Your answers stay on your phone." />
+            {/* The two standing notes share one peach card instead of stacking two identical ones. */}
+            <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, padding: space.l, gap: space.m }}>
+              <Note icon="health_and_safety" text="This is a starting guide, not medical advice. If you have a health condition, talk to your doctor or a dietitian." />
+              <View style={{ height: 1, backgroundColor: t.olv }} />
+              <Note icon="lock" text="Your answers stay on your phone." />
+            </View>
             <FilledButton label={editing ? 'Save' : 'Build my food plan'} disabled={!!reason} loading={busy} onPress={() => void save()} />
             {reason ? (
-              <Text color="osv" style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">
+              <Text variant="bodySmall" color="osv" tabular style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">
                 {reason}
               </Text>
             ) : null}
@@ -206,6 +210,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
         {title}
       </Text>
       {children}
+    </View>
+  );
+}
+
+function Note({ icon, text }: { icon: string; text: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start' }}>
+      <Icon name={icon} size={20} color="osv" />
+      <Text variant="bodySmall" style={{ flex: 1 }}>
+        {text}
+      </Text>
     </View>
   );
 }

@@ -36,7 +36,7 @@ export function TransportRow({ paused, onPrev, onToggle, onNext }: { paused: boo
 export function ExerciseRow({ title, meta, trailing = 'none', blocked, onPress, onTrailing, exerciseId }: { title: string; meta?: string; trailing?: 'add' | 'remove' | 'none'; blocked?: boolean; onPress?: () => void; onTrailing?: () => void; /** Shows the move's picture at the start of the row. */ exerciseId?: string }) {
   const t = useTokens();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: exerciseId ? 72 : 64, backgroundColor: t.c3, borderRadius: radius.xl, borderCurve: 'continuous', paddingLeft: exerciseId ? space.s : space.l, opacity: blocked ? 0.6 : 1 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: exerciseId ? 72 : 64, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, borderRadius: radius.xl, borderCurve: 'continuous', paddingLeft: exerciseId ? space.s : space.l, opacity: blocked ? 0.6 : 1 }}>
       {exerciseId ? <ExerciseVisual exerciseId={exerciseId} size="row" /> : null}
       <Touchable label={meta ? `${title}, ${meta}` : title} onPress={onPress} minSize={64} spring={false} style={{ flex: 1, justifyContent: 'center' }}>
         <Text>{title}</Text>

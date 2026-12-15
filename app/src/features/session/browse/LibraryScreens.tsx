@@ -91,7 +91,7 @@ export function MoveRow({ exerciseId, title, subtitle, trailing, onPress }: { ex
       label={subtitle ? `${title}, ${subtitle}` : title}
       onPress={onPress}
       minSize={72}
-      style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s, paddingRight: space.l }}
+      style={{ minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s, paddingRight: space.l }}
     >
       <ExerciseVisual exerciseId={exerciseId} size="row" />
       <View style={{ flex: 1 }}>
@@ -118,7 +118,7 @@ function PlanListRow({ exerciseId, title, meta, onPress }: { exerciseId: string 
       label={`${title}, ${meta}`}
       onPress={onPress}
       minSize={80}
-      style={{ minHeight: 80, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
+      style={{ minHeight: 80, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
     >
       <ExerciseVisual exerciseId={exerciseId} size="tile" />
       <View style={{ flex: 1, gap: 2 }}>
@@ -338,7 +338,7 @@ export function ExerciseScreen() {
       onPress={target ? () => nav.navigate('Exercise', { exerciseId: target.id }) : undefined}
       disabled={!target}
       minSize={72}
-      style={{ flex: 1, minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.c3, padding: space.l, gap: space.xs }}
+      style={{ flex: 1, minHeight: 72, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, padding: space.l, gap: space.xs }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
         <Icon name={icon} size={18} color="osv" />

@@ -7,10 +7,9 @@ import {
   EmptyState,
   Fab,
   FilledButton,
+  Icon,
   InfoNote,
   IconButton,
-  ListRow,
-  MacroBar,
   SearchField,
   Text,
   TextButton,
@@ -18,6 +17,9 @@ import {
   TonalButton,
   ToggleRow,
   TopBar,
+  curve,
+  elevation,
+  radius,
   space,
   useTokens,
 } from '../../../ui';
@@ -28,6 +30,7 @@ import { Kcal, joinParts, useShowCalories, useTopInset } from '../guard';
 import { copyYesterday, logFood, useNav, useNutritionData } from '../hooks';
 import { SLOTS, SLOT_LABEL, slotForHour, entryLine, entryNutrients, proteinCopy, STATUS_WORD, totals } from '../logic';
 import { proteinStatus } from '../../../engine';
+import { SavedMealRow, TargetBar, splitEntry } from '../components';
 import { FoodEmptyView } from './FoodEmptyScreen';
 
 /** Nutrition tab root (m3-nutrition). Shows the empty state (m3-foodempty) until something is logged. */
@@ -88,53 +91,85 @@ export function NutritionScreen() {
         <Text variant="headline" accessibilityRole="header">
           Nutrition
         </Text>
-        <ToggleRow title="Show calories" subtitle="Turn off to track protein and portions only" value={show} onChange={(v) => void setShow(v)} />
 
-        {show ? null : <InfoNote icon="visibility_off" text="Calories are hidden on Home, meals, your food plan and search. Turn on Show calories above to see them again." />}
-
-        <Card tone="c3">
-          <View style={{ padding: space.l, gap: space.m }}>
+        {/* Today in one apricot card, and the only raised layer. Protein leads, so the card reads the same with calories hidden. */}
+        <View style={{ backgroundColor: t.pc, borderRadius: radius.xxl, ...curve, ...elevation.card, padding: space.xl, gap: space.m }}>
+          <View style={{ gap: space.xs }}>
             {targetP > 0 ? (
-              <MacroBar label="Protein" value={tot.proteinG} target={targetP} unit="g" />
-            ) : (
-              <Text tabular>{tot.proteinG} g protein so far</Text>
-            )}
+              <Text variant="title" color="opc">
+                Protein
+              </Text>
+            ) : null}
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s, flexWrap: 'wrap' }}>
+              <Text variant="timer" color="opc" tabular style={{ fontSize: 64, lineHeight: 68 }}>
+                {tot.proteinG}
+              </Text>
+              <Text variant="title" color="opc" tabular>
+                {targetP > 0 ? `of ${targetP} g` : 'g protein so far'}
+              </Text>
+            </View>
+          </View>
+          {targetP > 0 ? <TargetBar value={tot.proteinG} target={targetP} label={`Protein: ${tot.proteinG} of ${targetP} g`} /> : null}
+          {targetP > 0 ? (
+            <Text color="opc" tabular>
+              {proteinCopy(tot.proteinG, targetP)}
+            </Text>
+          ) : null}
+          <View style={{ borderTopWidth: 1, borderTopColor: t.edge, paddingTop: space.m, gap: space.s }}>
             {show ? (
               targetK > 0 ? (
-                <MacroBar label="Calories" value={tot.kcal} target={targetK} unit="kcal" />
+                <>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.m }}>
+                    <Text variant="bodySmall" color="opc">
+                      Calories
+                    </Text>
+                    <Text variant="bodySmall" color="opc" tabular>
+                      {tot.kcal} of {targetK} kcal
+                    </Text>
+                  </View>
+                  <TargetBar value={tot.kcal} target={targetK} height={6} label={`Calories: ${tot.kcal} of ${targetK} kcal`} />
+                </>
               ) : (
-                <Kcal value={tot.kcal} />
+                <Kcal value={tot.kcal} color="opc" />
               )
             ) : (
-              <Text color="osv" tabular>
-                {joinParts([STATUS_WORD[status], `${tot.portions} portions logged`])}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+                <Icon name="visibility_off" size={20} color="opc" />
+                <Text variant="bodySmall" color="opc" tabular style={{ flex: 1 }}>
+                  {joinParts([STATUS_WORD[status], `${tot.portions} portions logged`])}
+                </Text>
+              </View>
             )}
-            {targetP > 0 ? <Text color="osv">{proteinCopy(tot.proteinG, targetP)}</Text> : null}
           </View>
-        </Card>
-
-        <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}>
-          <TonalButton
-            label="Same as yesterday"
-            height={48}
-            disabled={data.yesterday.length === 0}
-            onPress={async () => {
-              await copyYesterday(data.yesterday);
-              await data.reload();
-            }}
-          />
-          <TonalButton label="Saved meals" height={48} onPress={() => setSavedOpen(true)} />
         </View>
 
-        <SearchField value="" onChange={() => {}} placeholder="Search foods" onFocus={() => nav.navigate('FoodSearch')} />
+        <View style={{ gap: space.s }}>
+          <ToggleRow title="Show calories" subtitle="Turn off to track protein and portions only" value={show} onChange={(v) => void setShow(v)} />
+          {show ? null : <InfoNote icon="visibility_off" text="Calories are hidden on Home, meals, your food plan and search. Turn on Show calories above to see them again." />}
+        </View>
+
+        <View style={{ gap: space.m }}>
+          <SearchField value="" onChange={() => {}} placeholder="Search foods" onFocus={() => nav.navigate('FoodSearch')} />
+          <View style={{ flexDirection: 'row', gap: space.s, flexWrap: 'wrap' }}>
+            <TonalButton
+              label="Same as yesterday"
+              height={48}
+              disabled={data.yesterday.length === 0}
+              onPress={async () => {
+                await copyYesterday(data.yesterday);
+                await data.reload();
+              }}
+            />
+            <TonalButton label="Saved meals" height={48} onPress={() => setSavedOpen(true)} />
+          </View>
+        </View>
 
         {SLOTS.map((slot) => {
           const rows = data.today.filter((e) => e.meal === slot || (slot === 'snack' && e.meal === 'other'));
           const slotTot = totals(content, rows);
           return (
-            <View key={slot} style={{ gap: space.xs }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Card key={slot} tone="c3" style={{ gap: space.xs }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.m }}>
                 <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">
                   {SLOT_LABEL[slot]}
                 </Text>
@@ -144,21 +179,34 @@ export function NutritionScreen() {
                   </Text>
                 ) : null}
               </View>
-              {rows.map((e) => (
-                <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={{ flex: 1 }}>{entryLine(content, e)}</Text>
-                  <IconButton
-                    icon="delete"
-                    label={`Remove ${entryLine(content, e)}`}
-                    onPress={async () => {
-                      await getNutritionDeps().repos().food.remove(e.id);
-                      await data.reload();
-                    }}
-                  />
-                </View>
-              ))}
-              <TextButton label={`Add ${SLOT_LABEL[slot].toLowerCase()}`} onPress={() => nav.navigate('FoodSearch', { slot })} />
-            </View>
+              {rows.map((e) => {
+                const line = entryLine(content, e);
+                const { name, qty } = splitEntry(line);
+                return (
+                  <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, borderTopWidth: 1, borderTopColor: t.olv, paddingTop: space.xs }}>
+                    <View style={{ flex: 1, gap: 2, paddingVertical: space.xs }}>
+                      <Text>{name}</Text>
+                      {qty ? (
+                        <Text variant="bodySmall" color="osv" tabular>
+                          {qty}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <IconButton
+                      icon="delete"
+                      label={`Remove ${line}`}
+                      onPress={async () => {
+                        await getNutritionDeps().repos().food.remove(e.id);
+                        await data.reload();
+                      }}
+                    />
+                  </View>
+                );
+              })}
+              <View style={rows.length > 0 ? { borderTopWidth: 1, borderTopColor: t.olv } : null}>
+                <TextButton label={`Add ${SLOT_LABEL[slot].toLowerCase()}`} leadingIcon="add" onPress={() => nav.navigate('FoodSearch', { slot })} />
+              </View>
+            </Card>
           );
         })}
 
@@ -175,11 +223,10 @@ export function NutritionScreen() {
           data.saved.map((m) => {
             const kcal = m.items.reduce((a, i) => a + (entryNutrients(content, { ...i, snapshot: null })?.kcal ?? 0), 0);
             return (
-              <ListRow
+              <SavedMealRow
                 key={m.id}
                 title={m.name}
                 subtitle={show ? `${Math.round(kcal)} kcal` : `${m.items.length} items`}
-                trailing="chevron"
                 onPress={async () => {
                   for (const i of m.items) await logFood(i.foodId, i.unit as FoodUnitName, i.portions, slotForHour(getNutritionDeps().now().getHours()), todayKey());
                   setSavedOpen(false);

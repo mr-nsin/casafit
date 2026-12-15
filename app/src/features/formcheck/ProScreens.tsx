@@ -6,12 +6,8 @@ import { AccessibilityInfo, BackHandler, View } from 'react-native';
 
 import {
   Badge,
-  BenefitRow,
-  Card,
   FilledButton,
-  HeroIllustration,
   Icon,
-  InfoRow,
   ListRow,
   OutlinedButton,
   ProgressBar,
@@ -40,7 +36,7 @@ import {
 } from '../../services/purchases';
 import { useAuth } from '../../state/auth';
 import { meResponse } from '@casafit/shared';
-import { Page } from './components';
+import { BenefitList, HeroCard, HeroIcon, Note as NoteCard, Page } from './components';
 import { getFormCheckDeps } from './deps';
 import { useEntitlements, useProStatus } from './entitlements';
 import { resolveFormCheckEntry } from './gate';
@@ -347,7 +343,6 @@ export function ManageProScreen() {
   const [busy, setBusy] = useState(false);
   const info = ent.pro;
   const offline = ent.offline;
-  const t = useTokens();
   // The masked email from GET /v1/me. The cached one shows first, so offline still works.
   const emailMasked = useAuth((a) => a.account?.emailMasked ?? null);
   useEffect(() => {
@@ -393,21 +388,25 @@ export function ManageProScreen() {
     const ended = info.expiresAt ? `Pro ended on ${formatDate(info.expiresAt)}.` : 'Pro has ended.';
     return (
       <Page topBar={{ title: 'CasaFit Pro', leading: 'back', onLeading: back }} footer={<FilledButton label="See Pro plans" leadingIcon="workspace_premium" onPress={() => nav.replace('Paywall')} />}>
-        <View testID="pro-lapsed" style={{ backgroundColor: t.sc, borderRadius: radius.xxl, padding: space.xl, gap: space.s }}>
-          <Badge label="Back on free" tone="pc" />
-          <Text variant="headline" color="osc" accessibilityRole="header">
+        <HeroCard testID="pro-lapsed">
+          <Badge label="Back on free" tone="el" />
+          <Text variant="headline" color="opc" accessibilityRole="header">
             Pro ended
           </Text>
-          <Text color="osc">{`${ended} Everything you built is still here: sessions, plans, food and steps.`}</Text>
-        </View>
-        <View style={{ gap: space.l }}>
-          <BenefitRow icon="photo_camera" title={`${ent.freeChecks} free form ${ent.freeChecks === 1 ? 'check' : 'checks'} for life`} body="Counted from your first one" />
-          <BenefitRow icon="history" title="Your history is safe" body="Nothing was deleted" />
-        </View>
+          <Text color="opc" tabular>{`${ended} Everything you built is still here: sessions, plans, food and steps.`}</Text>
+        </HeroCard>
+        <BenefitList
+          items={[
+            { icon: 'photo_camera', title: `${ent.freeChecks} free form ${ent.freeChecks === 1 ? 'check' : 'checks'} for life`, body: 'Counted from your first one' },
+            { icon: 'history', title: 'Your history is safe', body: 'Nothing was deleted' },
+          ]}
+        />
         {note?.kind === 'restored' ? <StatusBanner variant="status">Pro restored.</StatusBanner> : null}
         {note?.kind === 'none' ? <StatusBanner variant="plain">No purchase found for this store account.</StatusBanner> : null}
         {note?.kind === 'error' ? <StatusBanner variant="error">We could not reach the store. Try again in a moment.</StatusBanner> : null}
-        <ListRow icon="restore" title="Restore purchase" onPress={offline || busy ? undefined : () => void restore()} />
+        <ActionList>
+          <ListRow icon="restore" title="Restore purchase" onPress={offline || busy ? undefined : () => void restore()} />
+        </ActionList>
         <Text variant="bodySmall" color="osv">
           Come back whenever you like. Your store shows the price, and you can pick monthly or yearly.
         </Text>
@@ -418,7 +417,7 @@ export function ManageProScreen() {
   if (!status.active || !info) {
     return (
       <Page topBar={{ title: 'CasaFit Pro', leading: 'back', onLeading: back }} footer={<FilledButton label="See Pro" onPress={() => nav.replace('Paywall')} />}>
-        <InfoRow icon="info" text={`You are on the free plan. ${ent.freeChecks} free ${ent.freeChecks === 1 ? 'check is' : 'checks are'} left, and they never expire.`} />
+        <NoteCard text={`You are on the free plan. ${ent.freeChecks} free ${ent.freeChecks === 1 ? 'check is' : 'checks are'} left, and they never expire.`} />
       </Page>
     );
   }
@@ -448,49 +447,60 @@ export function ManageProScreen() {
   return (
     <Page topBar={{ title: 'CasaFit Pro', leading: 'back', onLeading: back }} footer={footer}>
       {status.state === 'active_cancelled' ? (
-        <InfoRow icon="info" text="Changed your mind? Turn renewal back on in your store. You will not pay twice and nothing is lost." />
+        <NoteCard text="Changed your mind? Turn renewal back on in your store. You will not pay twice and nothing is lost." />
       ) : null}
       {status.state === 'billing_issue' ? (
         <StatusBanner variant="warning">Update your payment method to keep Pro. The store will keep trying for a few days.</StatusBanner>
       ) : null}
 
-      <View style={{ backgroundColor: t.tc, borderRadius: radius.xxl, padding: space.xl, gap: space.s }}>
-        <Badge label={badge} tone="pc" />
-        <Text variant="headline" color="otc">
+      {/* The plan and what happens next, on the same apricot hero as the Paywall. */}
+      <HeroCard>
+        <Badge label={badge} tone="el" />
+        <Text variant="headline" color="opc">
           {plan}
         </Text>
-        <Text color="otc">{detail}</Text>
+        <Text color="opc" tabular>
+          {detail}
+        </Text>
         {trialDay ? <ProgressBar value={(trialDay.day / trialDay.total) * 100} label="Trial progress" /> : null}
-      </View>
+      </HeroCard>
 
       {offline || status.stale ? (
-        <InfoRow icon="cloud_off" text={`${offline ? 'You are offline. ' : ''}Showing what we last knew${status.asOf ? `, as of ${formatDate(status.asOf)}` : ''}. Changes need a connection.`} />
+        <NoteCard icon="cloud_off" text={`${offline ? 'You are offline. ' : ''}Showing what we last knew${status.asOf ? `, as of ${formatDate(status.asOf)}` : ''}. Changes need a connection.`} />
       ) : null}
 
-      <View style={{ gap: space.l }}>
-        <BenefitRow icon="photo_camera" title="Unlimited form checks" body={`${ent.proChecksThisMonth} ${ent.proChecksThisMonth === 1 ? 'check' : 'checks'} used this month · still on this phone`} />
-        <BenefitRow
-          icon="devices"
-          title="Works on any phone you sign in on"
-          body={emailMasked ? `Signed in as ${emailMasked}. Sign in again on a new phone and Pro comes back.` : 'Sign in again on a new phone and Pro comes back.'}
-        />
-      </View>
+      <BenefitList
+        items={[
+          { icon: 'photo_camera', title: 'Unlimited form checks', body: `${ent.proChecksThisMonth} ${ent.proChecksThisMonth === 1 ? 'check' : 'checks'} used this month · still on this phone` },
+          {
+            icon: 'devices',
+            title: 'Works on any phone you sign in on',
+            body: emailMasked ? `Signed in as ${emailMasked}. Sign in again on a new phone and Pro comes back.` : 'Sign in again on a new phone and Pro comes back.',
+          },
+        ]}
+      />
 
       {note?.kind === 'restored' ? <StatusBanner variant="status">Pro restored.</StatusBanner> : null}
       {note?.kind === 'none' ? <StatusBanner variant="plain">No purchase found for this store account.</StatusBanner> : null}
       {note?.kind === 'error' ? <StatusBanner variant="error">We could not reach the store. Try again in a moment.</StatusBanner> : null}
 
-      <View>
+      <ActionList>
         <ListRow icon="restore" title="Restore purchase" onPress={actionsOff ? undefined : () => void restore()} />
         <ListRow icon="swap_horiz" title={`Switch to ${PLAN_LABEL[other].toLowerCase()}`} subtitle="Changes at your next renewal" trailing="external" onPress={actionsOff ? undefined : () => void openStore()} />
         {info.willRenew ? <ListRow icon="cancel" title={status.state === 'trial' ? 'Cancel the trial' : 'Cancel Pro'} subtitle={status.state === 'trial' && until ? `Cancel before ${until} and you pay nothing` : 'Opens your store'} trailing="external" onPress={actionsOff ? undefined : () => void openStore()} /> : null}
-      </View>
+      </ActionList>
 
       <Text variant="bodySmall" color="osv">
         {`Cancelling takes two taps and opens your store's subscription page. You keep Pro until ${until ?? 'the end of this period'}, and your ${ent.freeChecks} free ${ent.freeChecks === 1 ? 'check stays' : 'checks stay'} as ${ent.freeChecks === 1 ? 'it was' : 'they were'}.`}
       </Text>
     </Page>
   );
+}
+
+/** The subscription actions as one peach list, so each row sits on a surface rather than on the page. */
+function ActionList({ children }: { children: React.ReactNode }) {
+  const t = useTokens();
+  return <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, paddingVertical: space.xs }}>{children}</View>;
 }
 
 // --- ProWelcome ---------------------------------------------------------------------------
@@ -537,33 +547,24 @@ export function ProWelcomeScreen() {
         </>
       }
     >
-      <View style={{ alignItems: 'center', gap: space.m, paddingTop: space.l }}>
-        <HeroIllustration>
-          <Icon name="verified" size={72} color="opc" />
-        </HeroIllustration>
-        <View accessibilityLiveRegion="polite" accessible accessibilityLabel={title} style={{ alignItems: 'center' }}>
-          <Text variant="display" accessibilityRole="header" style={{ textAlign: 'center' }}>
+      <HeroCard>
+        <HeroIcon icon="verified" />
+        <View accessibilityLiveRegion="polite" accessible accessibilityLabel={title}>
+          <Text variant="display" color="opc" accessibilityRole="header">
             {title}
           </Text>
         </View>
-        <Text color="osv" style={{ textAlign: 'center' }}>
+        <Text color="opc" tabular>
           {sub}
         </Text>
-      </View>
-      <View style={{ gap: space.m }}>
-        {[
-          ['photo_camera', 'Unlimited form checks, still on your phone'],
-          ['devices', 'Comes back on any phone you sign in on'],
-          ['cancel', 'Cancel any time in two taps'],
-        ].map(([icon, text]) => (
-          <Card key={text} tone="c3">
-            <View style={{ flexDirection: 'row', gap: space.m, alignItems: 'center' }}>
-              <Icon name={icon!} color="p" />
-              <Text style={{ flex: 1 }}>{text}</Text>
-            </View>
-          </Card>
-        ))}
-      </View>
+      </HeroCard>
+      <BenefitList
+        items={[
+          { icon: 'photo_camera', title: 'Unlimited form checks, still on your phone' },
+          { icon: 'devices', title: 'Comes back on any phone you sign in on' },
+          { icon: 'cancel', title: 'Cancel any time in two taps' },
+        ]}
+      />
     </Page>
   );
 }

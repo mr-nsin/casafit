@@ -18,6 +18,7 @@ import {
   TextButton,
   TextField,
   Touchable,
+  curve,
   radius,
   space,
   useTokens,
@@ -49,12 +50,16 @@ function Trend({ points }: { points: number[] }) {
       accessibilityLabel={`Your weight over ${points.length} weeks: ${points.map((p) => `${p} kilograms`).join(', ')}`}
       style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.s, height: 56 }}
     >
-      {points.map((p, i) => (
-        <View
-          key={i}
-          style={{ flex: 1, height: 12 + ((p - lo) / (hi - lo || 1)) * 44, borderRadius: radius.s, backgroundColor: i === points.length - 1 ? t.p : t.pc }}
-        />
-      ))}
+      {points.map((p, i) => {
+        const latest = i === points.length - 1;
+        // Apricot on a peach card is close to invisible, so the earlier weeks get a darker edge (as the kit's week bars do).
+        return (
+          <View
+            key={i}
+            style={{ flex: 1, height: 12 + ((p - lo) / (hi - lo || 1)) * 44, borderRadius: radius.s, ...curve, backgroundColor: latest ? t.p : t.pc, borderWidth: latest ? 0 : 1.5, borderColor: t.s }}
+          />
+        );
+      })}
     </View>
   );
 }
@@ -121,25 +126,42 @@ export function CheckInScreen() {
     >
       <Text color="osv">Two minutes, once a week. Every question is optional, and only you see the answers.</Text>
 
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="headline" accessibilityRole="header">
         How did this week feel?
       </Text>
       <View style={{ flexDirection: 'row', gap: space.s }} accessibilityLabel="How this week felt">
         {MOODS.map((m) => {
           const on = mood === m.value;
           return (
+            // A card per answer. The chosen one gets a terracotta outline and a check, not only a tint.
             <Touchable
               key={m.value}
               label={m.label}
               selected={on}
               onPress={() => setMood(on ? null : m.value)}
-              minSize={72}
-              style={{ flex: 1, minHeight: 72, borderRadius: radius.l, backgroundColor: on ? t.sc : t.c3, alignItems: 'center', justifyContent: 'center', gap: space.xs }}
+              minSize={96}
+              haptic="select"
+              style={{
+                flex: 1,
+                minHeight: 96,
+                borderRadius: radius.xl,
+                ...curve,
+                backgroundColor: on ? t.el : t.bg,
+                borderWidth: 2,
+                borderColor: on ? t.p : t.olv,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: space.s,
+                padding: space.s,
+              }}
             >
-              <Icon name={m.icon} size={28} color={on ? 'osc' : 'osv'} />
-              <Text variant="labelStrong" color={on ? 'osc' : 'osv'}>
-                {m.label}
-              </Text>
+              <Icon name={m.icon} size={28} color={on ? 'p' : 'osv'} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+                {on ? <Icon name="check" size={16} color="p" /> : null}
+                <Text variant="bodySmall" color="on">
+                  {m.label}
+                </Text>
+              </View>
             </Touchable>
           );
         })}
@@ -151,13 +173,13 @@ export function CheckInScreen() {
       {weight === null ? (
         <OutlinedButton label="Add my weight" leadingIcon="add" onPress={() => setWeight(60)} />
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <Stepper label="weight" unit="kg" value={weight} min={20} max={300} step={0.1} onChange={setWeight} />
           <TextButton label="Clear weight" onPress={() => setWeight(null)} />
         </View>
       )}
-      <Card tone="c3" style={{ gap: space.s }}>
-        <Text variant="label" color="osv">
+      <Card tone="c3" style={{ gap: space.m }}>
+        <Text variant="labelStrong" color="osv" tabular>
           Your 4-week trend
         </Text>
         {points.length >= 2 ? <Trend points={points} /> : <Text color="osv">Your trend shows up after two check-ins with a weight.</Text>}

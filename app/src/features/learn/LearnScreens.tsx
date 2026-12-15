@@ -14,6 +14,7 @@ import {
   BottomNav,
   Card,
   EmptyState,
+  ExerciseVisual,
   FilledButton,
   Icon,
   ListRow,
@@ -24,19 +25,24 @@ import {
   TopBar,
   Touchable,
   VerdictChip,
+  curve,
+  elevation,
   radius,
   space,
   useTokens,
   type TabKey,
 } from '../../ui';
-import { chipVerdict, ctaTarget, MYTH_TONES, nextOf, reviewInfo, sortedConcepts, sortedMyths, type ReviewInfo } from './model';
+import { chipVerdict, ctaTarget, nextOf, reviewInfo, sortedConcepts, sortedMyths, type ReviewInfo } from './model';
 import { Page } from './Page';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type HubTab = 'myths' | 'concepts' | 'form';
 
 const TAB_TARGET = { workout: 'Workout', nutrition: 'Nutrition', progress: 'Progress' } as const;
-const TONE_TEXT = { pc: 'opc', tc: 'otc', sc: 'osc' } as const;
+/** Article headline: Fraunces, a step above the card headline. */
+const ARTICLE_TITLE = { fontSize: 30, lineHeight: 36 } as const;
+/** Opening paragraph of a read: a little larger than the body that follows. */
+const LEDE = { fontSize: 18, lineHeight: 28 } as const;
 
 let contentOverride: Content | null = null;
 /** Tests can inject a content object. The app uses the bundled packs. */
@@ -45,9 +51,11 @@ export const configureLearnContent = (c: Content | null) => {
 };
 const useLearnContent = (): Content => useMemo(() => contentOverride ?? loadContent(), []);
 
+/** Sources and review status, set apart like the foot of an article. */
 function ReviewNote({ info }: { info: ReviewInfo }) {
+  const t = useTokens();
   return (
-    <View style={{ gap: space.xs }} testID="review-note">
+    <View style={{ gap: space.xs, borderTopWidth: 1, borderTopColor: t.olv, paddingTop: space.l }} testID="review-note">
       {info.sources.map((s) => (
         <Text key={s} variant="bodySmall" color="osv">
           {s}
@@ -64,6 +72,7 @@ function Hub({ initial }: { initial: HubTab }) {
   const nav = useNavigation<Nav>();
   const content = useLearnContent();
   const [tab, setTab] = useState<HubTab>(initial);
+  const t = useTokens();
   const myths = sortedMyths(content.myths);
   const concepts = sortedConcepts(content.concepts);
   const formTips = content.exercises
@@ -84,19 +93,24 @@ function Hub({ initial }: { initial: HubTab }) {
           selected={tab}
           onSelect={setTab}
         />
-        {tab === 'myths' ? myths.map((m, i) => <MythCard key={m.id} myth={m} tone={MYTH_TONES[i % 3]!} content={content} />) : null}
+        {/* One card style; the first myth is the lead story, the rest follow quietly. */}
+        {tab === 'myths' ? myths.map((m, i) => <MythCard key={m.id} myth={m} lead={i === 0} content={content} />) : null}
         {tab === 'concepts' ? (
           <>
             <Text color="osv">Short reads, 60 to 90 seconds each. They work offline.</Text>
-            {concepts.map((c) => (
-              <ListRow
-                key={c.id}
-                icon={c.icon}
-                title={content.t(c.titleKey)}
-                subtitle={`${c.readMinutes} min read${c.startHere ? ' . start here' : ''}`}
-                onPress={() => nav.navigate('Concepts', { conceptId: c.id })}
-              />
-            ))}
+            <View style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, paddingVertical: space.xs }}>
+              {concepts.map((c, i) => (
+                <View key={c.id} style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: t.olv }}>
+                  <ListRow
+                    icon={c.icon}
+                    title={content.t(c.titleKey)}
+                    subtitle={`${c.readMinutes} min read${c.startHere ? ' . start here' : ''}`}
+                    minHeight={72}
+                    onPress={() => nav.navigate('Concepts', { conceptId: c.id })}
+                  />
+                </View>
+              ))}
+            </View>
           </>
         ) : null}
         {tab === 'form' ? (
@@ -105,9 +119,14 @@ function Hub({ initial }: { initial: HubTab }) {
             {formTips.length === 0 ? <EmptyState icon="accessibility_new" title="No form tips yet" body="They will appear here." /> : null}
             {formTips.map((f) => (
               <Card key={f.id} tone="c3">
-                <View style={{ gap: space.xs }} accessible accessibilityLabel={`${f.name}. ${f.cue}`}>
-                  <Text variant="title">{f.name}</Text>
-                  <Text>{f.cue}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.l }} accessible accessibilityLabel={`${f.name}. ${f.cue}`}>
+                  <ExerciseVisual exerciseId={f.id} size="card" />
+                  <View style={{ flex: 1, gap: space.xs }}>
+                    <Text variant="title">{f.name}</Text>
+                    <Text variant="bodySmall" color="osv">
+                      {f.cue}
+                    </Text>
+                  </View>
                 </View>
               </Card>
             ))}
@@ -119,32 +138,42 @@ function Hub({ initial }: { initial: HubTab }) {
   );
 }
 
-function MythCard({ myth, tone, content }: { myth: Myth; tone: (typeof MYTH_TONES)[number]; content: Content }) {
+function MythCard({ myth, lead, content }: { myth: Myth; lead: boolean; content: Content }) {
   const nav = useNavigation<Nav>();
   const t = useTokens();
-  const fg = TONE_TEXT[tone];
+  const fg = lead ? 'opc' : 'on';
   const info = reviewInfo(myth);
   const verdict = content.t(`learn.verdict.${myth.verdict}`);
   return (
     <Touchable
       label={`Myth: ${content.t(myth.titleKey)}. ${verdict}.`}
       onPress={() => nav.navigate('Myth', { mythId: myth.id })}
-      style={{ backgroundColor: t[tone], borderRadius: radius.xl, padding: space.l, gap: space.s, minHeight: 64 }}
+      spring={false}
+      style={[
+        { backgroundColor: lead ? t.pc : t.c3, borderRadius: lead ? radius.xxl : radius.xl, ...curve, padding: lead ? space.xl : space.l, gap: space.s, minHeight: 64 },
+        lead ? elevation.card : null,
+      ]}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-        <Icon name={myth.verdict === 'true' ? 'check' : myth.verdict === 'false' ? 'close' : 'remove'} size={16} color={fg} />
-        <Text variant="labelStrong" color={fg}>{`Myth . ${verdict}`}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: t.el, borderRadius: radius.round, paddingHorizontal: space.m, paddingVertical: space.xs }}>
+          <Icon name={myth.verdict === 'true' ? 'check' : myth.verdict === 'false' ? 'close' : 'remove'} size={16} color="on" />
+          <Text variant="labelStrong">{`Myth . ${verdict}`}</Text>
+        </View>
+        <View style={{ flex: 1 }} />
+        <Icon name="chevron_right" size={20} color={lead ? 'opc' : 'osv'} />
       </View>
-      <Text variant="title" color={fg}>
+      <Text variant="headline" color={fg} style={lead ? undefined : { fontSize: 20, lineHeight: 26 }}>
         {content.t(myth.titleKey)}
       </Text>
-      <Text variant="labelStrong" color={fg}>
-        What is true
-      </Text>
-      <Text color={fg} numberOfLines={3}>
-        {content.t(myth.trueKey)}
-      </Text>
-      {info.reviewed ? null : <Badge label="Review pending" tone="c3" />}
+      <View style={{ gap: 2 }}>
+        <Text variant="labelStrong" color={lead ? 'opc' : 'osv'}>
+          What is true
+        </Text>
+        <Text variant={lead ? 'body' : 'bodySmall'} color={fg} numberOfLines={3}>
+          {content.t(myth.trueKey)}
+        </Text>
+      </View>
+      {info.reviewed ? null : <Badge label="Review pending" tone="el" />}
     </Touchable>
   );
 }
@@ -156,6 +185,7 @@ export function LearnScreen() {
 export function MythScreen({ route }: { route?: { params?: { mythId?: string } } }) {
   const nav = useNavigation<Nav>();
   const content = useLearnContent();
+  const t = useTokens();
   const list = sortedMyths(content.myths);
   const myth = list.find((m) => m.id === route?.params?.mythId) ?? null;
 
@@ -181,27 +211,33 @@ export function MythScreen({ route }: { route?: { params?: { mythId?: string } }
         )
       }
     >
-      <VerdictChip verdict={chipVerdict(myth.verdict)} />
-      <Text variant="headline" accessibilityRole="header">
-        {content.t(myth.titleKey)}
-      </Text>
-      <Card tone="pc">
-        <View style={{ gap: space.xs }}>
+      <View style={{ gap: space.m }}>
+        <VerdictChip verdict={chipVerdict(myth.verdict)} />
+        <Text variant="headline" accessibilityRole="header" style={ARTICLE_TITLE}>
+          {content.t(myth.titleKey)}
+        </Text>
+      </View>
+      {/* The answer is the one raised card; the evidence reads as running text beside a rule. */}
+      <Card tone="pc" radiusSize={radius.xxl} style={elevation.card}>
+        <View style={{ gap: space.s }}>
           <Text variant="title" color="opc">
             What is true
           </Text>
-          <Text color="opc">{content.t(myth.trueKey)}</Text>
+          <Text color="opc" style={LEDE}>
+            {content.t(myth.trueKey)}
+          </Text>
         </View>
       </Card>
-      <Card tone="c3">
-        <View style={{ flexDirection: 'row', gap: space.m }}>
-          <Icon name="science" color="p" />
-          <Text style={{ flex: 1 }}>
+      <View style={{ flexDirection: 'row', gap: space.l }}>
+        <View style={{ width: 3, borderRadius: radius.round, backgroundColor: t.p }} />
+        <View style={{ flex: 1, gap: space.s }}>
+          <Icon name="science" size={20} color="p" />
+          <Text>
             <Text variant="title">What the research found. </Text>
             {content.t(myth.evidenceKey)}
           </Text>
         </View>
-      </Card>
+      </View>
       <SectionLabel title="What to do in CasaFit" />
       <ListRow
         icon="accessibility_new"
@@ -246,21 +282,25 @@ function ConceptDetail({ conceptId }: { conceptId: string }) {
         </>
       }
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-        <Icon name="schedule" size={18} color="osv" />
-        <Text variant="label" color="osv">{`${concept.readMinutes} min read . works offline`}</Text>
+      <View style={{ gap: space.m }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+          <Icon name="schedule" size={18} color="osv" />
+          <Text variant="bodySmall" color="osv" tabular>{`${concept.readMinutes} min read . works offline`}</Text>
+        </View>
+        <Text variant="headline" accessibilityRole="header" style={ARTICLE_TITLE}>
+          {content.t(concept.titleKey)}
+        </Text>
       </View>
-      <Text variant="headline" accessibilityRole="header">
-        {content.t(concept.titleKey)}
-      </Text>
-      {concept.bodyKeys.map((k) => (
-        <Text key={k}>{content.t(k)}</Text>
+      {concept.bodyKeys.map((k, i) => (
+        <Text key={k} style={i === 0 ? LEDE : undefined}>
+          {content.t(k)}
+        </Text>
       ))}
-      <Card tone="tc">
-        <View style={{ flexDirection: 'row', gap: space.m }}>
-          <Icon name="lightbulb" color="otc" />
-          <Text color="otc" style={{ flex: 1 }}>
-            <Text variant="title" color="otc">
+      <Card tone="pc" radiusSize={radius.xxl}>
+        <View style={{ gap: space.s }}>
+          <Icon name="lightbulb" color="opc" />
+          <Text color="opc">
+            <Text variant="title" color="opc">
               Key point.{' '}
             </Text>
             {content.t(concept.takeawayKey)}

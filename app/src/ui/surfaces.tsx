@@ -60,6 +60,7 @@ export function ListRow({ icon, title, subtitle, trailing = 'chevron', onPress, 
       label={subtitle ? `${title}, ${subtitle}` : title}
       testID={testID}
       onPress={onPress}
+      spring={false}
       minSize={minHeight}
       style={{
         minHeight,

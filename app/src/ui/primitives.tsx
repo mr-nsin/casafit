@@ -96,6 +96,8 @@ export type TouchableProps = Omit<PressableProps, 'style' | 'children'> & {
   haptic?: Haptic;
   /** Set false for large surfaces (full-width rows, cards) where a scale would look wrong. */
   spring?: boolean;
+  /** Fade the whole control when disabled (default). Buttons turn this off and draw a disabled look instead. */
+  dimWhenDisabled?: boolean;
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -124,6 +126,7 @@ export function Touchable({
   onPress,
   haptic: hapticKind,
   spring = true,
+  dimWhenDisabled = true,
   accessibilityState,
   ...rest
 }: TouchableProps) {
@@ -176,7 +179,7 @@ export function Touchable({
         style,
         pressed ? [{ opacity: 0.9 }, pressedStyle] : null,
         focused ? { outlineWidth: 3, outlineColor: t.p, outlineOffset: 2, outlineStyle: 'solid' } : null,
-        disabled && !accessibilityState?.busy ? { opacity: 0.4 } : null,
+        disabled && dimWhenDisabled && !accessibilityState?.busy ? { opacity: 0.4 } : null,
         animate ? { transform: [{ scale }] } : null,
       ]}
     >

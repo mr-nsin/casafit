@@ -118,8 +118,9 @@ export function Btn({
   hint?: string;
 }) {
   const t = useTokens();
-  const bg = kind === 'filled' ? t.p : kind === 'tonal' ? t.sc : 'transparent';
-  const fg: ColorKey = kind === 'filled' ? 'op' : kind === 'tonal' ? 'osc' : 'p';
+  // Secondary session buttons are the canvas colour with an ink outline, never peach.
+  const bg = kind === 'filled' ? t.p : kind === 'text' ? 'transparent' : t.bg;
+  const fg: ColorKey = kind === 'filled' ? 'op' : kind === 'text' ? 'p' : 'on';
   return (
     <Touchable
       label={label}
@@ -135,8 +136,8 @@ export function Btn({
         justifyContent: 'center',
         paddingHorizontal: space.xxl,
         backgroundColor: bg,
-        borderColor: kind === 'outline' ? t.ol : 'transparent',
-        borderWidth: kind === 'outline' ? 1 : 0,
+        borderColor: kind === 'outline' || kind === 'tonal' ? t.on : 'transparent',
+        borderWidth: kind === 'outline' || kind === 'tonal' ? 1.5 : 0,
       }}
     >
       <Text variant="title" color={fg}>
@@ -370,15 +371,15 @@ export function RadioGroup<T extends string | number>({
               flexDirection: 'row',
               gap: space.xs,
               paddingHorizontal: space.s,
-              backgroundColor: selected ? t.pc : t.c3,
+              backgroundColor: selected ? t.el : t.bg,
               // A clear outline and a check on the chosen option, so the state is obvious at a glance.
               borderWidth: 2,
-              borderColor: selected ? t.p : 'transparent',
+              borderColor: selected ? t.p : t.olv,
             }}
           >
-            {selected ? <Icon name="check" size={16} color="opc" /> : null}
+            {selected ? <Icon name="check" size={16} color="p" /> : null}
             {selected ? (
-              <Text variant="title" color="opc" style={{ fontSize: 14, lineHeight: 20 }}>
+              <Text variant="title" color="on" style={{ fontSize: 14, lineHeight: 20 }}>
                 {o.label}
               </Text>
             ) : (

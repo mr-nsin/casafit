@@ -22,7 +22,7 @@ import {
   space,
   useEntrance,
 } from '../../ui';
-import { Page } from './Page';
+import { Group, Inset, Page } from './Page';
 import { useBusy, useProfileData } from './hooks';
 import { TIME_CHIPS, formatTime, pad2 } from './model';
 import { REMINDER_BODY, applyReminders } from './reminders';
@@ -120,7 +120,7 @@ export function NotifyScreen() {
       />
 
       <View style={{ gap: space.s }}>
-        <Text variant="label" color="osv">
+        <Text variant="labelStrong" color="osv">
           Preview
         </Text>
         <Animated.View style={{ opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [-14, 0] }) }] }}>
@@ -128,14 +128,18 @@ export function NotifyScreen() {
         </Animated.View>
       </View>
 
-      <ToggleRow
-        icon="insights"
-        title="Sunday recap"
-        subtitle="Your week in one card, inside this nudge"
-        value={sunday}
-        onChange={setSunday}
-        disabled={denied}
-      />
+      <Group>
+        <Inset>
+          <ToggleRow
+            icon="insights"
+            title="Sunday recap"
+            subtitle="Your week in one card, inside this nudge"
+            value={sunday}
+            onChange={setSunday}
+            disabled={denied}
+          />
+        </Inset>
+      </Group>
 
       {denied ? (
         <StatusBanner variant="info" icon="notifications_off">

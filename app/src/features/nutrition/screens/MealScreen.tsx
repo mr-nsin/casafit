@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { Card, FilledButton, SectionLabel, Text, TopBar, space, useTokens } from '../../../ui';
+import { FilledButton, SectionLabel, Text, TopBar, curve, elevation, radius, space, useTokens } from '../../../ui';
 import type { FoodUnitName } from '../../../content/types';
 import { FoodRow, PortionPicker } from '../components';
 import { getNutritionDeps } from '../deps';
@@ -62,23 +62,28 @@ export function MealScreen({ route }: Partial<RootScreenProps<'Meal'>>) {
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: topInset }}>
       <TopBar title={`Add to ${label}`} onLeading={() => nav.goBack()} />
       <ScrollView contentContainerStyle={{ padding: space.l, gap: space.xl, paddingBottom: 120 }}>
-        <Card tone="c3">
-          <View style={{ padding: space.l, gap: space.xs }}>
-            <Text variant="title">{content.t(food.nameKey)}</Text>
-            <Text color="osv" tabular>
+        {/* The food and what this portion adds, in one apricot card. It updates as the portion changes below. */}
+        <View style={{ backgroundColor: t.pc, borderRadius: radius.xxl, ...curve, ...elevation.card, padding: space.xl, gap: space.m }}>
+          <View style={{ gap: space.xs }}>
+            <Text variant="headline" color="opc">
+              {content.t(food.nameKey)}
+            </Text>
+            <Text variant="bodySmall" color="opc" tabular>
               {joinParts([`Per ${portionText(content, food, u, 1)}`, `${Math.round(content.nutrients(food, u, 1).proteinG)} g protein`])}
             </Text>
           </View>
-        </Card>
+          <View style={{ borderTopWidth: 1, borderTopColor: t.edge, paddingTop: space.m }}>
+            <Text variant="title" color="opc" tabular accessibilityLiveRegion="polite" style={{ fontSize: 20, lineHeight: 26 }}>
+              {joinParts([`You will log ${Math.round(n.proteinG)} g protein`, show ? `${Math.round(n.kcal)} kcal` : null], ' - ')}
+            </Text>
+          </View>
+        </View>
         <PortionPicker food={food} unit={u} portions={qty} onUnit={(x) => { setUnit(x); setPortions(null); }} onPortions={setPortions} />
-        <Text variant="title" tabular accessibilityLiveRegion="polite">
-          {joinParts([`You will log ${Math.round(n.proteinG)} g protein`, show ? `${Math.round(n.kcal)} kcal` : null], ' - ')}
-        </Text>
         {others.length > 0 ? (
-          <View>
+          <View style={{ gap: space.xs }}>
             <SectionLabel title="Similar foods" />
-            {others.map((f) => (
-              <FoodRow key={f.id} food={f} onPress={() => { setFoodId(f.id); setUnit(null); setPortions(null); }} />
+            {others.map((f, i) => (
+              <FoodRow key={f.id} food={f} last={i === others.length - 1} onPress={() => { setFoodId(f.id); setUnit(null); setPortions(null); }} />
             ))}
           </View>
         ) : null}

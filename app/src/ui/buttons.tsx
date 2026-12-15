@@ -27,13 +27,15 @@ function Base({ kind, ...p }: ButtonProps & { kind: Kind }) {
   const { label, onPress, leadingIcon, trailingIcon, disabled, loading, height = 56, tone = 'primary', style } = p;
   const palette: Record<Kind, { bg: string; fg: ColorKey; border?: string }> = {
     filled: tone === 'tertiary' ? { bg: t.t, fg: 'ot' } : { bg: t.p, fg: 'op' },
-    // Secondary buttons sit on the elevated surface with a hairline, so they read on peach and apricot cards.
-    tonal: { bg: t.el, fg: 'on', border: t.olv },
-    outlined: { bg: 'transparent', fg: 'p', border: t.ol },
+    // Secondary buttons are the canvas colour with an ink outline, so they read on any card and are never peach.
+    tonal: { bg: t.bg, fg: 'on', border: t.on },
+    outlined: { bg: t.bg, fg: 'on', border: t.on },
     text: { bg: 'transparent', fg: 'p' },
     destructive: { bg: t.er, fg: 'op' },
   };
-  const c = palette[kind];
+  const off = !!disabled && !loading;
+  // Disabled is a quiet grey-taupe outline on the canvas colour, not a faded copy of the live button.
+  const c = off && kind !== 'text' ? { bg: t.bg, fg: 'osv' as ColorKey, border: t.ol } : off ? { bg: 'transparent', fg: 'osv' as ColorKey, border: undefined } : palette[kind];
   const h = height === 56 ? 54 : height;
   const buzz: Haptic = kind === 'filled' || kind === 'destructive' ? 'tap' : 'none';
   return (
@@ -45,6 +47,7 @@ function Base({ kind, ...p }: ButtonProps & { kind: Kind }) {
       disabled={disabled || loading}
       accessibilityState={{ busy: !!loading }}
       haptic={buzz}
+      dimWhenDisabled={false}
       minSize={kind === 'text' ? 48 : h}
       style={[
         {
@@ -52,7 +55,7 @@ function Base({ kind, ...p }: ButtonProps & { kind: Kind }) {
           borderRadius: radius.round,
           ...curve,
           backgroundColor: c.bg,
-          borderWidth: c.border ? 1 : 0,
+          borderWidth: c.border ? (off ? 1 : kind === 'tonal' || kind === 'outlined' ? 1.5 : 1) : 0,
           borderColor: c.border,
           paddingHorizontal: space.xxl,
           flexDirection: 'row',
@@ -104,7 +107,7 @@ export function IconButton({
   testID?: string;
 }) {
   const t = useTokens();
-  const bg = tone === 'filled' ? t.p : tone === 'tonal' ? t.el : 'transparent';
+  const bg = tone === 'filled' ? t.p : tone === 'tonal' ? t.bg : 'transparent';
   const fg: ColorKey = tone === 'filled' ? 'op' : 'on';
   return (
     <Touchable
@@ -114,7 +117,7 @@ export function IconButton({
       testID={testID}
       minSize={size}
       haptic={tone === 'filled' ? 'tap' : 'none'}
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderWidth: tone === 'tonal' ? 1 : 0, borderColor: t.olv, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderWidth: tone === 'tonal' ? 1 : 0, borderColor: t.ol, alignItems: 'center', justifyContent: 'center' }}
     >
       <Icon name={icon} size={size >= 96 ? 48 : 24} color={fg} />
     </Touchable>
@@ -131,15 +134,15 @@ export function Fab({ label, icon, onPress }: { label: string; icon: IconName; o
       style={{
         height: 56,
         borderRadius: radius.round,
-        backgroundColor: t.pc,
+        backgroundColor: t.p,
         paddingHorizontal: space.xl,
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.s,
       }}
     >
-      <Icon name={icon} color="opc" />
-      <Text variant="title" color="opc" style={{ fontSize: 16 }}>
+      <Icon name={icon} color="op" />
+      <Text variant="title" color="op" style={{ fontSize: 16 }}>
         {label}
       </Text>
     </Touchable>

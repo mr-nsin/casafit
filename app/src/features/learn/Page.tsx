@@ -10,8 +10,9 @@ export function Page({ top, children, footer }: { top?: ReactNode; children: Rea
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
       {top}
-      <ScrollView contentContainerStyle={{ padding: space.l, gap: space.l, paddingBottom: space.xxl }}>{children}</ScrollView>
-      {footer ? <View style={{ padding: space.l, gap: space.s }}>{footer}</View> : null}
+      {/* 20 px side margins keep a line of body text to a comfortable length on a 390 px phone. */}
+      <ScrollView contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.s, gap: space.xl, paddingBottom: space.xxxl }}>{children}</ScrollView>
+      {footer ? <View style={{ paddingHorizontal: space.xl, paddingTop: space.s, paddingBottom: space.l, gap: space.s, backgroundColor: t.bg }}>{footer}</View> : null}
     </SafeAreaView>
   );
 }

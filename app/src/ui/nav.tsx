@@ -101,19 +101,12 @@ export function BottomNav({ current, onSelect }: { current: TabKey | null; onSel
             onPress={() => onSelect?.(tab.key)}
             style={{ flex: 1, alignItems: 'center', gap: space.xs }}
           >
-            <View
-              style={{
-                width: 64,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: sel ? t.pc : 'transparent',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+            <View style={{ width: 64, height: 32, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={tab.icon} color={sel ? 'p' : 'osv'} />
+              {/* Selected is shown by colour and a short terracotta bar, never a peach pill. */}
+              {sel ? <View style={{ position: 'absolute', bottom: 0, width: 20, height: 3, borderRadius: 2, backgroundColor: t.p }} /> : null}
             </View>
-            <Text variant={sel ? 'labelStrong' : 'label'} color={sel ? 'on' : 'osv'}>
+            <Text variant={sel ? 'labelStrong' : 'label'} color={sel ? 'p' : 'osv'}>
               {tab.label}
             </Text>
           </Touchable>

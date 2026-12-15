@@ -83,7 +83,7 @@ export function EditProfileScreen() {
       topBar={{ title: 'Edit profile', leading: 'back', onLeading: back }}
       footer={<FilledButton label="Save changes" loading={busy} onPress={() => void submit()} />}
     >
-      <View style={{ alignItems: 'center', gap: space.s }}>
+      <View style={{ alignItems: 'center', gap: space.m, paddingBottom: space.s }}>
         <Avatar initials={initials(name)} size={88} />
         <Text variant="bodySmall" color="osv" style={{ textAlign: 'center' }}>
           Everything here stays on this phone.
@@ -113,7 +113,7 @@ export function EditProfileScreen() {
         }}
       />
 
-      <View style={{ gap: space.s }}>
+      <View style={{ gap: space.m, paddingTop: space.s }}>
         <SectionLabel title="Gender" hint="Used only for step and calorie estimates. You can skip it." />
         <ChipGroup
           label="Gender"
@@ -123,7 +123,7 @@ export function EditProfileScreen() {
         />
       </View>
 
-      <View style={{ gap: space.s }}>
+      <View style={{ gap: space.m, paddingTop: space.s }}>
         <SectionLabel title="Pain or past injury" />
         <ChipGroup<PainChoice>
           label="Pain or past injury"
