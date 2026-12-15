@@ -4,6 +4,33 @@
 
 import type { ImageSourcePropType } from 'react-native';
 
-const PHOTOS: Readonly<Record<string, ImageSourcePropType>> = {};
+const squat = require('../../assets/photos/squat.jpg');
+const bridge = require('../../assets/photos/bridge.jpg');
+const pushup = require('../../assets/photos/pushup.jpg');
+const jacks = require('../../assets/photos/jacks.jpg');
+const yoga = require('../../assets/photos/yoga.jpg');
+const dance = require('../../assets/photos/dance.jpg');
+const desk = require('../../assets/photos/desk.jpg');
+const stretch = require('../../assets/photos/stretch.jpg');
+
+/**
+ * All eight were generated for CasaFit on 15 December 2026 with Figma AI (gpt-image-2.5-flare), from the
+ * prompts in docs/plans/photo-prompts.md. They are ours: AI-generated, never scraped.
+ */
+const PHOTOS: Readonly<Record<string, ImageSourcePropType>> = {
+  // Ready-made plans
+  full_body_starter: squat,
+  core_glutes_15: bridge,
+  cardio_burst: jacks,
+  yoga_flow_15: yoga,
+  dance_cardio_15: dance,
+  gentle_morning: stretch,
+  desk_reset: desk,
+  // Moves a session may open with
+  squat, chair_squat: squat, sumo_squat: squat, jump_squat: squat,
+  glute_bridge: bridge, single_leg_bridge: bridge,
+  pushup, knee_pushup: pushup, wall_pushup: pushup, diamond_pushup: pushup, pike_pushup: pushup,
+  jumping_jacks: jacks, step_jacks: jacks,
+};
 
 export const photoFor = (id: string | null | undefined): ImageSourcePropType | undefined => (id ? PHOTOS[id] : undefined);

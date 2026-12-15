@@ -175,7 +175,7 @@ export function MoveRow({
 
 // ---- Library ----
 
-function PlanListRow({ exerciseId, title, meta, onPress }: { exerciseId: string | undefined; title: string; meta: string; onPress: () => void }) {
+function PlanListRow({ exerciseId, photoId, title, meta, onPress }: { exerciseId: string | undefined; photoId?: string; title: string; meta: string; onPress: () => void }) {
   const t = useTokens();
   return (
     <Touchable
@@ -184,7 +184,7 @@ function PlanListRow({ exerciseId, title, meta, onPress }: { exerciseId: string 
       minSize={80}
       style={{ minHeight: 80, borderRadius: radius.xl, ...curve, backgroundColor: t.el, borderWidth: 1, borderColor: t.olv, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s }}
     >
-      <ExerciseVisual exerciseId={exerciseId} size="tile" />
+      <ExerciseVisual exerciseId={exerciseId} photoId={photoId} size="tile" />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="title">{title}</Text>
         <Text variant="bodySmall" color="osv">
@@ -293,6 +293,7 @@ export function LibraryScreen({ tabRoot }: { tabRoot?: boolean } = {}) {
             <PlanListRow
               key={p.id}
               exerciseId={typicalMoveId(p.work)}
+              photoId={p.id}
               title={planTitle(content, p)}
               meta={planMeta(p)}
               onPress={() => openReadyMade(nav, p.id, data)}

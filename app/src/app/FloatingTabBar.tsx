@@ -5,10 +5,11 @@ import { View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, Text, Touchable } from '../ui';
+import { Text, Touchable } from '../ui';
 import { curve, radius, space } from '../ui/tokens';
 import { useTokens } from '../ui/useTokens';
-import { tabIcons, tabLabels } from './routes';
+import { tabLabels } from './routes';
+import { TabGlyph } from './TabIcons';
 
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const t = useTokens();
@@ -33,7 +34,7 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
     >
       {state.routes.map((route, index) => {
         const focused = state.index === index;
-        const name = route.name as keyof typeof tabIcons;
+        const name = route.name as keyof typeof tabLabels;
         const label = tabLabels[name];
         const onPress = () => {
           const event = navigation.emit({
@@ -61,7 +62,7 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
                 backgroundColor: focused ? t.p : 'transparent',
               }}
             />
-            <Icon name={tabIcons[name].replace(/-/g, '_')} color={focused ? 'p' : 'osv'} size={24} />
+            <TabGlyph name={name} focused={focused} />
             <Text variant="labelStrong" color={focused ? 'p' : 'osv'}>
               {label}
             </Text>

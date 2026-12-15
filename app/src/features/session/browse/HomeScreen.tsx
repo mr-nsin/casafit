@@ -16,6 +16,7 @@ import {
   FilledButton,
   Icon,
   IconButton,
+  PhotoCard,
   ListRow,
   ProgressBar,
   ProgressRing,
@@ -27,6 +28,8 @@ import {
   WeekBars,
   WeekCircles,
   curve,
+  fixed,
+  photoFor,
   radius,
   space,
   useTokens,
@@ -245,6 +248,7 @@ const ROW_INK = { p: 'op', pc: 'opc', sc: 'osc' } as const;
 function PlanRow({
   tone,
   exerciseId,
+  photoId,
   kicker,
   title,
   meta,
@@ -255,6 +259,7 @@ function PlanRow({
 }: {
   tone: RowTone;
   exerciseId: string | undefined;
+  photoId?: string;
   kicker?: string;
   title: string;
   meta: string;
@@ -286,6 +291,7 @@ function PlanRow({
       >
         <ExerciseVisual
           exerciseId={exerciseId}
+          photoId={photoId}
           px={64}
           playing={false}
           tone="el"
@@ -404,6 +410,34 @@ function HeroCard({
   onPlay: () => void;
 }) {
   const t = useTokens();
+  const photo = photoFor(exerciseId);
+  if (photo) {
+    return (
+      <PhotoCard photo={photo} corner={radius.xxl} style={{ minHeight: 300, padding: space.l, gap: space.m }}>
+        <Touchable label={`${title}, ${meta}`} onPress={onOpen} minSize={64} style={{ gap: space.xs }}>
+          <Text variant="label" style={{ color: fixed.photo.fg }}>
+            {kicker}
+          </Text>
+          <Text variant="headline" style={{ color: fixed.photo.fg }} numberOfLines={2}>
+            {title}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+            {minutes ? (
+              <View style={{ backgroundColor: t.el, borderRadius: radius.round, paddingHorizontal: space.s, paddingVertical: 2 }}>
+                <Text variant="labelStrong" color="on" tabular>
+                  {minutes} min
+                </Text>
+              </View>
+            ) : null}
+            <Text variant="bodySmall" style={{ color: fixed.photo.fg, flex: 1 }} numberOfLines={2}>
+              {meta}
+            </Text>
+          </View>
+        </Touchable>
+        <FilledButton label={playLabel} leadingIcon={playIcon} onPress={onPlay} />
+      </PhotoCard>
+    );
+  }
   return (
     <View style={{ borderRadius: radius.xxl, ...curve, backgroundColor: t.pc, padding: space.m, gap: space.m }}>
       <Touchable
@@ -867,6 +901,7 @@ const TYPE_TINTS = [
 function TypeCard({
   icon,
   exerciseId,
+  photoId,
   title,
   meta,
   tint,
@@ -875,6 +910,7 @@ function TypeCard({
   icon: string;
   /** When set, the tile shows this move's figure instead of the icon. */
   exerciseId?: string;
+  photoId?: string;
   title: string;
   meta: string;
   tint: number;
@@ -899,7 +935,7 @@ function TypeCard({
       }}
     >
       {exerciseId ? (
-        <ExerciseVisual exerciseId={exerciseId} px={72} playing={false} tone="el" style={{ borderRadius: radius.l, borderWidth: 0 }} />
+        <ExerciseVisual exerciseId={exerciseId} photoId={photoId} px={72} playing={false} tone="el" style={{ borderRadius: radius.l, borderWidth: 0 }} />
       ) : (
         <View
           style={{
@@ -1127,6 +1163,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
             key={p.id}
             tone={i === 0 ? 'pc' : 'sc'}
             exerciseId={typicalMoveId(loadContent().plan(p.id)?.work)}
+            photoId={p.id}
             title={p.title}
             meta={p.meta}
             onOpen={() => openReadyMade(nav, p.id, data)}
@@ -1152,6 +1189,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
               key={p.id}
               icon={p.icon}
               exerciseId={typicalMoveId(loadContent().plan(p.id)?.work)}
+              photoId={p.id}
               tint={i}
               title={p.title}
               meta={p.meta}

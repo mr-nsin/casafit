@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
+import { photoFor } from './exercisePhotos';
 import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 import { ANIMATIONS } from './exerciseAnimations';
 import { posesFor, tween, type Joints, type Pt } from './exercisePoses';
@@ -13,6 +14,8 @@ const SIZES: Record<ExerciseVisualSize, number> = { row: 56, tile: 64, card: 84,
 export type ExerciseVisualProps = {
   /** An id from assets/content/exercises.json. Unknown ids draw a calm standing figure. */
   exerciseId: string | null | undefined;
+  /** A plan or move id with a photo in exercisePhotos.ts. When it has one, the photo replaces the figure. */
+  photoId?: string | null;
   size?: ExerciseVisualSize;
   /** Animate the rep. Off by default: lists show a still at the working pose. */
   playing?: boolean;
@@ -99,10 +102,11 @@ type FigureColors = { top: string; pants: string; shoe: string; skin: string; ha
  * tokens, so it reads in light and dark. A Lottie file registered for the id in
  * `exerciseAnimations.ts` takes over when the Lottie module is in the build.
  */
-export function ExerciseVisual({ exerciseId, size = 'row', playing = false, loopMs = 2400, label, tone = 'el', px: exact, style }: ExerciseVisualProps) {
+export function ExerciseVisual({ exerciseId, photoId, size = 'row', playing = false, loopMs = 2400, label, tone = 'el', px: exact, style }: ExerciseVisualProps) {
   const t = useTokens();
   const reduced = useReducedMotion();
   const px = exact ?? SIZES[size];
+  const photo = photoFor(photoId);
   const moves = posesFor(exerciseId);
   const lottie = exerciseId ? ANIMATIONS[exerciseId] : undefined;
   const animate = playing && !reduced && !lottie;
@@ -118,7 +122,9 @@ export function ExerciseVisual({ exerciseId, size = 'row', playing = false, loop
       testID={`exercise-visual:${exerciseId ?? 'none'}`}
       style={[{ width: px, height: px, borderRadius: corner, ...curve, borderWidth: 1, borderColor: t.edge, backgroundColor: t[tone], overflow: 'hidden' }, style]}
     >
-      {lottie ? (
+      {photo ? (
+        <Image source={photo} accessibilityIgnoresInvertColors resizeMode="cover" style={{ width: '100%', height: '100%' }} />
+      ) : lottie ? (
         <LottieFrame source={lottie} playing={playing && !reduced} ink={t.on} hot={t.p} ground={t.tc} />
       ) : (
         <Svg width="100%" height="100%" viewBox="0 0 120 120">
