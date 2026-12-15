@@ -2,6 +2,11 @@
 
 A short, dated log of design and technical decisions. Add a row at the top. Keep each entry to a few lines; link to the full discussion if there is one.
 
+## 2026-12-15 · One integration branch on the remote
+- **Context:** the remote had grown to four branches (`main`, two design branches, an exploration branch) plus three local lane branches, with work spread across them.
+- **Decision:** everything was merged into `main` and the other branches deleted. From now on the remote keeps `main` plus one integration branch, `develop`; worktree and lane branches stay local and are merged into `develop` whenever a push is made. See the Branch rule in `CLAUDE.md`.
+- **Merge notes:** `explore/dotnet-auth-port` (20 October phone-OTP port) was merged for history only, because `main`'s API and Supabase identity superseded it. `lane/wave2` conflicts were resolved in favour of the newer sage design.
+
 ## 2026-11-13 · Controls are never peach
 - **Context:** after Wave 2 the owner found peach-filled buttons unacceptable and asked for a rethink.
 - **Decision:** a control is one of: solid terracotta (primary), canvas colour with an ink outline (secondary), or plain terracotta text. Disabled is a grey-taupe outline on the canvas colour, never a faded live button. Selected is solid terracotta (segments, tabs) or a white card with a terracotta outline and a check (options, chips, tiles). The tab bar marks the selected tab with a terracotta icon, label and short bar, not a pill. Peach (`c3`) and apricot (`pc`) are for passive cards only, one apricot hero per screen; tappable cards (plan tiles, list rows, Settings groups, day pills) are white (`el`) with a hairline.

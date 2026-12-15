@@ -81,6 +81,18 @@ git worktree remove ../casafit-wt/session
 
 Then `git branch -d lane/session` and `git worktree prune`.
 
+## Branch rule (from 15 December 2026)
+
+The remote keeps `main` and at most one other branch, `develop`, the integration branch. Nothing else is ever pushed.
+
+1. Worktree and lane branches (`lane/*`, `design/*`, `explore/*`, anything created with `git worktree add`) stay on the local machine.
+2. Whenever a push is made, first merge every worktree and lane branch into `develop`, resolve conflicts in favour of the newest design, run the gates (`npm run lint`, `npm test`, `npm run audit` from `app/`), then push `develop`. Create `develop` from `main` the first time.
+3. `main` changes only by merging `develop`, when the owner asks.
+4. A branch that is fully merged is deleted locally, and on the remote if it was ever pushed. Remove its worktree with `git worktree remove`, then `git worktree prune`.
+5. Never delete a branch whose commits are not reachable from `develop` or `main`. A superseded branch is merged for history only (`git merge -s ours`), so its commits stay reachable.
+
+This replaces the older advice above to push each lane branch. The lane table still says who owns which files.
+
 ## Notes
 
 - The remote is `https://github.com/mr-nsin/casafit.git` (the repo was renamed from `research-fitness-app`).
