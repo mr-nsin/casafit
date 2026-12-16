@@ -497,10 +497,14 @@ function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
           <Icon name="whatshot" size={20} color="op" />
         ) : d.rest ? (
           <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.ol }} />
-        ) : null}
+        ) : (
+          <Text variant="labelStrong" color="on" tabular>
+            {d.date}
+          </Text>
+        )}
       </Animated.View>
       <Text variant="label" color="osv" tabular>
-        {d.minutes ? `${d.minutes}m` : ' '}
+        {d.minutes ? `${d.minutes}m` : d.rest ? 'Rest' : ' '}
       </Text>
     </Touchable>
   );

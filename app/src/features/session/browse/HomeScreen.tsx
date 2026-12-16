@@ -638,40 +638,33 @@ function ResumeCard({
   const pct = Math.min(100, Math.round((resume.minutesDone / resume.budgetMin) * 100));
   const thumbs = Array.from(new Set(resume.moves)).slice(0, 4);
   return (
-    <View style={{ borderRadius: radius.xxl, ...curve, backgroundColor: t.c3, padding: space.m, gap: space.m }}>
+    <View style={{ borderRadius: radius.xxl, ...curve, backgroundColor: t.c3, padding: space.m, gap: space.s }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        <Icon name="timer" size={22} color="osv" />
+        <Icon name="timer" size={20} color="osv" />
         <Text variant="labelStrong" color="osv" style={{ flex: 1 }}>
           Ongoing workout
         </Text>
-        <Touchable
-          label="Resume"
-          onPress={onResume}
-          minSize={44}
-          style={{ minHeight: 44, borderRadius: radius.round, backgroundColor: t.el, paddingHorizontal: space.m, justifyContent: 'center' }}
-        >
-          <Text variant="labelStrong" color="on">
-            Resume
-          </Text>
-        </Touchable>
+        <TextButton label="Discard" onPress={onDiscard} />
       </View>
-      <View style={{ gap: 2 }}>
-        <Text variant="headline" accessibilityRole="header" tabular>
-          {left} min left
-        </Text>
-        <Text variant="bodySmall" color="osv">
-          {`${resume.title} ${DOT} ${resume.minutesDone} of ${resume.budgetMin} min done`}
-        </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="headline" accessibilityRole="header" tabular>
+            {left} min left
+          </Text>
+          <Text variant="bodySmall" color="osv">
+            {`${resume.title} ${DOT} ${resume.minutesDone} of ${resume.budgetMin} min done`}
+          </Text>
+        </View>
       </View>
       {thumbs.length ? (
         <View style={{ flexDirection: 'row', gap: space.s }}>
           {thumbs.map((id) => (
-            <ExerciseVisual key={id} exerciseId={id} photoId={id} px={68} playing={false} tone="el" style={{ borderRadius: radius.l, borderWidth: 0 }} />
+            <ExerciseVisual key={id} exerciseId={id} photoId={id} px={64} playing={false} tone="el" style={{ borderRadius: radius.l, borderWidth: 0 }} />
           ))}
         </View>
       ) : null}
-      <ProgressBar value={pct} label="Session progress" height={8} />
-      <TextButton label="Discard" onPress={onDiscard} />
+      {pct > 0 ? <ProgressBar value={pct} label="Session progress" height={8} /> : null}
+      <FilledButton label="Resume" leadingIcon="play_arrow" onPress={onResume} style={{ minHeight: 52 }} />
     </View>
   );
 }

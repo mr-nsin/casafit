@@ -199,7 +199,7 @@ describe('Home, training day', () => {
     await screen.findByText('Push 15');
     await fireEvent.press(screen.getByLabelText(/^Push 15, /));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Plan', { planDayId: '1-0' });
-    await fireEvent.press(screen.getByLabelText(/^Wednesday: /)); // a later training day opens the week
+    await fireEvent.press(screen.getByLabelText(new RegExp(`^${WEEKDAY_LONG[(new Date().getDay() + 1) % 7]}: `))); // tomorrow, a training day, opens the week
     expect(mockNav.navigate).toHaveBeenLastCalledWith('WeekPlan');
     await fireEvent.press(screen.getByLabelText('Form check, 2 free left'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Paywall');
