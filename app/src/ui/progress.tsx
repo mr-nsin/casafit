@@ -456,10 +456,6 @@ export function WeekCircles({ days }: { days: WeekCircle[] }) {
       style={{
         flexDirection: 'row',
         justifyContent: 'space-between',
-        backgroundColor: t.c3,
-        borderRadius: radius.xxl,
-        ...curve,
-        padding: space.xs,
       }}
     >
       {days.map((d, i) => (
@@ -506,8 +502,8 @@ function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
             height: 38,
             borderRadius: 19,
             backgroundColor: d.done ? t.pc : t.el,
-            borderWidth: d.today ? 2 : 0,
-            borderColor: t.pc,
+            borderWidth: d.today ? 2 : 1,
+            borderColor: d.today ? t.pc : t.edge,
             alignItems: 'center',
             justifyContent: 'center',
           }}
