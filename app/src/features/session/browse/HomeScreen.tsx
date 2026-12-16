@@ -16,6 +16,7 @@ import {
   FilledButton,
   Icon,
   IconButton,
+  PersonAvatar,
   PhotoCard,
   ListRow,
   ProgressBar,
@@ -60,6 +61,7 @@ import {
   workSteps,
 } from './model';
 import { Page, useBackOrHome, useBrowseNav } from './Page';
+import { HealthSection } from './HealthSection';
 import { openReadyMade } from './actions';
 import { comebackRebuildPending, rebuildComebackWeek } from './comeback';
 import { contentFlags, isSafePlan } from './library';
@@ -154,15 +156,9 @@ function Header({
           label="Profile"
           onPress={onProfile}
           minSize={52}
-          style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: 52, height: 52, borderRadius: 26, overflow: 'hidden' }}
         >
-          {initials ? (
-            <Text variant="title" color="opc">
-              {initials}
-            </Text>
-          ) : (
-            <Icon name="person" size={26} color="opc" />
-          )}
+          <PersonAvatar name={initials} size={52} />
         </Touchable>
       ) : null}
       <View style={{ flex: 1 }}>
@@ -1211,6 +1207,12 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
           weekTotal={workouts.length}
         />
       </Rise>
+      <HealthSection
+        today={clock.today}
+        workoutMin={data.logs
+          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
+          .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
+      />
       <WeekProgress data={data} />
       <SectionRow title="Explore workouts" action="See all" onAction={() => nav.navigate('Main', { screen: 'Exercises' })} />
       <SideRow testID="ready-made">
@@ -1297,6 +1299,12 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
           </Text>
         </Card>
       </Rise>
+      <HealthSection
+        today={clock.today}
+        workoutMin={data.logs
+          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
+          .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
+      />
       <View style={{ gap: space.s }}>
         <ListRow
           icon="directions_walk"

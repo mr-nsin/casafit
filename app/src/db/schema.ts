@@ -156,7 +156,7 @@ export const reverseBout = sqliteTable('reverse_bout', {
 export const consentRecord = sqliteTable('consent_record', {
   id: text('id').primaryKey(),
   purpose: text('purpose', {
-    enum: ['health_answers', 'steps', 'camera', 'analytics', 'terms_privacy'],
+    enum: ['health_answers', 'steps', 'vitals', 'camera', 'analytics', 'terms_privacy'],
   }).notNull(),
   granted: integer('granted').notNull(),
   noticeVersion: text('notice_version').notNull(),

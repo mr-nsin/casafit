@@ -219,7 +219,7 @@ export interface StepRepo {
   boutsSince(sinceMs: number): Promise<ReverseBout[]>;
 }
 
-export type ConsentPurpose = 'health_answers' | 'steps' | 'camera' | 'analytics' | 'terms_privacy';
+export type ConsentPurpose = 'health_answers' | 'steps' | 'vitals' | 'camera' | 'analytics' | 'terms_privacy';
 export interface ConsentRecord {
   id: string;
   purpose: ConsentPurpose;

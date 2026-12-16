@@ -25,6 +25,9 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_SLEEP",
         "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": ["android.permission.RECORD_AUDIO"]

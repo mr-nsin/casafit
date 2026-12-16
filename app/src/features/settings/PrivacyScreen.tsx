@@ -34,6 +34,14 @@ const ROWS: { purpose: Purpose; icon: string; title: string; subtitle: string; l
     consequence: 'We stop counting your steps and delete the step history on this phone.',
   },
   {
+    purpose: 'vitals',
+    icon: 'monitor_heart',
+    title: 'Sleep and heart rate',
+    subtitle: 'Read from Health Connect on this phone. Never sent anywhere.',
+    label: 'sleep and heart rate',
+    consequence: 'We stop reading your sleep and heart rate. Nothing was stored, so there is nothing to delete.',
+  },
+  {
     purpose: 'camera',
     icon: 'photo_camera',
     title: 'Camera for form checks',

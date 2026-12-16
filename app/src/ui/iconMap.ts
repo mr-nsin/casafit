@@ -31,6 +31,8 @@ export const ICONS: Record<string, Glyph> = {
   speed: g(L.Gauge),
   bolt: g(L.Zap),
   favorite: g(L.Heart),
+  monitor_heart: g(L.HeartPulse),
+  bedtime: g(L.Moon),
   healing: g(L.Bandage),
   medical_services: g(L.BriefcaseMedical),
   health_and_safety: g(L.ShieldPlus),
@@ -135,7 +137,6 @@ export const ICONS: Record<string, Glyph> = {
   event: g(L.Calendar),
   event_note: g(L.CalendarDays),
   upcoming: g(L.CalendarClock),
-  bedtime: g(L.Moon),
   wb_twilight: g(L.Sunrise),
   // Charts
   bar_chart: g(L.ChartColumn),

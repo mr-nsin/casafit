@@ -90,9 +90,9 @@ describe('WeekCircles', () => {
   const { WeekCircles } = require('..');
   const day = (over: object) => ({ day: 'Mon', date: '14', done: false, today: false, rest: false, a11yLabel: 'Monday', onPress: jest.fn(), ...over });
 
-  it('shows the minutes trained under a day and keeps the spoken label', async () => {
+  it('shows the date for a plain day and keeps the spoken label for the rest', async () => {
     await render(<WeekCircles days={[day({ done: true, minutes: 30, a11yLabel: 'Monday: done' }), day({ day: 'Tue', date: '15', today: true, a11yLabel: 'Tuesday, today' })]} />);
-    expect(screen.getByText('30m')).toBeTruthy();
+    expect(screen.getByText('15')).toBeTruthy(); // today shows its date in the ringed circle
     expect(screen.getByLabelText('Monday: done')).toBeTruthy();
     expect(screen.getByLabelText('Tuesday, today')).toBeTruthy();
   });

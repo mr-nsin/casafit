@@ -3,6 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, Text, Touchable, type IconName } from './primitives';
 import { curve, radius, space, type ColorKey } from './tokens';
 import { useTokens } from './useTokens';
+import { PersonAvatar } from './PersonAvatar';
 
 type Tone = 'pc' | 'sc' | 'tc' | 'c3' | 'c4' | 'erc' | 'el';
 const onTone: Record<Tone, ColorKey> = { pc: 'opc', sc: 'osc', tc: 'otc', c3: 'on', c4: 'on', erc: 'eoc', el: 'on' };
@@ -332,10 +333,8 @@ export function PaywallPlanCard({ title, price, caption, badge, selected, onSele
 export function Avatar({ initials, size = 72, onEdit }: { initials: string; size?: number; onEdit?: () => void }) {
   const t = useTokens();
   const body = (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.c3, borderWidth: 1, borderColor: t.olv, alignItems: 'center', justifyContent: 'center' }}>
-      <Text variant={size >= 64 ? 'headline' : 'labelStrong'} color="on">
-        {initials}
-      </Text>
+    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1, borderColor: t.olv, overflow: 'hidden' }}>
+      <PersonAvatar name={initials} size={size - 2} />
     </View>
   );
   return onEdit ? (

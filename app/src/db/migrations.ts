@@ -134,6 +134,24 @@ export const MIGRATIONS: { id: number; name: string; sql: string[] }[] = [
       `ALTER TABLE nutrition_profile_new RENAME TO nutrition_profile`,
     ],
   },
+  {
+    // Sleep and heart rate from the health store are their own consent, apart from step counting.
+    id: 3,
+    name: 'consent_vitals',
+    sql: [
+      `CREATE TABLE consent_record_new (
+        id TEXT PRIMARY KEY,
+        purpose TEXT NOT NULL CHECK (purpose IN ('health_answers','steps','vitals','camera','analytics','terms_privacy')),
+        granted INTEGER NOT NULL, notice_version TEXT NOT NULL, at INTEGER NOT NULL,
+        source TEXT NOT NULL CHECK (source IN ('onboarding','privacy_screen','permission_primer')),
+        synced_at INTEGER)`,
+      `INSERT INTO consent_record_new SELECT id, purpose, granted, notice_version, at, source, synced_at FROM consent_record`,
+      `DROP TABLE consent_record`,
+      `ALTER TABLE consent_record_new RENAME TO consent_record`,
+      `CREATE TRIGGER consent_record_no_update BEFORE UPDATE OF purpose, granted, notice_version, at, source ON consent_record
+        BEGIN SELECT RAISE(ABORT, 'consent_record is append-only'); END`,
+    ],
+  },
 ];
 
 export async function runMigrations(d: SqlDriver): Promise<number> {
