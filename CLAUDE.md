@@ -87,7 +87,7 @@ The remote keeps `main` and at most one other branch, `develop`, the integration
 
 1. Worktree and lane branches (`lane/*`, `design/*`, `explore/*`, anything created with `git worktree add`) stay on the local machine.
 2. Whenever a push is made, first merge every worktree and lane branch into `develop`, resolve conflicts in favour of the newest design, run the gates (`npm run lint`, `npm test`, `npm run audit` from `app/`), then push `develop`. Create `develop` from `main` the first time.
-3. `main` changes only by merging `develop`, when the owner asks.
+3. `main` changes only by merging `develop`. Since 16 December 2026 this is automatic: `.github/workflows/promote-to-main.yml` runs tsc, jest and the audit on every push to `develop` and, if they pass, fast-forwards `main` to it. Never push to `main` by hand. If the run says main has commits develop lacks, merge `main` into `develop` and push again.
 4. A branch that is fully merged is deleted locally, and on the remote if it was ever pushed. Remove its worktree with `git worktree remove`, then `git worktree prune`.
 5. Never delete a branch whose commits are not reachable from `develop` or `main`. A superseded branch is merged for history only (`git merge -s ours`), so its commits stay reachable.
 
