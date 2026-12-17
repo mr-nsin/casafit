@@ -116,14 +116,14 @@ describe('cold start', () => {
     await act(async () => {
       jest.advanceTimersByTime(500);
     });
-    expect(screen.getByText('Get my 15-minute plan')).toBeTruthy();
+    expect(screen.getByText('Get started')).toBeTruthy();
   });
 });
 
 describe('RootNavigator', () => {
   it('opens on Welcome when signed out', async () => {
     await renderNav('Welcome');
-    expect(screen.getByText('Get my 15-minute plan')).toBeTruthy();
+    expect(screen.getByText('Get started')).toBeTruthy();
   });
 
   it('opens on the Home tab when signed in', async () => {

@@ -24,8 +24,8 @@ describe('HowItHelps', () => {
   it('shows every slide to a screen reader and moves on to Heard', async () => {
     await render(<HowItHelpsScreen />);
     for (const s of HELP_SLIDES) expect(screen.getByLabelText(`${s.title}. ${s.body}`)).toBeTruthy();
-    await press('Next');
-    await press('Skip');
+    expect(screen.queryByText('Skip')).toBeNull();
+    for (let i = 0; i < HELP_SLIDES.length; i++) await press(i === HELP_SLIDES.length - 1 ? 'Next: your answers' : 'Next');
     expect(mockNav.navigate).toHaveBeenCalledWith('Heard');
   });
 });

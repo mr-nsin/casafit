@@ -80,8 +80,8 @@ export function WelcomeScreen() {
               Your sign-in ended, so please sign in again. Your plan and logs are still on this phone.
             </StatusBanner>
           ) : null}
-          <FilledButton onPhoto label="Get my 15-minute plan" trailingIcon="arrow_forward" onPress={() => go('Age')} />
-          <TextButton onPhoto label="Log in" onPress={() => go('Verify')} />
+          <FilledButton onPhoto label="Get started" trailingIcon="arrow_forward" onPress={() => go('Age')} />
+          {ended ? <TextButton onPhoto label="Log in" onPress={() => go('Verify')} /> : null}
         </>
       }
     >
@@ -110,11 +110,14 @@ export function AgeScreen() {
     <Layout
       topBar={{ leading: 'back', onLeading: back }}
       footer={
-        <FilledButton
-          label="Continue"
-          disabled={!ok}
-          onPress={() => nav.navigate('HowItHelps')}
-        />
+        <>
+          <FilledButton
+            label="Continue"
+            disabled={!ok}
+            onPress={() => nav.navigate('HowItHelps')}
+          />
+          <TextButton label="I already have an account" onPress={() => nav.navigate('Verify')} />
+        </>
       }
     >
       <Rise>

@@ -54,14 +54,18 @@ describe('Welcome', () => {
   });
   it('starts onboarding at Age and logs in at Verify', async () => {
     await render(<WelcomeScreen />);
-    await press('Get my 15-minute plan');
+    await press('Get started');
     expect(mockNav.navigate).toHaveBeenCalledWith('Age');
-    await press('Log in');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Verify');
+    expect(screen.queryByText('Log in')).toBeNull();
   });
 });
 
 describe('Age', () => {
+  it('lets a returning user log in', async () => {
+    await render(<AgeScreen />);
+    await press('I already have an account');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Verify');
+  });
   it('offers only adult birth years', async () => {
     await render(<AgeScreen />);
     await press('Year of birth, not set');

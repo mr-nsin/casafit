@@ -36,7 +36,7 @@ Start each prompt with: "Natural photo, warm window light, cream and sage home i
 
 ## Portrait set for full-screen onboarding (17 Dec 2026)
 
-Figma AI (gpt-image-2.5-flare), 864 x 1536, front-facing, muscular adults, same house look as above. Files `app/assets/photos/p_*.jpg`, keys `ob_*` in `exercisePhotos.ts`.
+Figma AI (gpt-image-2.5-sunburst, redone 17 Dec for a darker, more photographic look), 864 x 1536, front-facing, muscular adults, dark moody living room, no gym equipment. Files `app/assets/photos/p_*.jpg`, keys `ob_*` in `exercisePhotos.ts`.
 
 | File | Prompt ending |
 |---|---|

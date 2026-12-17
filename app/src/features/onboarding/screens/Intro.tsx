@@ -77,7 +77,6 @@ export function HowItHelpsScreen() {
           })}
         </View>
         <FilledButton onPhoto label={last ? 'Next: your answers' : 'Next'} trailingIcon="arrow_forward" onPress={() => (last ? nav.navigate('Heard') : goTo(page + 1))} />
-        <TextButton onPhoto label="Skip" height={48} onPress={() => nav.navigate('Heard')} />
       </View>
     </View>
   );
