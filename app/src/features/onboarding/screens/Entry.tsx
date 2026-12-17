@@ -1,22 +1,20 @@
 // Splash, Welcome, Age.
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Image, View } from 'react-native';
 
 import { useAuth } from '../../../state/auth';
 import { useOnboarding } from '../../../state/onboardingDraft';
 import { getRepositories, hasRepositories } from '../../../state/storage';
 import {
-  BottomSheet,
   CheckboxRow,
   FilledButton,
   FullBleed,
-  RadioList,
   Rise,
-  SelectField,
   StatusBanner,
   Text,
   TextButton,
+  YearWheel,
   fixed,
   photoFor,
   radius,
@@ -102,7 +100,6 @@ export function AgeScreen() {
   const nav = useOnboardingNav();
   const back = useBack('Welcome');
   const { draft, update } = useOnboarding();
-  const [open, setOpen] = useState(false);
   const thisYear = new Date(getOnboardingDeps().now()).getFullYear();
   const under = draft.birthYear !== null && !isAdult(draft.birthYear, thisYear);
   const ok = canContinueAge(draft, thisYear);
@@ -127,7 +124,13 @@ export function AgeScreen() {
         <Text color="osv">We need to confirm your age before we build your plan.</Text>
       </Rise>
       <Rise index={2}>
-        <SelectField label="Year of birth" valueLabel={draft.birthYear ? String(draft.birthYear) : undefined} onPress={() => setOpen(true)} />
+        <YearWheel
+          label="Year of birth"
+          years={birthYearOptions(thisYear)}
+          value={draft.birthYear}
+          startAt={thisYear - 30}
+          onChange={(y) => void update({ birthYear: y })}
+        />
       </Rise>
       <Rise index={3}>
         <CheckboxRow checked={draft.confirmed18} onChange={(v) => void update({ confirmed18: v })} label="I confirm I am 18 or older." />
@@ -141,16 +144,6 @@ export function AgeScreen() {
           If you are under 18 we cannot make an account. Ask a parent or a doctor about safe exercise for your age.
         </StatusBanner>
       )}
-      <BottomSheet visible={open} title="Year of birth" onDismiss={() => setOpen(false)}>
-        <RadioList
-          options={birthYearOptions(thisYear).map((y) => ({ id: String(y), label: String(y) }))}
-          value={draft.birthYear ? String(draft.birthYear) : ''}
-          onChange={(id) => {
-            void update({ birthYear: Number(id) });
-            setOpen(false);
-          }}
-        />
-      </BottomSheet>
     </Layout>
   );
 }

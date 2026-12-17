@@ -10,10 +10,10 @@ import { useAuth } from '../../../state/auth';
 import { useOnboarding } from '../../../state/onboardingDraft';
 import { getRepositories } from '../../../state/storage';
 import {
-  Badge,
   Card,
   ExerciseVisual,
   FilledButton,
+  PhotoCard,
   ProgressRing,
   SessionSegmentBar,
   StatusBanner,
@@ -21,6 +21,8 @@ import {
   TextButton,
   WeekStrip,
   elevation,
+  fixed,
+  photoFor,
   radius,
   space,
   useReducedMotion,
@@ -82,7 +84,10 @@ export function BuildingScreen() {
   const pct = failed ? 0 : Math.round((Math.min(stage, built ? STAGES : STAGES - 1) / STAGES) * 100);
   return (
     <Layout footer={<FilledButton label="See my plan" disabled={!done} onPress={() => nav.replace('WeekOne')} />}>
-      <View style={{ alignItems: 'center', gap: space.xxl, paddingTop: space.xxxl }}>
+      <PhotoCard photo={photoFor('ob_welcome')!} corner={radius.xxl} portrait={{ aspect: 864 / 1536, focusY: 0.3 }} style={{ height: 150, padding: space.l }}>
+        <Text variant="title" style={{ color: fixed.photo.fg }}>Building your plan</Text>
+      </PhotoCard>
+      <View style={{ alignItems: 'center', gap: space.xl, paddingTop: space.m }}>
         {/* The one moving thing: a figure marching inside the ring while the plan is built. */}
         <ProgressRing
           value={pct}
@@ -168,8 +173,10 @@ export function WeekOneScreen() {
         </>
       }
     >
-      <Badge label="Your plan is ready" />
-      <Text variant="headline" accessibilityRole="header">Week one</Text>
+      <PhotoCard photo={photoFor('ob_all')!} corner={radius.xxl} portrait={{ aspect: 864 / 1536, focusY: 0.25 }} style={{ height: 170, padding: space.l }}>
+        <Text variant="label" style={{ color: fixed.photo.fg }}>Your plan is ready</Text>
+        <Text variant="headline" accessibilityRole="header" style={{ color: fixed.photo.fg }}>Week one</Text>
+      </PhotoCard>
       <Text color="osv">Why this plan: {why}</Text>
       {fellBack ? (
         <StatusBanner variant="info">We started you with Normal sessions while we add more moves for your other styles. You can change styles in My plan.</StatusBanner>

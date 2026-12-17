@@ -13,10 +13,10 @@ Limits: Jest cannot see layout, so hit areas are only checked where a size is wr
 ## Summary
 
 - Routes covered: 74 (158 screen states)
-- Controls found: 1729; pressed: 1681
+- Controls found: 2051; pressed: 2003
 - Findings (distinct screen, control and issue): 25
-- By severity (control results): ok 1694, suspicious 35
-- By outcome: navigated 1039, opened-overlay 13, state-changed 540, disabled 36, called-dep 42, nothing 1, noop-expected 46, skipped-hidden 12
+- By severity (control results): ok 2016, suspicious 35
+- By outcome: navigated 1040, state-changed 860, disabled 36, called-dep 46, nothing 1, opened-overlay 10, noop-expected 46, skipped-hidden 12
 - Findings by issue: disabled-no-hint 23, no-exit 1, nothing-happens 1
 
 ## Broken (0)
@@ -67,12 +67,12 @@ None.
 | Screen | States | Controls | Pressed | Broken | Suspicious | Unlabelled |
 |---|---|---|---|---|---|---|
 | Splash | signed out | 0 | 0 | 0 | 0 | 0 |
-| Welcome | first visit; session ended note | 4 | 4 | 0 | 0 | 0 |
-| Age | empty; adult confirmed; under 18 | 27 | 25 | 0 | 1 | 0 |
+| Welcome | first visit; session ended note | 3 | 3 | 0 | 0 | 0 |
+| Age | empty; adult confirmed; under 18 | 351 | 349 | 0 | 1 | 0 |
 | Verify | email step; email prefilled; send fails | 25 | 23 | 0 | 3 | 0 |
 | Offline | offline | 3 | 3 | 0 | 1 | 0 |
 | WelcomeBack | returning user | 1 | 1 | 0 | 0 | 0 |
-| HowItHelps | first slide | 3 | 3 | 0 | 0 | 0 |
+| HowItHelps | first slide | 2 | 2 | 0 | 0 | 0 |
 | Heard | unanswered; answered | 20 | 19 | 0 | 1 | 0 |
 | Goals | empty; body part goal | 25 | 24 | 0 | 1 | 0 |
 | Level | unanswered; answered | 10 | 10 | 0 | 0 | 0 |

@@ -10,6 +10,9 @@ import { useOnboarding } from '../../../state/onboardingDraft';
 import {
   Badge,
   Chip,
+  PhotoCard,
+  fixed,
+  photoFor,
   ChipGroup,
   ChoiceCard,
   CheckboxRow,
@@ -63,6 +66,11 @@ export function GoalsScreen() {
       }
     >
       <StepBar step={1} of={3} />
+      <Rise>
+        <PhotoCard photo={photoFor('ob_plan')!} corner={radius.xxl} portrait={{ aspect: 864 / 1536, focusY: 0.28 }} style={{ height: 150, padding: space.l }}>
+          <Text variant="title" style={{ color: fixed.photo.fg }}>Your week, your way</Text>
+        </PhotoCard>
+      </Rise>
       <Text variant="question" accessibilityRole="header">What do you want?</Text>
       <SectionLabel title="Your goal" />
       <Rise index={1}>

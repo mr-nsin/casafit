@@ -3,14 +3,13 @@
 import { View } from 'react-native';
 
 import { useOnboarding } from '../../../state/onboardingDraft';
-import { ExerciseVisual, FilledButton, OptionRow, Reveal, Rise, StepBar, Text, curve, radius, space, useTokens } from '../../../ui';
+import { FilledButton, OptionRow, PhotoCard, Reveal, Rise, StepBar, Text, fixed, photoFor, radius, space } from '../../../ui';
 import { Layout, useBack, useOnboardingNav } from '../Layout';
 import { EXPERIENCE_CARDS } from '../logic';
 
 export function LevelScreen() {
   const nav = useOnboardingNav();
   const back = useBack('Goals');
-  const t = useTokens();
   const { draft, update } = useOnboarding();
   // Leaving it unanswered stores 'new', as the plan builder always did.
   const chosen = draft.experience ?? null;
@@ -31,11 +30,9 @@ export function LevelScreen() {
       <Text variant="question" accessibilityRole="header">How active are you now?</Text>
       <Text color="osv">We start gently and build from here.</Text>
       <Rise index={1}>
-      <View
-        style={{ height: 220, borderRadius: radius.xxl, ...curve, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <ExerciseVisual exerciseId="squat" size="hero" playing label="A squat" tone="pc" />
-      </View>
+        <PhotoCard photo={photoFor('ob_short')!} corner={radius.xxl} portrait={{ aspect: 864 / 1536, focusY: 0.3 }} style={{ height: 200, padding: space.l }}>
+          <Text variant="title" style={{ color: fixed.photo.fg }}>Start where you are</Text>
+        </PhotoCard>
       </Rise>
       <View style={{ gap: space.s }}>
         {EXPERIENCE_CARDS.map((o, i) => (

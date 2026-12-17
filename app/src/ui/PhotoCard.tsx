@@ -6,7 +6,8 @@ import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { curve, fixed, radius } from './tokens';
 
-export function PhotoCard({ photo, children, style, corner = radius.xl }: { photo: ImageSourcePropType; children?: ReactNode; style?: StyleProp<ViewStyle>; corner?: number }) {
+/** `portrait` is for tall photos: the card shows a band of it, centred on `focusY` (0 top, 1 bottom), e.g. the face. */
+export function PhotoCard({ photo, children, style, corner = radius.xl, portrait }: { photo: ImageSourcePropType; children?: ReactNode; style?: StyleProp<ViewStyle>; corner?: number; portrait?: { aspect: number; focusY: number } }) {
   // The picture gets the measured size, so it always covers the card exactly.
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   return (
@@ -15,7 +16,16 @@ export function PhotoCard({ photo, children, style, corner = radius.xl }: { phot
       style={[{ borderRadius: corner, ...curve, overflow: 'hidden', justifyContent: 'flex-end' }, style]}
     >
       {box ? (
-        <Image source={photo} accessibilityIgnoresInvertColors resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: box.w, height: box.h }} />
+        <Image
+          source={photo}
+          accessibilityIgnoresInvertColors
+          resizeMode="cover"
+          style={
+            portrait && box.w / portrait.aspect > box.h
+              ? { position: 'absolute', left: 0, width: box.w, height: box.w / portrait.aspect, top: -(box.w / portrait.aspect - box.h) * portrait.focusY }
+              : { position: 'absolute', top: 0, left: 0, width: box.w, height: box.h }
+          }
+        />
       ) : null}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: fixed.photo.scrim, opacity: 0.35 }]} />
       <Svg style={StyleSheet.absoluteFill} width={box?.w ?? 0} height={box?.h ?? 0}>

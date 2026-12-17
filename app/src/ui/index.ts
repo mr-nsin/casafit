@@ -19,6 +19,7 @@ export * from './haptics';
 export * from './session';
 export * from './PhotoCard';
 export * from './FullBleed';
+export * from './YearWheel';
 export * from './PersonAvatar';
 export * from './exercisePhotos';
 export * from './Rise';

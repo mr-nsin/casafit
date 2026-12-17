@@ -68,7 +68,8 @@ describe('Age', () => {
   });
   it('offers only adult birth years', async () => {
     await render(<AgeScreen />);
-    await press('Year of birth, not set');
+    expect(screen.getByLabelText('Year of birth, not set')).toBeTruthy();
+    await act(async () => void jest.runOnlyPendingTimers());
     const newest = new Date().getFullYear() - 18;
     expect(screen.getByLabelText(String(newest))).toBeTruthy();
     expect(screen.queryByLabelText(String(newest + 1))).toBeNull();
