@@ -113,9 +113,8 @@ describe('cold start', () => {
       send: async () => ({ status: 200 }),
     });
     await renderNav('Splash');
-    expect(screen.getByLabelText('CasaFit, loading')).toBeTruthy();
     await act(async () => {
-      jest.advanceTimersByTime(2000);
+      jest.advanceTimersByTime(500);
     });
     expect(screen.getByText('Get my 15-minute plan')).toBeTruthy();
   });

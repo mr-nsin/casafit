@@ -10,9 +10,7 @@ import {
   BottomSheet,
   CheckboxRow,
   FilledButton,
-  IconBadge,
-  PhotoCard,
-  ProgressBar,
+  FullBleed,
   RadioList,
   Rise,
   SelectField,
@@ -23,7 +21,6 @@ import {
   photoFor,
   radius,
   space,
-  useReducedMotion,
   useTokens,
 } from '../../../ui';
 import { Layout, useBack, useOnboardingNav } from '../Layout';
@@ -33,7 +30,8 @@ import { birthYearOptions, canContinueAge, isAdult } from '../logic';
 export function SplashScreen() {
   const nav = useOnboardingNav();
   const t = useTokens();
-  const reduced = useReducedMotion();
+  // The native splash stays up until the app is ready (App.tsx), so there is no second splash and no wait:
+  // decide where to go as soon as this mounts.
   useEffect(() => {
     let alive = true;
     const go = async () => {
@@ -45,25 +43,13 @@ export function SplashScreen() {
       const name = !session ? 'Welcome' : hasPlan ? 'Main' : 'Goals';
       nav.reset({ index: 0, routes: [{ name }] });
     };
-    const id = setTimeout(go, reduced ? 300 : 1200);
+    void go();
     return () => {
       alive = false;
-      clearTimeout(id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return (
-    <View style={{ flex: 1, backgroundColor: t.p, alignItems: 'center', justifyContent: 'center', gap: space.l, padding: space.xxl }}>
-      <View accessible accessibilityLabel="CasaFit, loading" style={{ alignItems: 'center', gap: space.l }}>
-        <IconBadge icon="home" size={112} shape="squircle" tone="pc" />
-        <Text variant="headline" color="op">casafit</Text>
-        <Text color="op">15 minutes, at home</Text>
-      </View>
-      <View style={{ width: 160 }}>
-        <ProgressBar label="Loading" />
-      </View>
-    </View>
-  );
+  return <View accessible accessibilityLabel="CasaFit, loading" style={{ flex: 1, backgroundColor: t.bg }} />;
 }
 
 // The placeholder house mark (white on the primary colour). Replace with real branding later.
@@ -77,8 +63,16 @@ export function WelcomeScreen() {
     nav.navigate(to);
   };
   return (
-    <Layout
-      scroll={false}
+    <FullBleed
+      photo={photoFor('full_body_starter') ?? LOGO}
+      top={
+        <Rise>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+            <Image source={LOGO} accessibilityIgnoresInvertColors style={{ width: 40, height: 40, borderRadius: radius.m }} />
+            <Text variant="title" style={{ color: fixed.photo.fg }}>CasaFit</Text>
+          </View>
+        </Rise>
+      }
       footer={
         <>
           {ended ? (
@@ -86,25 +80,21 @@ export function WelcomeScreen() {
               Your sign-in ended, so please sign in again. Your plan and logs are still on this phone.
             </StatusBanner>
           ) : null}
-          <FilledButton label="Get my 15-minute plan" trailingIcon="arrow_forward" onPress={() => go('Age')} />
-          <TextButton label="Log in" onPress={() => go('Verify')} />
+          <FilledButton onPhoto label="Get my 15-minute plan" trailingIcon="arrow_forward" onPress={() => go('Age')} />
+          <TextButton onPhoto label="Log in" onPress={() => go('Verify')} />
         </>
       }
     >
-      <Rise>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-          <Image source={LOGO} accessibilityIgnoresInvertColors style={{ width: 40, height: 40, borderRadius: radius.m }} />
-          <Text variant="title">CasaFit</Text>
-        </View>
+      <Rise index={1}>
+        <Text variant="label" style={{ color: fixed.photo.fg }}>15 minutes, at home</Text>
       </Rise>
-      <Rise index={1} style={{ flex: 1 }}>
-        <PhotoCard photo={photoFor('full_body_starter') ?? LOGO} corner={radius.xxl} style={{ flex: 1, minHeight: 360, padding: space.l, gap: space.s }}>
-          <Text variant="label" style={{ color: fixed.photo.fg }}>15 minutes, at home</Text>
-          <Text variant="display" style={{ color: fixed.photo.fg }}>Get fit at home, one short session at a time</Text>
-          <Text variant="bodySmall" style={{ color: fixed.photo.fg }}>No equipment. No gym. English and हिन्दी.</Text>
-        </PhotoCard>
+      <Rise index={2}>
+        <Text variant="display" style={{ color: fixed.photo.fg }}>Get fit at home, one short session at a time</Text>
       </Rise>
-    </Layout>
+      <Rise index={3}>
+        <Text variant="bodySmall" style={{ color: fixed.photo.fg }}>No equipment. No gym. English and हिन्दी.</Text>
+      </Rise>
+    </FullBleed>
   );
 }
 

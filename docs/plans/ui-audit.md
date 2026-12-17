@@ -12,12 +12,12 @@ Limits: Jest cannot see layout, so hit areas are only checked where a size is wr
 
 ## Summary
 
-- Routes covered: 72 (155 screen states)
-- Controls found: 1706; pressed: 1659
-- Findings (distinct screen, control and issue): 24
-- By severity (control results): ok 1672, suspicious 34
-- By outcome: navigated 1032, opened-overlay 13, state-changed 525, disabled 35, called-dep 42, nothing 1, noop-expected 46, skipped-hidden 12
-- Findings by issue: disabled-no-hint 22, no-exit 1, nothing-happens 1
+- Routes covered: 74 (158 screen states)
+- Controls found: 1729; pressed: 1681
+- Findings (distinct screen, control and issue): 25
+- By severity (control results): ok 1694, suspicious 35
+- By outcome: navigated 1039, opened-overlay 13, state-changed 540, disabled 36, called-dep 42, nothing 1, noop-expected 46, skipped-hidden 12
+- Findings by issue: disabled-no-hint 23, no-exit 1, nothing-happens 1
 
 ## Broken (0)
 
@@ -30,7 +30,7 @@ None.
 | Offline | (whole screen: no way out) | no-exit | offline | No control on this screen (or in what it opens) navigates anywhere. The user can only leave with the system back gesture, if the screen allows it. | unknown |
 | Verify | Continue with email > One-time code, 0 of 6 digits entered | nothing-happens | email prefilled | Pressed with a handler present, but no navigation, store, screen, dependency or overlay change followed. | `src/features/onboarding/screens/Verify.tsx:283` |
 
-## Disabled with no explanation (review: usually correct for that state) (22)
+## Disabled with no explanation (review: usually correct for that state) (23)
 
 | Screen | Control | Issue | Seen in | Detail | Likely cause |
 |---|---|---|---|---|---|
@@ -43,6 +43,7 @@ None.
 | FoodEmpty | Same as yesterday | disabled-no-hint | nothing logged | Disabled with no hint saying why (may be correct for this state). | unknown |
 | FormCheck | Lunge | disabled-no-hint | pick a move, free; pick a move, Pro; no free checks left | Disabled with no hint saying why (may be correct for this state). | unknown |
 | Goals | Next: about you | disabled-no-hint | empty | Disabled with no hint saying why (may be correct for this state). | unknown |
+| Heard | Continue | disabled-no-hint | unanswered | Disabled with no hint saying why (may be correct for this state). | unknown |
 | Mix | Increase Dance days | disabled-no-hint | three styles | Disabled with no hint saying why (may be correct for this state). | unknown |
 | Mix | Increase Normal days | disabled-no-hint | three styles | Disabled with no hint saying why (may be correct for this state). | unknown |
 | Mix | Increase Yoga days | disabled-no-hint | three styles | Disabled with no hint saying why (may be correct for this state). | unknown |
@@ -71,6 +72,8 @@ None.
 | Verify | email step; email prefilled; send fails | 25 | 23 | 0 | 3 | 0 |
 | Offline | offline | 3 | 3 | 0 | 1 | 0 |
 | WelcomeBack | returning user | 1 | 1 | 0 | 0 | 0 |
+| HowItHelps | first slide | 3 | 3 | 0 | 0 | 0 |
+| Heard | unanswered; answered | 20 | 19 | 0 | 1 | 0 |
 | Goals | empty; body part goal | 25 | 24 | 0 | 1 | 0 |
 | Level | unanswered; answered | 10 | 10 | 0 | 0 | 0 |
 | About | filled; empty | 68 | 68 | 0 | 0 | 0 |
