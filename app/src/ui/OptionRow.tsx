@@ -79,3 +79,51 @@ export function OptionRow({
     </Touchable>
   );
 }
+
+/** A square answer tile: the mark on top, the name under it. Three fit across a phone, so a list of brands needs no scrolling. */
+export function OptionTile({
+  brand,
+  label,
+  selected,
+  onPress,
+}: {
+  brand: BrandKey;
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const t = useTokens();
+  const { reduced, timing } = useMotion();
+  const [on] = useState(() => new Animated.Value(selected ? 1 : 0));
+  const [pop] = useState(() => new Animated.Value(selected ? 1 : 0));
+  useEffect(() => {
+    timing(on, { toValue: selected ? 1 : 0, duration: 220 }).start();
+    if (reduced) pop.setValue(selected ? 1 : 0);
+    else Animated.spring(pop, { toValue: selected ? 1 : 0, friction: 5, tension: 160, useNativeDriver: true }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, reduced]);
+  const fill = on.interpolate({ inputRange: [0, 1], outputRange: [t.c3, t.pc] });
+  const edge = on.interpolate({ inputRange: [0, 1], outputRange: [t.edge, t.p] });
+  return (
+    <Touchable role="radio" label={label} selected={selected} onPress={onPress} style={{ flex: 1, minHeight: 104, borderRadius: radius.xl, ...curve }}>
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { borderRadius: radius.xl, ...curve, backgroundColor: fill, borderWidth: 2, borderColor: edge }]}
+      />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.s, padding: space.s }}>
+        <View style={{ width: 52, height: 52, borderRadius: radius.round, backgroundColor: t.el, alignItems: 'center', justifyContent: 'center' }}>
+          <Svg width={28} height={28} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+            <Path d={BRAND_PATHS[brand]} fill={fixed.brand[brand]} />
+          </Svg>
+        </View>
+        <Text variant="label" color={selected ? 'opc' : 'on'} style={{ textAlign: 'center' }}>{label}</Text>
+      </View>
+      <Animated.View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 6, right: 6, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}
+      >
+        <Icon name="check_circle" size={20} color="p" />
+      </Animated.View>
+    </Touchable>
+  );
+}

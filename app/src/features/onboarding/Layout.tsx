@@ -104,7 +104,7 @@ export function useBack(fallback?: keyof RootStackParamList) {
   const nav = useOnboardingNav();
   return () => {
     if (nav.canGoBack()) nav.goBack();
-    else if (fallback) nav.navigate(fallback as never);
+    else if (fallback) nav.replace(...([fallback] as never));
   };
 }
 

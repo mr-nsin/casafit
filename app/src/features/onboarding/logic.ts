@@ -134,7 +134,7 @@ export const HEARD_OPTIONS: { value: string; label: string; icon: string; brand?
   { value: 'facebook', label: 'Facebook', icon: 'share', brand: 'facebook' },
   { value: 'youtube', label: 'YouTube', icon: 'smart_display', brand: 'youtube' },
   { value: 'whatsapp', label: 'WhatsApp', icon: 'share', brand: 'whatsapp' },
-  { value: 'google', label: 'Google search', icon: 'search', brand: 'google' },
+  { value: 'google', label: 'Google', icon: 'search', brand: 'google' },
   { value: 'store', label: 'Play Store', icon: 'storefront', brand: 'googleplay' },
   { value: 'friend', label: 'Friend or family', icon: 'groups' },
   { value: 'doctor', label: 'Doctor or trainer', icon: 'stethoscope' },

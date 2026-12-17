@@ -5,7 +5,7 @@ import { Animated, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { useOnboarding } from '../../../state/onboardingDraft';
-import { CountUp, FilledButton, OptionRow, Rise, Text, TextButton, curve, radius, space, useMotion, useReducedMotion, useTokens, type IconName } from '../../../ui';
+import { CountUp, FilledButton, OptionRow, OptionTile, Rise, Text, TextButton, curve, radius, space, useMotion, useReducedMotion, useTokens, type IconName } from '../../../ui';
 import { Layout, useBack, useOnboardingNav } from '../Layout';
 import { WhyArt } from '../WhyArt';
 import { HEARD_OPTIONS, HELP_SLIDES } from '../logic';
@@ -138,6 +138,7 @@ export function HeardScreen() {
   const back = useBack('Impact');
   const { draft, update } = useOnboarding();
   const chosen = draft.heardFrom ?? null;
+  const pick = (v: string) => void update({ heardFrom: chosen === v ? null : v });
   return (
     <Layout
       topBar={{ leading: 'back', onLeading: back }}
@@ -155,9 +156,18 @@ export function HeardScreen() {
         <Text color="osv">One tap. It helps us reach people like you, and it stays on this phone.</Text>
       </Rise>
       <View style={{ gap: space.s }}>
-        {HEARD_OPTIONS.map((o, i) => (
-          <Rise key={o.value} index={2 + i}>
-            <OptionRow icon={o.icon as IconName} brand={o.brand} label={o.label} selected={chosen === o.value} onPress={() => void update({ heardFrom: chosen === o.value ? null : o.value })} />
+        {[HEARD_OPTIONS.slice(0, 3), HEARD_OPTIONS.slice(3, 6)].map((row, r) => (
+          <Rise key={r} index={2 + r}>
+            <View style={{ flexDirection: 'row', gap: space.s }}>
+              {row.map((o) => (
+                <OptionTile key={o.value} brand={o.brand!} label={o.label} selected={chosen === o.value} onPress={() => pick(o.value)} />
+              ))}
+            </View>
+          </Rise>
+        ))}
+        {HEARD_OPTIONS.slice(6).map((o, i) => (
+          <Rise key={o.value} index={4 + i}>
+            <OptionRow icon={o.icon as IconName} label={o.label} selected={chosen === o.value} onPress={() => pick(o.value)} />
           </Rise>
         ))}
       </View>
