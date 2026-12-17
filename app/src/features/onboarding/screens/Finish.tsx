@@ -84,7 +84,7 @@ export function BuildingScreen() {
   const pct = failed ? 0 : Math.round((Math.min(stage, built ? STAGES : STAGES - 1) / STAGES) * 100);
   return (
     <Layout footer={<FilledButton label="See my plan" disabled={!done} onPress={() => nav.replace('WeekOne')} />}>
-      <PhotoCard photo={photoFor('ob_welcome')!} corner={radius.xxl} portrait={{ aspect: 864 / 1536, focusY: 0.3 }} style={{ height: 150, padding: space.l }}>
+      <PhotoCard photo={photoFor('ob_welcome_plank')!} corner={radius.xxl} portrait={{ aspect: 864 / 1536, focusY: 0.3 }} style={{ height: 150, padding: space.l }}>
         <Text variant="title" style={{ color: fixed.photo.fg }}>Building your plan</Text>
       </PhotoCard>
       <View style={{ alignItems: 'center', gap: space.xl, paddingTop: space.m }}>

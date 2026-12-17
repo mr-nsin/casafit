@@ -51,8 +51,7 @@ describe('first run, three styles, a health flag', () => {
     view = await render(<R.HowItHelps.component />);
     await tap('Next');
     await tap('Next');
-    await tap('Next');
-    await tap('Next: your answers');
+    await tap('Get started');
     expect(lastNav()).toBe('Heard');
     await view.unmount();
     view = await render(<R.Heard.component />);

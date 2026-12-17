@@ -76,7 +76,7 @@ export function HowItHelpsScreen() {
             return <Animated.View key={s.title} style={{ width: w, height: 8, borderRadius: radius.round, backgroundColor: fixed.photo.fg, opacity: i === page ? 1 : 0.45 }} />;
           })}
         </View>
-        <FilledButton onPhoto label={last ? 'Next: your answers' : 'Next'} trailingIcon="arrow_forward" onPress={() => (last ? nav.navigate('Heard') : goTo(page + 1))} />
+        <FilledButton onPhoto label={last ? 'Get started' : 'Next'} trailingIcon="arrow_forward" onPress={() => (last ? nav.navigate('Heard') : goTo(page + 1))} />
       </View>
     </View>
   );

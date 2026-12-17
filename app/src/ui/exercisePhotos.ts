@@ -21,6 +21,8 @@ const pushupMan = require('../../assets/photos/p_pushupman.jpg');
 const squatFront = require('../../assets/photos/p_squatfront.jpg');
 const lungeMan = require('../../assets/photos/p_lungeman.jpg');
 const duo = require('../../assets/photos/p_duo.jpg');
+const standWoman = require('../../assets/photos/p_standw.jpg');
+const standMan = require('../../assets/photos/p_standm.jpg');
 
 /**
  * All eight were generated for CasaFit on 15 December 2026 with Figma AI (gpt-image-2.5-flare), from the
@@ -28,9 +30,11 @@ const duo = require('../../assets/photos/p_duo.jpg');
  */
 const PHOTOS: Readonly<Record<string, ImageSourcePropType>> = {
   // Full-screen portraits (onboarding)
-  ob_welcome: plank,
+  ob_welcome: standWoman,
+  ob_welcome_plank: plank,
   ob_short: squatFront,
-  ob_noequip: pushupMan,
+  ob_noequip: standMan,
+  ob_noequip_pushup: pushupMan,
   ob_plan: lungeMan,
   ob_all: duo,
   // Ready-made plans

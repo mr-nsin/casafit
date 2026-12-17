@@ -25,7 +25,7 @@ describe('HowItHelps', () => {
     await render(<HowItHelpsScreen />);
     for (const s of HELP_SLIDES) expect(screen.getByLabelText(`${s.title}. ${s.body}`)).toBeTruthy();
     expect(screen.queryByText('Skip')).toBeNull();
-    for (let i = 0; i < HELP_SLIDES.length; i++) await press(i === HELP_SLIDES.length - 1 ? 'Next: your answers' : 'Next');
+    for (let i = 0; i < HELP_SLIDES.length; i++) await press(i === HELP_SLIDES.length - 1 ? 'Get started' : 'Next');
     expect(mockNav.navigate).toHaveBeenCalledWith('Heard');
   });
 });
