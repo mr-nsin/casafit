@@ -175,3 +175,4 @@ A short, dated log of design and technical decisions. Add a row at the top. Keep
 - 12 Nov 2026: Migration 2 `meals_per_day_1_to_5` widens meals a day to 1 to 5 (1 = lunch, 2 = lunch and dinner).
 - 12 Nov 2026: Countable foods show pieces ('Almonds, 5 pieces'); nuts got a piece unit. Raisins and peanuts do not (content rule needs at least 1 g per unit).
 - 12 Nov 2026: Shared HeightInput (ft/in default, or cm) and WeightInput (kg or lb) store cm and kg. The UI says Gender (Male, Female, Other); stored values stay man, woman, other.
+- **17 Dec 2026, one branch.** The owner asked for `main` only. `develop` and the promote-to-main workflow are removed; work and pushes go to `main`. See the Branch rule in `CLAUDE.md`.
