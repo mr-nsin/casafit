@@ -142,6 +142,7 @@ export const scenarios: Scenario[] = [
   sc('Offline', 'offline', { world: { signedIn: false, plan: false, offline: true } }),
   sc('WelcomeBack', 'returning user', { world: { plan: true }, setup: () => useVerifyOutcome.getState().set({ masked: 'p***@gmail.com', provider: 'google' } as never) }),
   sc('HowItHelps', 'first slide', { world: { signedIn: false, plan: false } }),
+  sc('Impact', 'month one', { world: { signedIn: false, plan: false }, setup: () => fillDraft({ daysPerWeek: 4 }) }),
   sc('Heard', 'unanswered', { world: { signedIn: false, plan: false } }),
   sc('Heard', 'answered', { world: { signedIn: false, plan: false }, setup: () => fillDraft({ heardFrom: 'friend' }) }),
   sc('Goals', 'empty', { world: { plan: false }, setup: () => fillDraft({ goal: null, styles: [] }) }),

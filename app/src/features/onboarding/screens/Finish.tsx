@@ -15,6 +15,7 @@ import {
   FilledButton,
   PhotoCard,
   ProgressRing,
+  Reveal,
   SessionSegmentBar,
   StatusBanner,
   Text,
@@ -114,11 +115,23 @@ export function BuildingScreen() {
           }} />
         </>
       ) : (
-        <Checklist rows={rows.map((r, i) => ({ label: r, state: i < stage ? 'done' : i === stage ? 'active' : 'pending' }))} />
+        <>
+          <Checklist rows={rows.map((r, i) => ({ label: r, state: i < stage ? 'done' : i === stage ? 'active' : 'pending' }))} />
+          <Reveal key={Math.min(stage, BUILD_FACTS.length - 1)}>
+            <Text variant="bodySmall" color="osv" style={{ textAlign: 'center' }}>{BUILD_FACTS[Math.min(stage, BUILD_FACTS.length - 1)]}</Text>
+          </Reveal>
+        </>
       )}
     </Layout>
   );
 }
+
+const BUILD_FACTS = [
+  'Rest days are part of the plan, not a gap in it.',
+  'Moves are picked to match what you told us about your body.',
+  'Your sessions are built on this phone, so they work offline.',
+  'Your first session is 15 minutes: 2 warm up, 11 work, 2 cool down.',
+];
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

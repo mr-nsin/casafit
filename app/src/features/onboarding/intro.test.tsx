@@ -26,7 +26,7 @@ describe('HowItHelps', () => {
     for (const s of HELP_SLIDES) expect(screen.getByLabelText(`${s.title}. ${s.body}`)).toBeTruthy();
     expect(screen.queryByText('Skip')).toBeNull();
     for (let i = 0; i < HELP_SLIDES.length; i++) await press(i === HELP_SLIDES.length - 1 ? 'Get started' : 'Next');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Heard');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Goals');
   });
 });
 
@@ -40,13 +40,13 @@ describe('Heard', () => {
     await press('Friend or family');
     await waitFor(() => expect(useOnboarding.getState().draft.heardFrom).toBeNull());
     await press('Skip');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Goals');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Building');
   });
   it('continues to Goals with an answer', async () => {
     await render(<HeardScreen />);
     await press('YouTube');
     await press('Continue');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Goals');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Building');
   });
 });
 

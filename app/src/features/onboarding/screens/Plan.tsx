@@ -138,10 +138,9 @@ export function AboutScreen() {
       topBar={{ leading: 'back', onLeading: back, stepLabel: '3 of 3' }}
       footer={
         <FilledButton
-          label={next === 'Building' ? 'Build my plan' : 'Continue'}
-          leadingIcon={next === 'Building' ? 'auto_awesome' : undefined}
+          label="Continue"
           disabled={!!hError || !!wError}
-          onPress={() => nav.navigate(next)}
+          onPress={() => nav.navigate(next === 'Building' ? 'Age' : next)}
         />
       }
     >
@@ -210,7 +209,7 @@ export function MixScreen() {
   return (
     <Layout
       topBar={{ leading: 'back', onLeading: back, title: 'Choose your mix' }}
-      footer={<FilledButton label="Use this mix" disabled={total !== days} onPress={() => nav.navigate(nextAfterMix(draft))} />}
+      footer={<FilledButton label="Use this mix" disabled={total !== days} onPress={() => nav.navigate(nextAfterMix(draft) === 'Building' ? 'Age' : 'Health')} />}
     >
       <Text color="osv">You picked all three styles. Split the {days} days a week you chose on the last step however you like.</Text>
       <Badge label={`${total} of ${days} days assigned`}  />
@@ -248,7 +247,7 @@ export function HealthScreen() {
     await useConsent.getState().record('health_answers', agree, 'onboarding');
     await update({ healthConsent: { granted: agree, at: new Date(getOnboardingDeps().now()).toISOString() } });
     setSaving(false);
-    nav.navigate('Building');
+    nav.navigate('Age');
   };
   return (
     <Layout

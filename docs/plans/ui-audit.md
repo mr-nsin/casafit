@@ -12,11 +12,11 @@ Limits: Jest cannot see layout, so hit areas are only checked where a size is wr
 
 ## Summary
 
-- Routes covered: 74 (158 screen states)
-- Controls found: 2051; pressed: 2003
+- Routes covered: 75 (159 screen states)
+- Controls found: 2047; pressed: 1999
 - Findings (distinct screen, control and issue): 25
-- By severity (control results): ok 2016, suspicious 35
-- By outcome: navigated 1040, state-changed 860, disabled 36, called-dep 46, nothing 1, opened-overlay 10, noop-expected 46, skipped-hidden 12
+- By severity (control results): ok 2012, suspicious 35
+- By outcome: navigated 1036, state-changed 860, disabled 36, called-dep 46, nothing 1, opened-overlay 10, noop-expected 46, skipped-hidden 12
 - Findings by issue: disabled-no-hint 23, no-exit 1, nothing-happens 1
 
 ## Broken (0)
@@ -73,10 +73,11 @@ None.
 | Offline | offline | 3 | 3 | 0 | 1 | 0 |
 | WelcomeBack | returning user | 1 | 1 | 0 | 0 | 0 |
 | HowItHelps | first slide | 2 | 2 | 0 | 0 | 0 |
+| Impact | month one | 2 | 2 | 0 | 0 | 0 |
 | Heard | unanswered; answered | 20 | 19 | 0 | 1 | 0 |
 | Goals | empty; body part goal | 25 | 24 | 0 | 1 | 0 |
 | Level | unanswered; answered | 10 | 10 | 0 | 0 | 0 |
-| About | filled; empty | 68 | 68 | 0 | 0 | 0 |
+| About | filled; empty | 62 | 62 | 0 | 0 | 0 |
 | Mix | three styles | 8 | 5 | 0 | 3 | 0 |
 | Health | none ticked; flag ticked | 8 | 8 | 0 | 0 | 0 |
 | Building | building | 1 | 1 | 0 | 0 | 0 |

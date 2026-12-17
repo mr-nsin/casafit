@@ -31,6 +31,7 @@ export type RootStackParamList = {
   Offline: undefined;
   WelcomeBack: undefined;
   HowItHelps: undefined;
+  Impact: undefined;
   Heard: undefined;
   Goals: undefined;
   Level: undefined;

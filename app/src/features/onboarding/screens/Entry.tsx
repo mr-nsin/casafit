@@ -56,7 +56,7 @@ const LOGO = require('../../../../assets/brand/icon.png');
 export function WelcomeScreen() {
   const nav = useOnboardingNav();
   const ended = useAuth((s) => s.sessionEnded);
-  const go = (to: 'Age' | 'Verify') => {
+  const go = (to: 'HowItHelps' | 'Verify') => {
     useAuth.getState().clearSessionEnded();
     nav.navigate(to);
   };
@@ -78,7 +78,7 @@ export function WelcomeScreen() {
               Your sign-in ended, so please sign in again. Your plan and logs are still on this phone.
             </StatusBanner>
           ) : null}
-          <FilledButton onPhoto label="Get started" trailingIcon="arrow_forward" onPress={() => go('Age')} />
+          <FilledButton onPhoto label="Get started" trailingIcon="arrow_forward" onPress={() => go('HowItHelps')} />
           {ended ? <TextButton onPhoto label="Log in" onPress={() => go('Verify')} /> : null}
         </>
       }
@@ -98,7 +98,7 @@ export function WelcomeScreen() {
 
 export function AgeScreen() {
   const nav = useOnboardingNav();
-  const back = useBack('Welcome');
+  const back = useBack('About');
   const { draft, update } = useOnboarding();
   const thisYear = new Date(getOnboardingDeps().now()).getFullYear();
   const under = draft.birthYear !== null && !isAdult(draft.birthYear, thisYear);
@@ -111,7 +111,7 @@ export function AgeScreen() {
           <FilledButton
             label="Continue"
             disabled={!ok}
-            onPress={() => nav.navigate('HowItHelps')}
+            onPress={() => nav.navigate('Impact')}
           />
           <TextButton label="I already have an account" onPress={() => nav.navigate('Verify')} />
         </>

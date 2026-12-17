@@ -121,10 +121,11 @@ export function formatClock(s: number): string {
 }
 
 /** The "how it helps" slides: photo id, a short chip over the photo, a headline and a plain line. */
-export const HELP_SLIDES: { photo: string; chip: string; title: string; body: string }[] = [
-  { photo: 'ob_short', chip: '15 minutes', title: 'Short enough to finish', body: 'Two minutes to warm up, eleven of work, two to cool down. A short session you finish beats a long one you skip.' },
-  { photo: 'ob_noequip', chip: 'No equipment', title: 'Your living room is the gym', body: 'Every move uses your own body. A bit of floor is all you need, with no kit to buy.' },
-  { photo: 'ob_plan', chip: 'Made for you', title: 'A plan that fits your week', body: 'Tell us about sore knees or a busy week and we change the moves for you. Never the other way round.' },
+export const HELP_SLIDES: { art: 'ring' | 'mat' | 'week' | 'lock'; title: string; body: string }[] = [
+  { art: 'ring', title: 'Short enough to finish', body: 'Two minutes to warm up, eleven of work, two to cool down. A short session you finish beats a long one you skip.' },
+  { art: 'mat', title: 'Nothing to buy', body: 'Every move uses your own body. A bit of floor is all you need, in your living room.' },
+  { art: 'week', title: 'A plan that bends', body: 'Tell us about sore knees or a busy week and we change the moves for you. Never the other way round.' },
+  { art: 'lock', title: 'Private by design', body: 'Form checks use your camera and stay on your phone. Your first two are free, for life.' },
 ];
 
 /** Where people heard about CasaFit. Optional; the answer stays in the onboarding draft on this phone. */

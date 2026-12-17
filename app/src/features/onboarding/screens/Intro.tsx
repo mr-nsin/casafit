@@ -1,51 +1,37 @@
-// HowItHelps and Heard: the two warm-up screens before the plan questions.
+// HowItHelps (four animated cards), Impact (your plan in numbers) and Heard (one tap, optional).
 
-import { useContext, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, View, useWindowDimensions } from 'react-native';
-import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { useOnboarding } from '../../../state/onboardingDraft';
-import { FilledButton, Icon, LightStatusBar, OptionRow, PhotoScrims, Rise, Text, TextButton, Touchable, fixed, photoFor, radius, space, useReducedMotion, type IconName } from '../../../ui';
+import { CountUp, FilledButton, OptionRow, Rise, Text, TextButton, curve, radius, space, useMotion, useReducedMotion, useTokens, type IconName } from '../../../ui';
 import { Layout, useBack, useOnboardingNav } from '../Layout';
+import { WhyArt } from '../WhyArt';
 import { HEARD_OPTIONS, HELP_SLIDES } from '../logic';
 
 export function HowItHelpsScreen() {
   const nav = useOnboardingNav();
-  const back = useBack('Age');
+  const back = useBack('Welcome');
+  const t = useTokens();
   const reduced = useReducedMotion();
-  const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, bottom: 0, left: 0, right: 0 };
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const pageW = width - space.l * 2;
   const [scrollX] = useState(() => new Animated.Value(0));
   const [page, setPage] = useState(0);
   const pager = useRef<{ scrollTo: (o: { x: number; animated: boolean }) => void } | null>(null);
   const last = page === HELP_SLIDES.length - 1;
   const goTo = (i: number) => {
-    pager.current?.scrollTo({ x: i * width, animated: !reduced });
+    pager.current?.scrollTo({ x: i * pageW, animated: !reduced });
     setPage(i);
   };
   return (
-    <View style={{ flex: 1, backgroundColor: fixed.photo.scrimInk }}>
-      <LightStatusBar />
-      {HELP_SLIDES.map((s, i) => {
-        const photo = photoFor(s.photo);
-        const opacity = scrollX.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [0, 1, 0], extrapolate: 'clamp' });
-        const drift = reduced ? 0 : scrollX.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [40, 0, -40], extrapolate: 'clamp' });
-        return photo ? (
-          <Animated.Image
-            key={s.title}
-            source={photo}
-            accessibilityIgnoresInvertColors
-            resizeMode="cover"
-            style={{ position: 'absolute', top: 0, left: -20, width: width + 40, height, opacity: i === 0 ? 1 : opacity, transform: [{ translateX: drift }] }}
-          />
-        ) : null;
-      })}
-      <PhotoScrims w={width} h={height} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: insets.top + space.s, paddingHorizontal: space.s }}>
-        <Touchable label="Back" onPress={back} minSize={48} style={{ alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="arrow_back" size={24} color="op" />
-        </Touchable>
-      </View>
+    <Layout
+      topBar={{ leading: 'back', onLeading: back }}
+      scroll={false}
+      footer={<FilledButton label={last ? 'Get started' : 'Next'} trailingIcon="arrow_forward" onPress={() => (last ? nav.navigate('Goals') : goTo(page + 1))} />}
+    >
+      <Text variant="label" color="osv" accessibilityRole="header">How CasaFit helps you</Text>
       <Animated.ScrollView
         ref={pager as never}
         horizontal
@@ -55,36 +41,101 @@ export function HowItHelpsScreen() {
         decelerationRate="fast"
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
           useNativeDriver: false,
-          listener: (e: { nativeEvent: { contentOffset: { x: number } } }) => setPage(Math.round(e.nativeEvent.contentOffset.x / width)),
+          listener: (e: { nativeEvent: { contentOffset: { x: number } } }) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW)),
         })}
-        style={{ flex: 1 }}
+        style={{ flexGrow: 0 }}
       >
-        {HELP_SLIDES.map((s) => (
-          <View key={s.title} style={{ width, justifyContent: 'flex-end', paddingHorizontal: space.l, paddingBottom: space.l, gap: space.s }} accessible accessibilityLabel={`${s.title}. ${s.body}`}>
-            <View style={{ alignSelf: 'flex-start', backgroundColor: fixed.photo.fg, borderRadius: radius.round, paddingHorizontal: space.m, paddingVertical: space.xs }}>
-              <Text variant="labelStrong" color="p">{s.chip}</Text>
+        {HELP_SLIDES.map((s, i) => (
+          <View key={s.title} style={{ width: pageW, gap: space.l }} accessible accessibilityLabel={`${s.title}. ${s.body}`}>
+            <View style={{ height: 340, borderRadius: radius.xxl, ...curve, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}>
+              <WhyArt art={s.art} active={page === i} />
             </View>
-            <Text variant="display" accessibilityRole="header" style={{ color: fixed.photo.fg }}>{s.title}</Text>
-            <Text style={{ color: fixed.photo.fg }}>{s.body}</Text>
+            <View style={{ gap: space.s }}>
+              <Text variant="headline" style={{ fontSize: 28 }}>{s.title}</Text>
+              <Text color="osv">{s.body}</Text>
+            </View>
           </View>
         ))}
       </Animated.ScrollView>
-      <View style={{ paddingHorizontal: space.l, paddingBottom: Math.max(insets.bottom, space.l), gap: space.m }}>
-        <View style={{ flexDirection: 'row', gap: space.s }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {HELP_SLIDES.map((s, i) => {
-            const w = reduced ? (i === page ? 28 : 8) : scrollX.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [8, 28, 8], extrapolate: 'clamp' });
-            return <Animated.View key={s.title} style={{ width: w, height: 8, borderRadius: radius.round, backgroundColor: fixed.photo.fg, opacity: i === page ? 1 : 0.45 }} />;
-          })}
-        </View>
-        <FilledButton onPhoto label={last ? 'Get started' : 'Next'} trailingIcon="arrow_forward" onPress={() => (last ? nav.navigate('Heard') : goTo(page + 1))} />
+      <View style={{ flexDirection: 'row', gap: space.s, justifyContent: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {HELP_SLIDES.map((s, i) => {
+          const w = reduced ? (i === page ? 28 : 8) : scrollX.interpolate({ inputRange: [(i - 1) * pageW, i * pageW, (i + 1) * pageW], outputRange: [8, 28, 8], extrapolate: 'clamp' });
+          return <Animated.View key={s.title} style={{ width: w, height: 8, borderRadius: radius.round, backgroundColor: i === page ? t.p : t.sv }} />;
+        })}
       </View>
-    </View>
+    </Layout>
+  );
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** Your plan in numbers: what a steady month looks like, and an illustration of keeping short sessions going. */
+export function ImpactScreen() {
+  const nav = useOnboardingNav();
+  const back = useBack('Age');
+  const t = useTokens();
+  const { reduced, timing } = useMotion();
+  const { draft } = useOnboarding();
+  const days = draft.daysPerWeek ?? 3;
+  const sessions = days * 4;
+  const [draw] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  useEffect(() => {
+    if (!reduced) timing(draw, { duration: 1800, delay: 300 }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const keep = 'M 8 120 C 70 112, 110 70, 170 50 S 260 18, 312 10';
+  const drop = 'M 8 120 C 60 100, 90 70, 130 78 S 200 112, 312 128';
+  const off = draw.interpolate({ inputRange: [0, 1], outputRange: [360, 0] });
+  return (
+    <Layout
+      topBar={{ leading: 'back', onLeading: back }}
+      footer={<FilledButton label="Continue" trailingIcon="arrow_forward" onPress={() => nav.navigate('Heard')} />}
+    >
+      <Rise>
+        <Text variant="question" accessibilityRole="header">Your plan, in numbers</Text>
+      </Rise>
+      <Rise index={1}>
+        <View style={{ flexDirection: 'row', gap: space.m }}>
+          <View style={{ flex: 1, backgroundColor: t.pc, borderRadius: radius.xl, ...curve, padding: space.l }}>
+            <CountUp value={sessions} duration={1200} variant="display" tabular />
+            <Text variant="bodySmall" color="osv">sessions in your first month</Text>
+          </View>
+          <View style={{ flex: 1, backgroundColor: t.pc, borderRadius: radius.xl, ...curve, padding: space.l }}>
+            <CountUp value={sessions * 15} duration={1200} variant="display" tabular />
+            <Text variant="bodySmall" color="osv">minutes of movement</Text>
+          </View>
+        </View>
+      </Rise>
+      <Rise index={2}>
+        <View accessible accessibilityLabel="Illustration: short sessions you keep doing build up over time, long sessions you drop fade away." style={{ backgroundColor: t.c3, borderRadius: radius.xl, ...curve, padding: space.l, gap: space.s }}>
+          <Svg width="100%" height={150} viewBox="0 0 320 140">
+            <Path d="M 8 132 L 312 132" stroke={t.c4} strokeWidth={2} />
+            <AnimatedPath d={drop} stroke={t.osv} strokeWidth={4} strokeLinecap="round" fill="none" strokeDasharray="360" strokeDashoffset={off as never} />
+            <AnimatedPath d={keep} stroke={t.p} strokeWidth={5} strokeLinecap="round" fill="none" strokeDasharray="360" strokeDashoffset={off as never} />
+          </Svg>
+          <View style={{ flexDirection: 'row', gap: space.l }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+              <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: t.p }} />
+              <Text variant="bodySmall">Short sessions you keep</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+              <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: t.osv }} />
+              <Text variant="bodySmall" color="osv">Long ones you drop</Text>
+            </View>
+          </View>
+          <Text variant="bodySmall" color="osv">An illustration, not a promise.</Text>
+        </View>
+      </Rise>
+      <Rise index={3}>
+        <Text color="osv">That is {days} sessions a week of 15 minutes, with rest days built in. You can change the days any time.</Text>
+      </Rise>
+    </Layout>
   );
 }
 
 export function HeardScreen() {
   const nav = useOnboardingNav();
-  const back = useBack('HowItHelps');
+  const back = useBack('Impact');
   const { draft, update } = useOnboarding();
   const chosen = draft.heardFrom ?? null;
   return (
@@ -92,8 +143,8 @@ export function HeardScreen() {
       topBar={{ leading: 'back', onLeading: back }}
       footer={
         <>
-          <FilledButton label="Continue" trailingIcon="arrow_forward" disabled={!chosen} onPress={() => nav.navigate('Goals')} />
-          <TextButton label="Skip" onPress={() => nav.navigate('Goals')} />
+          <FilledButton label="Continue" trailingIcon="arrow_forward" disabled={!chosen} onPress={() => nav.navigate('Building')} />
+          <TextButton label="Skip" onPress={() => nav.navigate('Building')} />
         </>
       }
     >

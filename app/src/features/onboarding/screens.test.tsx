@@ -52,10 +52,10 @@ describe('Welcome', () => {
     expect(screen.getByText('CasaFit')).toBeTruthy();
     expect(screen.getByText('15 minutes, at home')).toBeTruthy();
   });
-  it('starts onboarding at Age and logs in at Verify', async () => {
+  it('starts onboarding at How it helps, with no log in', async () => {
     await render(<WelcomeScreen />);
     await press('Get started');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Age');
+    expect(mockNav.navigate).toHaveBeenCalledWith('HowItHelps');
     expect(screen.queryByText('Log in')).toBeNull();
   });
 });
@@ -82,7 +82,7 @@ describe('Age', () => {
     await press('I confirm I am 18 or older.');
     await waitFor(() => expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false));
     await press('Continue');
-    expect(mockNav.navigate).toHaveBeenCalledWith('HowItHelps');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Impact');
   });
   it('shows the under-18 message and keeps Continue off', async () => {
     await useOnboarding.getState().update({ birthYear: 2015, confirmed18: true });
@@ -95,7 +95,7 @@ describe('Age', () => {
     await useOnboarding.getState().update({ birthYear: 1990, confirmed18: true });
     await render(<AgeScreen />);
     await press('Continue');
-    expect(mockNav.navigate).toHaveBeenCalledWith('HowItHelps');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Impact');
   });
 });
 
@@ -162,8 +162,8 @@ describe('About', () => {
     await render(<AboutScreen />);
     expect(screen.getByText('3 of 3')).toBeTruthy();
     expect(screen.queryByLabelText(/health data consent/i)).toBeNull();
-    await press('Build my plan');
-    await waitFor(() => expect(mockNav.navigate).toHaveBeenCalledWith('Building'));
+    await press('Continue');
+    await waitFor(() => expect(mockNav.navigate).toHaveBeenCalledWith('Age'));
   });
   it('routes to Health when a flag is chosen', async () => {
     await useOnboarding.getState().update({ styles: ['normal'] });
@@ -183,15 +183,15 @@ describe('About', () => {
     await render(<AboutScreen />);
     await fireEvent.changeText(screen.getByTestId('about-height-ft'), '1');
     expect(screen.getByText(/between 2 ft 8 in and 8 ft 6 in/)).toBeTruthy();
-    expect(screen.getByLabelText('Build my plan').props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(true);
     await fireEvent.changeText(screen.getByTestId('about-height-ft'), '');
-    expect(screen.getByLabelText('Build my plan').props.accessibilityState.disabled).toBe(false);
+    expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false);
     await fireEvent.press(screen.getByRole('radio', { name: 'cm' }));
     await fireEvent.changeText(screen.getByTestId('about-height'), '20');
     expect(screen.getByText(/between 80 and 260 cm/)).toBeTruthy();
-    expect(screen.getByLabelText('Build my plan').props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(true);
     await fireEvent.changeText(screen.getByTestId('about-height'), '');
-    expect(screen.getByLabelText('Build my plan').props.accessibilityState.disabled).toBe(false);
+    expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false);
   });
   it('takes height in feet and inches (the default) and saves centimetres', async () => {
     await render(<AboutScreen />);
@@ -246,7 +246,7 @@ describe('Mix', () => {
     await press('Increase Yoga days');
     await waitFor(() => expect(screen.getByLabelText('Use this mix').props.accessibilityState.disabled).toBe(false));
     await press('Use this mix');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Building');
+    expect(mockNav.navigate).toHaveBeenCalledWith('Age');
   });
   it('goes to Health when a flag is set', async () => {
     await useOnboarding.getState().update({ styles: ['normal', 'dance', 'yoga'], daysPerWeek: 3, healthFlags: ['pregnancy'] });
@@ -265,7 +265,7 @@ describe('Health', () => {
     await render(<HealthScreen />);
     expect(screen.getByLabelText(/I agree CasaFit uses my health answers/).props.accessibilityState.checked).toBe(false);
     await press('Build my gentler plan');
-    await waitFor(() => expect(mockNav.navigate).toHaveBeenCalledWith('Building'));
+    await waitFor(() => expect(mockNav.navigate).toHaveBeenCalledWith('Age'));
     expect(useConsent.getState().latest.health_answers?.granted).toBe(false);
     expect(draft().healthConsent?.granted).toBe(false);
   });
@@ -273,7 +273,7 @@ describe('Health', () => {
     await render(<HealthScreen />);
     await press(/I agree CasaFit uses my health answers/);
     await press('Build my gentler plan');
-    await waitFor(() => expect(mockNav.navigate).toHaveBeenCalledWith('Building'));
+    await waitFor(() => expect(mockNav.navigate).toHaveBeenCalledWith('Age'));
     expect(useConsent.getState().latest.health_answers?.granted).toBe(true);
     expect(await getRepositories().consent.history('health_answers')).toHaveLength(1);
   });

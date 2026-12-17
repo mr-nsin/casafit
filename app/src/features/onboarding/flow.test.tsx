@@ -34,28 +34,16 @@ describe('draft survives an app kill', () => {
 });
 
 describe('first run, three styles, a health flag', () => {
-  it('walks Age, HowItHelps, Heard, Goals, About, Mix, Health, Building and WeekOne in D4 order', async () => {
+  it('walks HowItHelps, Goals, Level, About, Mix, Health, Age, Impact, Heard, Building and WeekOne', async () => {
     jest.useFakeTimers();
     const R = onboardingRoutes;
 
-    // Age
-    await useOnboarding.getState().update({ birthYear: 1996 });
-    let view = await render(<R.Age.component />);
-    await tap('I confirm I am 18 or older.');
-    await waitFor(() => expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false));
-    await tap('Continue');
-    expect(lastNav()).toBe('HowItHelps');
-    await view.unmount();
-
-    // HowItHelps, then Heard (both optional)
-    view = await render(<R.HowItHelps.component />);
+    // HowItHelps: four cards, then Goals
+    let view = await render(<R.HowItHelps.component />);
+    await tap('Next');
     await tap('Next');
     await tap('Next');
     await tap('Get started');
-    expect(lastNav()).toBe('Heard');
-    await view.unmount();
-    view = await render(<R.Heard.component />);
-    await tap('Skip');
     expect(lastNav()).toBe('Goals');
     await view.unmount();
 
@@ -96,11 +84,28 @@ describe('first run, three styles, a health flag', () => {
     expect(screen.getByLabelText('Dance').props.accessibilityState.checked).toBe(true);
     await view.unmount();
 
-    // Health: no tick, still continue
+    // Health: no tick, still continue to Age
     view = await render(<R.Health.component />);
     await tap('Build my gentler plan');
-    await waitFor(() => expect(lastNav()).toBe('Building'));
+    await waitFor(() => expect(lastNav()).toBe('Age'));
     expect(useConsent.getState().latest.health_answers?.granted).toBe(false);
+    await view.unmount();
+
+    // Age, then Impact, then Heard (optional), then Building
+    await useOnboarding.getState().update({ birthYear: 1996 });
+    view = await render(<R.Age.component />);
+    await tap('I confirm I am 18 or older.');
+    await waitFor(() => expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false));
+    await tap('Continue');
+    expect(lastNav()).toBe('Impact');
+    await view.unmount();
+    view = await render(<R.Impact.component />);
+    await tap('Continue');
+    expect(lastNav()).toBe('Heard');
+    await view.unmount();
+    view = await render(<R.Heard.component />);
+    await tap('Skip');
+    expect(lastNav()).toBe('Building');
     await view.unmount();
 
     // Building
