@@ -33,3 +33,15 @@ Start each prompt with: "Natural photo, warm window light, cream and sage home i
 2. Alt text written in plain words ("A woman squatting on a rug at home").
 3. Contrast: any text on the photo sits on a scrim; the photo itself carries no text.
 4. Entry added to `exercisePhotos.ts` with tool, prompt and date.
+
+## Portrait set for full-screen onboarding (17 Dec 2026)
+
+Figma AI (gpt-image-2.5-flare), 864 x 1536, front-facing, muscular adults, same house look as above. Files `app/assets/photos/p_*.jpg`, keys `ob_*` in `exercisePhotos.ts`.
+
+| File | Prompt ending |
+|---|---|
+| p_plank | a muscular athletic Indian woman in her late twenties in a high plank push-up position on a yoga mat, facing the camera head-on, confident look, sage sports bra and leggings, low camera angle |
+| p_pushupman | a muscular fit Indian man in his thirties doing a push-up on a rug, facing the camera head-on, focused, fitted grey t-shirt |
+| p_squatfront | a strong athletic woman in her thirties in a deep bodyweight squat facing the camera, hands clasped at her chest, smiling slightly |
+| p_lungeman | a muscular Indian man in his thirties in a low lunge on a yoga mat, facing the camera head-on, calm strong expression, sage tank top |
+| p_duo | a fit muscular woman and man side by side facing the camera, hands on hips, smiling, matching sage and cream activewear |

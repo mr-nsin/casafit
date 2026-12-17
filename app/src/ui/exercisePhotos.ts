@@ -15,12 +15,24 @@ const stretch = require('../../assets/photos/stretch.jpg');
 const superman = require('../../assets/photos/superman.jpg');
 const birddog = require('../../assets/photos/birddog.jpg');
 const cobra = require('../../assets/photos/cobra.jpg');
+// Portrait, front-facing, for the full-screen onboarding. Generated 17 December 2026 with Figma AI (gpt-image-2.5-flare), prompts in docs/plans/photo-prompts.md.
+const plank = require('../../assets/photos/p_plank.jpg');
+const pushupMan = require('../../assets/photos/p_pushupman.jpg');
+const squatFront = require('../../assets/photos/p_squatfront.jpg');
+const lungeMan = require('../../assets/photos/p_lungeman.jpg');
+const duo = require('../../assets/photos/p_duo.jpg');
 
 /**
  * All eight were generated for CasaFit on 15 December 2026 with Figma AI (gpt-image-2.5-flare), from the
  * prompts in docs/plans/photo-prompts.md. They are ours: AI-generated, never scraped.
  */
 const PHOTOS: Readonly<Record<string, ImageSourcePropType>> = {
+  // Full-screen portraits (onboarding)
+  ob_welcome: plank,
+  ob_short: squatFront,
+  ob_noequip: pushupMan,
+  ob_plan: lungeMan,
+  ob_all: duo,
   // Ready-made plans
   full_body_starter: squat,
   core_glutes_15: bridge,

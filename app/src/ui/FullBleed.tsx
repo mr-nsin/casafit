@@ -85,7 +85,6 @@ export function LightStatusBar() {
   const [focused, setFocused] = useState(() => (nav ? nav.isFocused() : true));
   useEffect(() => {
     if (!nav) return undefined;
-    setFocused(nav.isFocused());
     const a = nav.addListener('focus', () => setFocused(true));
     const b = nav.addListener('blur', () => setFocused(false));
     return () => {

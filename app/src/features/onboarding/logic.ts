@@ -122,10 +122,10 @@ export function formatClock(s: number): string {
 
 /** The "how it helps" slides: photo id, a short chip over the photo, a headline and a plain line. */
 export const HELP_SLIDES: { photo: string; chip: string; title: string; body: string }[] = [
-  { photo: 'squat', chip: '15 minutes', title: 'Short enough to finish', body: 'Two minutes to warm up, eleven of work, two to cool down. A short session you finish beats a long one you skip.' },
-  { photo: 'yoga_flow_15', chip: 'No equipment', title: 'Your living room is the gym', body: 'Every move uses your own body. A bit of floor is all you need, with no kit to buy.' },
-  { photo: 'glute_bridge', chip: 'Made for you', title: 'A plan that fits your week', body: 'Tell us about sore knees or a busy week and we change the moves for you. Never the other way round.' },
-  { photo: 'desk_reset', chip: 'Food and steps', title: 'See it all in one place', body: 'Log meals, count steps and watch your week fill in. You can hide calories whenever you like.' },
+  { photo: 'ob_short', chip: '15 minutes', title: 'Short enough to finish', body: 'Two minutes to warm up, eleven of work, two to cool down. A short session you finish beats a long one you skip.' },
+  { photo: 'ob_noequip', chip: 'No equipment', title: 'Your living room is the gym', body: 'Every move uses your own body. A bit of floor is all you need, with no kit to buy.' },
+  { photo: 'ob_plan', chip: 'Made for you', title: 'A plan that fits your week', body: 'Tell us about sore knees or a busy week and we change the moves for you. Never the other way round.' },
+  { photo: 'ob_all', chip: 'Food and steps', title: 'See it all in one place', body: 'Log meals, count steps and watch your week fill in. You can hide calories whenever you like.' },
 ];
 
 /** Where people heard about CasaFit. Optional; the answer stays in the onboarding draft on this phone. */

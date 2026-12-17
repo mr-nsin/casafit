@@ -29,14 +29,14 @@ export function HowItHelpsScreen() {
       {HELP_SLIDES.map((s, i) => {
         const photo = photoFor(s.photo);
         const opacity = scrollX.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [0, 1, 0], extrapolate: 'clamp' });
-        const drift = reduced ? 0 : scrollX.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [60, 0, -60], extrapolate: 'clamp' });
+        const drift = reduced ? 0 : scrollX.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [40, 0, -40], extrapolate: 'clamp' });
         return photo ? (
           <Animated.Image
             key={s.title}
             source={photo}
             accessibilityIgnoresInvertColors
             resizeMode="cover"
-            style={{ position: 'absolute', top: 0, left: -30, width: width + 60, height, opacity: i === 0 ? 1 : opacity, transform: [{ translateX: drift }] }}
+            style={{ position: 'absolute', top: 0, left: -20, width: width + 40, height, opacity: i === 0 ? 1 : opacity, transform: [{ translateX: drift }] }}
           />
         ) : null;
       })}
@@ -45,7 +45,6 @@ export function HowItHelpsScreen() {
         <Touchable label="Back" onPress={back} minSize={48} style={{ alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="arrow_back" size={24} color="op" />
         </Touchable>
-        <TextButton onPhoto label="Skip" height={48} onPress={() => nav.navigate('Heard')} />
       </View>
       <Animated.ScrollView
         ref={pager as never}
@@ -78,6 +77,7 @@ export function HowItHelpsScreen() {
           })}
         </View>
         <FilledButton onPhoto label={last ? 'Next: your answers' : 'Next'} trailingIcon="arrow_forward" onPress={() => (last ? nav.navigate('Heard') : goTo(page + 1))} />
+        <TextButton onPhoto label="Skip" height={48} onPress={() => nav.navigate('Heard')} />
       </View>
     </View>
   );

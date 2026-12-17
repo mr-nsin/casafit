@@ -64,7 +64,7 @@ export function WelcomeScreen() {
   };
   return (
     <FullBleed
-      photo={photoFor('full_body_starter') ?? LOGO}
+      photo={photoFor('ob_welcome') ?? LOGO}
       top={
         <Rise>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
