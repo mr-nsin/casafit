@@ -8,14 +8,16 @@ import { AgeScreen, SplashScreen, WelcomeScreen } from './screens/Entry';
 import { OfflineScreen, VerifyScreen, WelcomeBackScreen } from './screens/Verify';
 import { AboutScreen, GoalsScreen, HealthScreen, MixScreen } from './screens/Plan';
 import { LevelScreen } from './screens/Level';
+import { HeardScreen, HowItHelpsScreen } from './screens/Intro';
 import { BuildingScreen, WeekOneScreen } from './screens/Finish';
 
 export { SplashScreen, WelcomeScreen, AgeScreen, VerifyScreen, OfflineScreen, WelcomeBackScreen };
+export { HowItHelpsScreen, HeardScreen };
 export { GoalsScreen, LevelScreen, AboutScreen, MixScreen, HealthScreen, BuildingScreen, WeekOneScreen };
 
 export type OnboardingRouteName =
   | 'Splash' | 'Welcome' | 'Age' | 'Verify' | 'Offline' | 'WelcomeBack'
-  | 'Goals' | 'Level' | 'About' | 'Mix' | 'Health' | 'Building' | 'WeekOne';
+  | 'HowItHelps' | 'Heard' | 'Goals' | 'Level' | 'About' | 'Mix' | 'Health' | 'Building' | 'WeekOne';
 
 export interface OnboardingRouteEntry {
   component: ComponentType<any>;
@@ -32,6 +34,8 @@ export const onboardingRoutes: Record<OnboardingRouteName, OnboardingRouteEntry>
   Verify: { component: VerifyScreen, options: plain },
   Offline: { component: OfflineScreen, options: plain },
   WelcomeBack: { component: WelcomeBackScreen, options: locked },
+  HowItHelps: { component: HowItHelpsScreen, options: plain },
+  Heard: { component: HeardScreen, options: plain },
   Goals: { component: GoalsScreen, options: plain },
   Level: { component: LevelScreen, options: plain },
   About: { component: AboutScreen, options: plain },

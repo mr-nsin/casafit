@@ -22,4 +22,5 @@ export * from './PersonAvatar';
 export * from './exercisePhotos';
 export * from './Rise';
 export * from './StepBar';
+export * from './OptionRow';
 export * from './motion';

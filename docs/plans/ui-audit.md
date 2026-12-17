@@ -1,6 +1,6 @@
 # UI audit: tap every control
 
-Generated 2026-12-15 by `npm run audit` (`app/src/__audit__`). Machine-readable copy: `app/audit-report.json`. Known issues live in `app/src/__audit__/allowlist.json`; a finding that is not listed there fails the audit test.
+Generated 2026-12-17 by `npm run audit` (`app/src/__audit__`). Machine-readable copy: `app/audit-report.json`. Known issues live in `app/src/__audit__/allowlist.json`; a finding that is not listed there fails the audit test.
 
 ## How it works
 
@@ -13,10 +13,10 @@ Limits: Jest cannot see layout, so hit areas are only checked where a size is wr
 ## Summary
 
 - Routes covered: 72 (155 screen states)
-- Controls found: 1696; pressed: 1650
+- Controls found: 1706; pressed: 1659
 - Findings (distinct screen, control and issue): 24
-- By severity (control results): ok 1662, suspicious 34
-- By outcome: navigated 1034, opened-overlay 13, state-changed 514, disabled 35, called-dep 42, nothing 1, noop-expected 46, skipped-hidden 11
+- By severity (control results): ok 1672, suspicious 34
+- By outcome: navigated 1032, opened-overlay 13, state-changed 525, disabled 35, called-dep 42, nothing 1, noop-expected 46, skipped-hidden 12
 - Findings by issue: disabled-no-hint 22, no-exit 1, nothing-happens 1
 
 ## Broken (0)
@@ -78,8 +78,8 @@ None.
 | Health | none ticked; flag ticked | 8 | 8 | 0 | 0 | 0 |
 | Building | building | 1 | 1 | 0 | 0 | 0 |
 | WeekOne | after build | 2 | 2 | 0 | 0 | 0 |
-| Home | training day; training day, Pro; training day, steps and food logged; calories hidden; rest day, walk; rest day, stretch; resume card; finished but not saved; comeback after 9 days; no plan; plan load error | 276 | 276 | 0 | 0 | 0 |
-| HomeRest | rest layout | 14 | 14 | 0 | 0 | 0 |
+| Home | training day; training day, Pro; training day, steps and food logged; calories hidden; rest day, walk; rest day, stretch; resume card; finished but not saved; comeback after 9 days; no plan; plan load error | 285 | 285 | 0 | 0 | 0 |
+| HomeRest | rest layout | 13 | 13 | 0 | 0 | 0 |
 | WeekPlan | this week; rest day today; no plan | 40 | 35 | 0 | 3 | 0 |
 | Why | answers; no pain areas | 15 | 15 | 0 | 0 | 0 |
 | Plan | today; stretch day; walk day; ready-made; day not found | 48 | 48 | 0 | 0 | 0 |
@@ -132,7 +132,7 @@ None.
 | Settings | free user; Pro user | 56 | 54 | 0 | 0 | 0 |
 | Notify | permission granted; permission denied; not asked | 53 | 49 | 0 | 1 | 0 |
 | Language | languages | 7 | 7 | 0 | 0 | 0 |
-| Privacy | consents | 13 | 9 | 0 | 0 | 0 |
+| Privacy | consents | 15 | 10 | 0 | 0 | 0 |
 | Profile | signed in; no name | 26 | 26 | 0 | 0 | 0 |
 | EditProfile | edit | 21 | 21 | 0 | 0 | 0 |
 | Help | closed; privacy open | 20 | 20 | 0 | 0 | 0 |

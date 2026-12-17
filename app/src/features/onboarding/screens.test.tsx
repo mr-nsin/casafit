@@ -47,10 +47,10 @@ describe('Splash', () => {
 });
 
 describe('Welcome', () => {
-  it('is a full page with the logo and just the word CasaFit', async () => {
+  it('opens with the wordmark and a photo hero with the promise', async () => {
     await render(<WelcomeScreen />);
     expect(screen.getByText('CasaFit')).toBeTruthy();
-    expect(screen.queryByText('15 minutes')).toBeNull();
+    expect(screen.getByText('15 minutes, at home')).toBeTruthy();
   });
   it('starts onboarding at Age and logs in at Verify', async () => {
     await render(<WelcomeScreen />);
@@ -77,7 +77,7 @@ describe('Age', () => {
     await press('I confirm I am 18 or older.');
     await waitFor(() => expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false));
     await press('Continue');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Goals');
+    expect(mockNav.navigate).toHaveBeenCalledWith('HowItHelps');
   });
   it('shows the under-18 message and keeps Continue off', async () => {
     await useOnboarding.getState().update({ birthYear: 2015, confirmed18: true });
@@ -90,7 +90,7 @@ describe('Age', () => {
     await useOnboarding.getState().update({ birthYear: 1990, confirmed18: true });
     await render(<AgeScreen />);
     await press('Continue');
-    expect(mockNav.navigate).toHaveBeenCalledWith('Goals');
+    expect(mockNav.navigate).toHaveBeenCalledWith('HowItHelps');
   });
 });
 

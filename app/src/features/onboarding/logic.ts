@@ -51,10 +51,10 @@ export const GENDER_OPTIONS: { value: Sex; label: string }[] = [
   { value: 'other', label: 'Other' },
 ];
 /** Level question answers: the stored value, the card title and a plain-words line. */
-export const EXPERIENCE_CARDS: { value: Experience; label: string; hint: string }[] = [
-  { value: 'new', label: 'Just starting', hint: 'New to exercise, or a long break' },
-  { value: 'on_and_off', label: 'On and off', hint: 'I move some weeks and not others' },
-  { value: 'regular', label: 'Already regular', hint: 'I train most weeks' },
+export const EXPERIENCE_CARDS: { value: Experience; label: string; hint: string; plan: string }[] = [
+  { value: 'new', label: 'Just starting', hint: 'New to exercise, or a long break', plan: 'Your first weeks: gentle moves, longer rests, and a rest day between sessions.' },
+  { value: 'on_and_off', label: 'On and off', hint: 'I move some weeks and not others', plan: 'We start steady and build a habit, so a missed week never sets you back.' },
+  { value: 'regular', label: 'Already regular', hint: 'I train most weeks', plan: 'You get a fuller week with harder moves from the start.' },
 ];
 export const PAIN_OPTIONS: { value: PainArea | 'none'; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -119,3 +119,22 @@ export function formatClock(s: number): string {
   const m = Math.floor(s / 60);
   return `${m}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** The "how it helps" slides: photo id, a short chip over the photo, a headline and a plain line. */
+export const HELP_SLIDES: { photo: string; chip: string; title: string; body: string }[] = [
+  { photo: 'squat', chip: '15 minutes', title: 'Short enough to finish', body: 'Two minutes to warm up, eleven of work, two to cool down. A short session you finish beats a long one you skip.' },
+  { photo: 'yoga_flow_15', chip: 'No equipment', title: 'Your living room is the gym', body: 'Every move uses your own body. A bit of floor is all you need, with no kit to buy.' },
+  { photo: 'glute_bridge', chip: 'Made for you', title: 'A plan that fits your week', body: 'Tell us about sore knees or a busy week and we change the moves for you. Never the other way round.' },
+  { photo: 'desk_reset', chip: 'Food and steps', title: 'See it all in one place', body: 'Log meals, count steps and watch your week fill in. You can hide calories whenever you like.' },
+];
+
+/** Where people heard about CasaFit. Optional; the answer stays in the onboarding draft on this phone. */
+export const HEARD_OPTIONS: { value: string; label: string; icon: string }[] = [
+  { value: 'social', label: 'Instagram or Facebook', icon: 'share' },
+  { value: 'video', label: 'YouTube', icon: 'smart_display' },
+  { value: 'friend', label: 'Friend or family', icon: 'groups' },
+  { value: 'search', label: 'Google search', icon: 'search' },
+  { value: 'store', label: 'Play Store or App Store', icon: 'storefront' },
+  { value: 'doctor', label: 'Doctor or trainer', icon: 'stethoscope' },
+  { value: 'other', label: 'Somewhere else', icon: 'more_horiz' },
+];

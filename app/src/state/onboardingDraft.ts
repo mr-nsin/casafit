@@ -17,6 +17,7 @@ export const emptyDraft = (): OnboardingDraft => ({
   painAreas: [],
   healthFlags: [],
   healthConsent: null, // unticked by default (D2)
+  heardFrom: null,
 });
 
 /** Keeps the draft internally consistent whatever order the screens write in. */

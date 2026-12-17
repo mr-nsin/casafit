@@ -253,6 +253,8 @@ export type OnboardingDraft = {
   healthFlags: HealthFlag[];
   /** Unticked by default (D2): null until the user acts on Health. */
   healthConsent: { granted: boolean; at: string } | null;
+  /** Where the person heard about CasaFit. Optional, stays on this phone. */
+  heardFrom?: string | null;
 };
 export interface OnboardingDraftRepo {
   load(): Promise<OnboardingDraft | null>;

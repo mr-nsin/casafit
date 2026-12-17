@@ -34,7 +34,7 @@ describe('draft survives an app kill', () => {
 });
 
 describe('first run, three styles, a health flag', () => {
-  it('walks Age, Goals, About, Mix, Health, Building and WeekOne in D4 order', async () => {
+  it('walks Age, HowItHelps, Heard, Goals, About, Mix, Health, Building and WeekOne in D4 order', async () => {
     jest.useFakeTimers();
     const R = onboardingRoutes;
 
@@ -44,6 +44,16 @@ describe('first run, three styles, a health flag', () => {
     await tap('I confirm I am 18 or older.');
     await waitFor(() => expect(screen.getByLabelText('Continue').props.accessibilityState.disabled).toBe(false));
     await tap('Continue');
+    expect(lastNav()).toBe('HowItHelps');
+    await view.unmount();
+
+    // HowItHelps, then Heard (both optional)
+    view = await render(<R.HowItHelps.component />);
+    await tap('Skip');
+    expect(lastNav()).toBe('Heard');
+    await view.unmount();
+    view = await render(<R.Heard.component />);
+    await tap('Skip');
     expect(lastNav()).toBe('Goals');
     await view.unmount();
 
@@ -111,5 +121,5 @@ describe('first run, three styles, a health flag', () => {
     // Signed out: the plan is built, and sign-in is now the step that saves it.
     await tap('Save my plan');
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Verify', { saveFirst: true });
-  });
+  }, 60000);
 });

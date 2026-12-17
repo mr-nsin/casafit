@@ -3,7 +3,7 @@
 import { View } from 'react-native';
 
 import { useOnboarding } from '../../../state/onboardingDraft';
-import { ExerciseVisual, FilledButton, Rise, StepBar, Text, Touchable, curve, radius, space, useTokens } from '../../../ui';
+import { ExerciseVisual, FilledButton, OptionRow, Reveal, Rise, StepBar, Text, curve, radius, space, useTokens } from '../../../ui';
 import { Layout, useBack, useOnboardingNav } from '../Layout';
 import { EXPERIENCE_CARDS } from '../logic';
 
@@ -38,34 +38,17 @@ export function LevelScreen() {
       </View>
       </Rise>
       <View style={{ gap: space.s }}>
-        {EXPERIENCE_CARDS.map((o, i) => {
-          const selected = chosen === o.value;
-          return (
-            <Rise key={o.value} index={2 + i}>
-            <Touchable
-              role="radio"
-              label={o.label}
-              selected={selected}
-              onPress={() => void update({ experience: o.value })}
-              style={{
-                minHeight: 72,
-                borderRadius: radius.xl,
-                ...curve,
-                backgroundColor: selected ? t.pc : t.c3,
-                borderWidth: 2,
-                borderColor: selected ? t.p : 'transparent',
-                paddingHorizontal: space.l,
-                paddingVertical: space.m,
-                justifyContent: 'center',
-              }}
-            >
-              <Text variant="title" color={selected ? 'opc' : 'on'}>{o.label}</Text>
-              <Text variant="bodySmall" color={selected ? 'opc' : 'osv'}>{o.hint}</Text>
-            </Touchable>
-            </Rise>
-          );
-        })}
+        {EXPERIENCE_CARDS.map((o, i) => (
+          <Rise key={o.value} index={2 + i}>
+            <OptionRow label={o.label} hint={o.hint} selected={chosen === o.value} onPress={() => void update({ experience: o.value })} />
+          </Rise>
+        ))}
       </View>
+      <Reveal key={chosen ?? 'new'}>
+        <Text variant="bodySmall" color="osv" style={{ textAlign: 'center' }}>
+          {EXPERIENCE_CARDS.find((c) => c.value === (chosen ?? 'new'))?.plan}
+        </Text>
+      </Reveal>
     </Layout>
   );
 }

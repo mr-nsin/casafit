@@ -7,11 +7,11 @@ import { useAuth } from '../../../state/auth';
 import { useOnboarding } from '../../../state/onboardingDraft';
 import { getRepositories, hasRepositories } from '../../../state/storage';
 import {
-  BlobBackground,
   BottomSheet,
   CheckboxRow,
   FilledButton,
   IconBadge,
+  PhotoCard,
   ProgressBar,
   RadioList,
   Rise,
@@ -19,6 +19,8 @@ import {
   StatusBanner,
   Text,
   TextButton,
+  fixed,
+  photoFor,
   radius,
   space,
   useReducedMotion,
@@ -77,7 +79,6 @@ export function WelcomeScreen() {
   return (
     <Layout
       scroll={false}
-      background={<BlobBackground variant="a" />}
       footer={
         <>
           {ended ? (
@@ -90,20 +91,19 @@ export function WelcomeScreen() {
         </>
       }
     >
-      <View accessible accessibilityLabel="CasaFit" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
-        <Rise>
-          <Image
-            source={LOGO}
-            accessibilityIgnoresInvertColors
-            style={{ width: 144, height: 144, borderRadius: radius.xxl }}
-          />
-        </Rise>
-        <Rise index={3}>
-          <Text variant="display" style={{ textAlign: 'center' }}>
-            CasaFit
-          </Text>
-        </Rise>
-      </View>
+      <Rise>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+          <Image source={LOGO} accessibilityIgnoresInvertColors style={{ width: 40, height: 40, borderRadius: radius.m }} />
+          <Text variant="title">CasaFit</Text>
+        </View>
+      </Rise>
+      <Rise index={1} style={{ flex: 1 }}>
+        <PhotoCard photo={photoFor('full_body_starter') ?? LOGO} corner={radius.xxl} style={{ flex: 1, minHeight: 360, padding: space.l, gap: space.s }}>
+          <Text variant="label" style={{ color: fixed.photo.fg }}>15 minutes, at home</Text>
+          <Text variant="display" style={{ color: fixed.photo.fg }}>Get fit at home, one short session at a time</Text>
+          <Text variant="bodySmall" style={{ color: fixed.photo.fg }}>No equipment. No gym. English and हिन्दी.</Text>
+        </PhotoCard>
+      </Rise>
     </Layout>
   );
 }
@@ -123,14 +123,22 @@ export function AgeScreen() {
         <FilledButton
           label="Continue"
           disabled={!ok}
-          onPress={() => nav.navigate('Goals')}
+          onPress={() => nav.navigate('HowItHelps')}
         />
       }
     >
-      <Text variant="headline">CasaFit is for adults</Text>
-      <Text color="osv">We need to confirm your age before we build your plan.</Text>
-      <SelectField label="Year of birth" valueLabel={draft.birthYear ? String(draft.birthYear) : undefined} onPress={() => setOpen(true)} />
-      <CheckboxRow checked={draft.confirmed18} onChange={(v) => void update({ confirmed18: v })} label="I confirm I am 18 or older." />
+      <Rise>
+        <Text variant="headline">CasaFit is for adults</Text>
+      </Rise>
+      <Rise index={1}>
+        <Text color="osv">We need to confirm your age before we build your plan.</Text>
+      </Rise>
+      <Rise index={2}>
+        <SelectField label="Year of birth" valueLabel={draft.birthYear ? String(draft.birthYear) : undefined} onPress={() => setOpen(true)} />
+      </Rise>
+      <Rise index={3}>
+        <CheckboxRow checked={draft.confirmed18} onChange={(v) => void update({ confirmed18: v })} label="I confirm I am 18 or older." />
+      </Rise>
       {under ? (
         <StatusBanner variant="error">
           CasaFit is for people 18 and over, so we cannot make an account. Ask a parent or a doctor about safe exercise for your age.

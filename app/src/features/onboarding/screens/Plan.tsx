@@ -72,7 +72,7 @@ export function GoalsScreen() {
         <ChoiceCard icon="gps_fixed" label="Train specific body parts" selected={draft.goal === 'body_part'} onPress={() => void update({ goal: 'body_part' })} />
       </Rise>
       {draft.goal === 'body_part' ? (
-        <>
+        <Rise>
           <SectionLabel title="Which body parts?" hint="Up to 2" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {BODY_PART_OPTIONS.map((o) => {
@@ -88,7 +88,7 @@ export function GoalsScreen() {
               );
             })}
           </View>
-        </>
+        </Rise>
       ) : null}
       <SectionLabel title="What do you enjoy?" hint="One, two or all three" />
       <View style={{ flexDirection: 'row', gap: space.s }}>

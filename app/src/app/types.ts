@@ -30,6 +30,8 @@ export type RootStackParamList = {
   Verify: { email?: string; saveFirst?: boolean } | undefined;
   Offline: undefined;
   WelcomeBack: undefined;
+  HowItHelps: undefined;
+  Heard: undefined;
   Goals: undefined;
   Level: undefined;
   About: undefined;
