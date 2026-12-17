@@ -31,7 +31,6 @@ export function HowItHelpsScreen() {
       scroll={false}
       footer={<FilledButton label={last ? 'Get started' : 'Next'} trailingIcon="arrow_forward" onPress={() => (last ? nav.navigate('Goals') : goTo(page + 1))} />}
     >
-      <Text variant="label" color="osv" accessibilityRole="header">How CasaFit helps you</Text>
       <Animated.ScrollView
         ref={pager as never}
         horizontal

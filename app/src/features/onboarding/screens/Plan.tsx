@@ -10,9 +10,6 @@ import { useOnboarding } from '../../../state/onboardingDraft';
 import {
   Badge,
   Chip,
-  PhotoCard,
-  fixed,
-  photoFor,
   ChipGroup,
   ChoiceCard,
   CheckboxRow,
@@ -66,18 +63,13 @@ export function GoalsScreen() {
       }
     >
       <StepBar step={1} of={3} />
-      <Rise>
-        <PhotoCard photo={photoFor('ob_plan')!} corner={radius.xxl} portrait={{ aspect: 864 / 1536, focusY: 0.28 }} style={{ height: 150, padding: space.l }}>
-          <Text variant="title" style={{ color: fixed.photo.fg }}>Your week, your way</Text>
-        </PhotoCard>
-      </Rise>
       <Text variant="question" accessibilityRole="header">What do you want?</Text>
       <SectionLabel title="Your goal" />
       <Rise index={1}>
-        <ChoiceCard icon="accessibility_new" label="Stay fit, full body" selected={draft.goal === 'stay_fit'} onPress={() => void update({ goal: 'stay_fit' })} />
+        <ChoiceCard icon="accessibility_new" label="Stay fit, full body" hint="Balanced sessions for your whole body" selected={draft.goal === 'stay_fit'} onPress={() => void update({ goal: 'stay_fit' })} />
       </Rise>
       <Rise index={2}>
-        <ChoiceCard icon="gps_fixed" label="Train specific body parts" selected={draft.goal === 'body_part'} onPress={() => void update({ goal: 'body_part' })} />
+        <ChoiceCard icon="gps_fixed" label="Train specific body parts" hint="Pick up to two areas to focus on" selected={draft.goal === 'body_part'} onPress={() => void update({ goal: 'body_part' })} />
       </Rise>
       {draft.goal === 'body_part' ? (
         <Rise>

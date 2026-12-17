@@ -50,7 +50,7 @@ describe('Welcome', () => {
   it('opens with the wordmark and a photo hero with the promise', async () => {
     await render(<WelcomeScreen />);
     expect(screen.getByText('CasaFit')).toBeTruthy();
-    expect(screen.getByText('15 minutes, at home')).toBeTruthy();
+    expect(screen.getByText('15 minutes at a time.')).toBeTruthy();
   });
   it('starts onboarding at How it helps, with no log in', async () => {
     await render(<WelcomeScreen />);

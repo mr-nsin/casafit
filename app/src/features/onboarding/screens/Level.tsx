@@ -3,7 +3,7 @@
 import { View } from 'react-native';
 
 import { useOnboarding } from '../../../state/onboardingDraft';
-import { FilledButton, OptionRow, PhotoCard, Reveal, Rise, StepBar, Text, fixed, photoFor, radius, space } from '../../../ui';
+import { FilledButton, OptionRow, Reveal, Rise, StepBar, Text, space } from '../../../ui';
 import { Layout, useBack, useOnboardingNav } from '../Layout';
 import { EXPERIENCE_CARDS } from '../logic';
 
@@ -29,11 +29,6 @@ export function LevelScreen() {
       <StepBar step={2} of={3} />
       <Text variant="question" accessibilityRole="header">How active are you now?</Text>
       <Text color="osv">We start gently and build from here.</Text>
-      <Rise index={1}>
-        <PhotoCard photo={photoFor('ob_short')!} corner={radius.xxl} portrait={{ aspect: 864 / 1536, focusY: 0.3 }} style={{ height: 200, padding: space.l }}>
-          <Text variant="title" style={{ color: fixed.photo.fg }}>Start where you are</Text>
-        </PhotoCard>
-      </Rise>
       <View style={{ gap: space.s }}>
         {EXPERIENCE_CARDS.map((o, i) => (
           <Rise key={o.value} index={2 + i}>

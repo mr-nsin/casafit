@@ -1,7 +1,8 @@
-import React from 'react';
-import { ScrollView, Switch, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Animated, ScrollView, Switch, View } from 'react-native';
 import { Icon, Text, Touchable, type IconName } from './primitives';
 import { radius, space } from './tokens';
+import { useMotion } from './useMotion';
 import { useTokens } from './useTokens';
 
 export type Option<V extends string = string> = { value: V; label: string; icon?: IconName; disabled?: boolean };
@@ -216,9 +217,12 @@ export function ChoiceCard({
   size = 'card',
   role = 'radio',
   tone = 'c3',
+  hint,
 }: {
   icon: IconName;
   label: string;
+  /** A second line under the label on a card (not a tile). */
+  hint?: string;
   selected: boolean;
   onPress: () => void;
   size?: 'card' | 'tile';
@@ -228,6 +232,14 @@ export function ChoiceCard({
   const t = useTokens();
   const tile = size === 'tile';
   const fg = tone === 'tc' ? 'otc' : 'on';
+  const { reduced } = useMotion();
+  const [pop] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!selected || reduced) return;
+    pop.setValue(0.82);
+    Animated.spring(pop, { toValue: 1, friction: 4, tension: 170, useNativeDriver: true }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
   return (
     <Touchable
       role={role}
@@ -249,12 +261,15 @@ export function ChoiceCard({
         gap: space.m,
       }}
     >
-      <View style={{ width: 52, height: 52, borderRadius: radius.round, backgroundColor: selected ? t.p : t.el, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={26} color={selected ? 'op' : 'p'} />
+      <Animated.View style={{ width: 56, height: 56, borderRadius: radius.round, backgroundColor: selected ? t.p : t.el, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pop }] }}>
+        <Icon name={icon} size={28} color={selected ? 'op' : 'p'} />
+      </Animated.View>
+      <View style={{ flex: tile ? undefined : 1 }}>
+        <Text variant="title" color={fg} style={{ fontSize: 16, textAlign: tile ? 'center' : 'left' }}>
+          {label}
+        </Text>
+        {hint && !tile ? <Text variant="bodySmall" color="osv">{hint}</Text> : null}
       </View>
-      <Text variant="title" color={fg} style={{ flex: tile ? undefined : 1, fontSize: 16 }}>
-        {label}
-      </Text>
       {selected ? (
         <View style={tile ? { position: 'absolute', top: space.s, right: space.s } : undefined}>
           <Icon name="check_circle" size={tile ? 20 : 24} color="p" />

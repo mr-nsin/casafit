@@ -84,13 +84,11 @@ export function WelcomeScreen() {
       }
     >
       <Rise index={1}>
-        <Text variant="label" style={{ color: fixed.photo.fg }}>15 minutes, at home</Text>
+        <Text variant="display" style={{ color: fixed.photo.fg, fontSize: 38, lineHeight: 44, letterSpacing: -0.8 }}>Get fit at home.</Text>
+        <Text variant="display" style={{ color: fixed.photo.fg, fontSize: 38, lineHeight: 44, letterSpacing: -0.8, opacity: 0.78 }}>15 minutes at a time.</Text>
       </Rise>
       <Rise index={2}>
-        <Text variant="display" style={{ color: fixed.photo.fg }}>Get fit at home, one short session at a time</Text>
-      </Rise>
-      <Rise index={3}>
-        <Text variant="bodySmall" style={{ color: fixed.photo.fg }}>No equipment. No gym. English and हिन्दी.</Text>
+        <Text variant="title" style={{ color: fixed.photo.fg, fontWeight: '500', opacity: 0.9 }}>No equipment. No gym.</Text>
       </Rise>
     </FullBleed>
   );
