@@ -4,13 +4,17 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
+import Svg, { Path } from 'react-native-svg';
+
+import { BRAND_PATHS, type BrandKey } from './brandMarks';
 import { Icon, Text, Touchable, type IconName } from './primitives';
-import { curve, radius, space } from './tokens';
+import { curve, fixed, radius, space } from './tokens';
 import { useMotion } from './useMotion';
 import { useTokens } from './useTokens';
 
 export function OptionRow({
   icon,
+  brand,
   label,
   hint,
   selected,
@@ -18,6 +22,8 @@ export function OptionRow({
   role = 'radio',
 }: {
   icon?: IconName;
+  /** A company mark in its own colour, on the white disc. Wins over `icon`. */
+  brand?: BrandKey;
   label: string;
   hint?: string;
   selected: boolean;
@@ -51,7 +57,13 @@ export function OptionRow({
         style={[StyleSheet.absoluteFill, { borderRadius: radius.xl, ...curve, backgroundColor: fill, borderWidth: 2, borderColor: edge }]}
       />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.m }}>
-        {icon ? (
+        {brand ? (
+          <View style={{ width: 44, height: 44, borderRadius: radius.round, backgroundColor: t.el, alignItems: 'center', justifyContent: 'center' }}>
+            <Svg width={24} height={24} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+              <Path d={BRAND_PATHS[brand]} fill={fixed.brand[brand]} />
+            </Svg>
+          </View>
+        ) : icon ? (
           <View style={{ width: 44, height: 44, borderRadius: radius.round, backgroundColor: selected ? t.p : t.el, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={icon} size={22} color={selected ? 'op' : 'p'} />
           </View>

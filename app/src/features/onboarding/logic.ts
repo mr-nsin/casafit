@@ -129,12 +129,14 @@ export const HELP_SLIDES: { art: 'ring' | 'mat' | 'week' | 'lock'; title: string
 ];
 
 /** Where people heard about CasaFit. Optional; the answer stays in the onboarding draft on this phone. */
-export const HEARD_OPTIONS: { value: string; label: string; icon: string }[] = [
-  { value: 'social', label: 'Instagram or Facebook', icon: 'share' },
-  { value: 'video', label: 'YouTube', icon: 'smart_display' },
+export const HEARD_OPTIONS: { value: string; label: string; icon: string; brand?: 'instagram' | 'facebook' | 'youtube' | 'whatsapp' | 'google' | 'googleplay' }[] = [
+  { value: 'instagram', label: 'Instagram', icon: 'share', brand: 'instagram' },
+  { value: 'facebook', label: 'Facebook', icon: 'share', brand: 'facebook' },
+  { value: 'youtube', label: 'YouTube', icon: 'smart_display', brand: 'youtube' },
+  { value: 'whatsapp', label: 'WhatsApp', icon: 'share', brand: 'whatsapp' },
+  { value: 'google', label: 'Google search', icon: 'search', brand: 'google' },
+  { value: 'store', label: 'Play Store', icon: 'storefront', brand: 'googleplay' },
   { value: 'friend', label: 'Friend or family', icon: 'groups' },
-  { value: 'search', label: 'Google search', icon: 'search' },
-  { value: 'store', label: 'Play Store or App Store', icon: 'storefront' },
   { value: 'doctor', label: 'Doctor or trainer', icon: 'stethoscope' },
   { value: 'other', label: 'Somewhere else', icon: 'more_horiz' },
 ];

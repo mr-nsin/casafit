@@ -157,7 +157,7 @@ export function HeardScreen() {
       <View style={{ gap: space.s }}>
         {HEARD_OPTIONS.map((o, i) => (
           <Rise key={o.value} index={2 + i}>
-            <OptionRow icon={o.icon as IconName} label={o.label} selected={chosen === o.value} onPress={() => void update({ heardFrom: chosen === o.value ? null : o.value })} />
+            <OptionRow icon={o.icon as IconName} brand={o.brand} label={o.label} selected={chosen === o.value} onPress={() => void update({ heardFrom: chosen === o.value ? null : o.value })} />
           </Rise>
         ))}
       </View>
