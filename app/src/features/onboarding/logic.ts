@@ -17,7 +17,10 @@ export function birthYearOptions(thisYear: number): number[] {
   return Array.from({ length: 83 }, (_, i) => thisYear - 18 - i);
 }
 
-export function canContinueAge(d: Pick<OnboardingDraft, 'birthYear' | 'confirmed18'>, thisYear: number): boolean {
+export function canContinueAge(
+  d: Pick<OnboardingDraft, 'birthYear' | 'confirmed18'>,
+  thisYear: number,
+): boolean {
   return isAdult(d.birthYear, thisYear) && d.confirmed18;
 }
 
@@ -33,14 +36,22 @@ export const BODY_PART_OPTIONS: { value: BodyPart; label: string }[] = [
 export const MAX_BODY_PARTS = 2;
 
 export const STYLE_OPTIONS: { value: Style; label: string; icon: string; blurb: string }[] = [
-  { value: 'normal', label: 'Normal', icon: 'self_improvement', blurb: 'Strength and HIIT-style circuits' },
+  {
+    value: 'normal',
+    label: 'Normal',
+    icon: 'self_improvement',
+    blurb: 'Strength and HIIT-style circuits',
+  },
   { value: 'dance', label: 'Dance', icon: 'music_note', blurb: 'Follow-along cardio routines' },
   { value: 'yoga', label: 'Yoga', icon: 'spa', blurb: 'Flows and gentle holds' },
 ];
 
-export function canContinueGoals(d: Pick<OnboardingDraft, 'goal' | 'bodyParts' | 'styles'>): boolean {
+export function canContinueGoals(
+  d: Pick<OnboardingDraft, 'goal' | 'bodyParts' | 'styles'>,
+): boolean {
   if (!d.goal || d.styles.length < 1) return false;
-  if (d.goal === 'body_part') return d.bodyParts.length >= 1 && d.bodyParts.length <= MAX_BODY_PARTS;
+  if (d.goal === 'body_part')
+    return d.bodyParts.length >= 1 && d.bodyParts.length <= MAX_BODY_PARTS;
   return true;
 }
 
@@ -51,29 +62,47 @@ export const GENDER_OPTIONS: { value: Sex; label: string }[] = [
   { value: 'other', label: 'Other' },
 ];
 /** Level question answers: the stored value, the card title and a plain-words line. */
-export const EXPERIENCE_CARDS: { value: Experience; label: string; hint: string; plan: string }[] = [
-  { value: 'new', label: 'Just starting', hint: 'New to exercise, or a long break', plan: 'Your first weeks: gentle moves, longer rests, and a rest day between sessions.' },
-  { value: 'on_and_off', label: 'On and off', hint: 'I move some weeks and not others', plan: 'We start steady and build a habit, so a missed week never sets you back.' },
-  { value: 'regular', label: 'Already regular', hint: 'I train most weeks', plan: 'You get a fuller week with harder moves from the start.' },
+export const EXPERIENCE_CARDS: { value: Experience; label: string; hint: string; plan: string }[] =
+  [
+    {
+      value: 'new',
+      label: 'Just starting',
+      hint: 'New to exercise, or a long break',
+      plan: 'Your first weeks: gentle moves, longer rests, and a rest day between sessions.',
+    },
+    {
+      value: 'on_and_off',
+      label: 'On and off',
+      hint: 'I move some weeks and not others',
+      plan: 'We start steady and build a habit, so a missed week never sets you back.',
+    },
+    {
+      value: 'regular',
+      label: 'Already regular',
+      hint: 'I train most weeks',
+      plan: 'You get a fuller week with harder moves from the start.',
+    },
+  ];
+export const PAIN_OPTIONS: { value: PainArea | 'none'; label: string; icon: string }[] = [
+  { value: 'none', label: 'None', icon: 'check_circle' },
+  { value: 'knees', label: 'Knees', icon: 'directions_walk' },
+  { value: 'back', label: 'Back', icon: 'accessibility_new' },
+  { value: 'shoulders', label: 'Shoulders', icon: 'sports_gymnastics' },
+  { value: 'wrists', label: 'Wrists', icon: 'waving_hand' },
+  { value: 'other', label: 'Other', icon: 'bone' },
 ];
-export const PAIN_OPTIONS: { value: PainArea | 'none'; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'knees', label: 'Knees' },
-  { value: 'back', label: 'Back' },
-  { value: 'shoulders', label: 'Shoulders' },
-  { value: 'wrists', label: 'Wrists' },
-  { value: 'other', label: 'Other' },
-];
-export const HEALTH_OPTIONS: { value: HealthFlag | 'none'; label: string }[] = [
-  { value: 'heart_bp', label: 'Heart or BP' },
-  { value: 'pregnancy', label: 'Pregnancy or postpartum' },
-  { value: 'recent_surgery', label: 'Recent surgery' },
-  { value: 'none', label: 'None' },
+export const HEALTH_OPTIONS: { value: HealthFlag | 'none'; label: string; icon: string }[] = [
+  { value: 'heart_bp', label: 'Heart or BP', icon: 'monitor_heart' },
+  { value: 'pregnancy', label: 'Pregnancy or postpartum', icon: 'baby' },
+  { value: 'recent_surgery', label: 'Recent surgery', icon: 'surgery' },
+  { value: 'none', label: 'None', icon: 'check_circle' },
 ];
 
 /** Height and weight are optional. Empty is fine; a filled value must be in range. */
-export const parseHeight = (raw: string): { value: number | null; error?: string } => parseHeightCm(raw);
-export const parseWeight = (raw: string): { value: number | null; error?: string } => parseWeightKg(raw);
+export const parseHeight = (raw: string): { value: number | null; error?: string } =>
+  parseHeightCm(raw);
+export const parseWeight = (raw: string): { value: number | null; error?: string } =>
+  parseWeightKg(raw);
 
 /** Even split of the training days across the chosen styles. First styles get the extra days. */
 export function defaultMix(styles: readonly Style[], days: number): Partial<Record<Style, number>> {
@@ -111,7 +140,10 @@ const FLAG_PHRASE: Record<HealthFlag, string> = {
 
 export function healthIntro(flags: readonly HealthFlag[]): string {
   const parts = flags.map((f) => FLAG_PHRASE[f]);
-  const list = parts.length <= 1 ? (parts[0] ?? 'your health') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  const list =
+    parts.length <= 1
+      ? (parts[0] ?? 'your health')
+      : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
   return `You told us about ${list}. We start slower so your body can settle in.`;
 }
 
@@ -121,15 +153,37 @@ export function formatClock(s: number): string {
 }
 
 /** The "how it helps" slides: photo id, a short chip over the photo, a headline and a plain line. */
-export const HELP_SLIDES: { art: 'ring' | 'mat' | 'week' | 'lock'; title: string; body: string }[] = [
-  { art: 'ring', title: 'Short enough to finish', body: 'Two minutes to warm up, eleven of work, two to cool down. A short session you finish beats a long one you skip.' },
-  { art: 'mat', title: 'Nothing to buy', body: 'Every move uses your own body. A bit of floor is all you need, in your living room.' },
-  { art: 'week', title: 'A plan that bends', body: 'Tell us about sore knees or a busy week and we change the moves for you. Never the other way round.' },
-  { art: 'lock', title: 'Private by design', body: 'Form checks use your camera and stay on your phone. Your first two are free, for life.' },
-];
+export const HELP_SLIDES: { art: 'ring' | 'mat' | 'week' | 'lock'; title: string; body: string }[] =
+  [
+    {
+      art: 'ring',
+      title: 'Short enough to finish',
+      body: 'Two minutes to warm up, eleven of work, two to cool down. A short session you finish beats a long one you skip.',
+    },
+    {
+      art: 'mat',
+      title: 'Nothing to buy',
+      body: 'Every move uses your own body. A bit of floor is all you need, in your living room.',
+    },
+    {
+      art: 'week',
+      title: 'A plan that bends',
+      body: 'Tell us about sore knees or a busy week and we change the moves for you. Never the other way round.',
+    },
+    {
+      art: 'lock',
+      title: 'Private by design',
+      body: 'Form checks use your camera and stay on your phone. Your first two are free, for life.',
+    },
+  ];
 
 /** Where people heard about CasaFit. Optional; the answer stays in the onboarding draft on this phone. */
-export const HEARD_OPTIONS: { value: string; label: string; icon: string; brand?: 'instagram' | 'facebook' | 'youtube' | 'whatsapp' | 'google' | 'googleplay' }[] = [
+export const HEARD_OPTIONS: {
+  value: string;
+  label: string;
+  icon: string;
+  brand?: 'instagram' | 'facebook' | 'youtube' | 'whatsapp' | 'google' | 'googleplay';
+}[] = [
   { value: 'instagram', label: 'Instagram', icon: 'share', brand: 'instagram' },
   { value: 'facebook', label: 'Facebook', icon: 'share', brand: 'facebook' },
   { value: 'youtube', label: 'YouTube', icon: 'smart_display', brand: 'youtube' },

@@ -169,7 +169,7 @@ export function WeekPlanScreen() {
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                minHeight: 80,
+                minHeight: quiet ? 64 : 80,
                 borderRadius: radius.xl,
                 ...curve,
                 // Today is apricot and the one raised card; workout days are white with a hairline; days off sit on the canvas.
@@ -184,7 +184,7 @@ export function WeekPlanScreen() {
               {figure ? (
                 <ExerciseVisual exerciseId={figure} size="tile" />
               ) : (
-                <View style={{ width: 64, height: 64, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: quiet ? 48 : 64, height: quiet ? 48 : 64, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name={dayIcon(row)} color={isToday ? 'opc' : 'osv'} />
                 </View>
               )}

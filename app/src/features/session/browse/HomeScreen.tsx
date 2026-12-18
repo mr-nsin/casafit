@@ -240,95 +240,6 @@ function CalendarBlock({ data, done }: { data: PlanData; done: Set<string> }) {
 }
 
 
-type RowTone = 'p' | 'pc' | 'sc';
-const ROW_INK = { p: 'op', pc: 'opc', sc: 'osc' } as const;
-
-/** A plan as a soft row: figure, name, one line of detail and a round play button. */
-function PlanRow({
-  tone,
-  exerciseId,
-  photoId,
-  kicker,
-  title,
-  meta,
-  onOpen,
-  playLabel,
-  playIcon = 'play_arrow',
-  onPlay,
-}: {
-  tone: RowTone;
-  exerciseId: string | undefined;
-  photoId?: string;
-  kicker?: string;
-  title: string;
-  meta: string;
-  onOpen: () => void;
-  playLabel: string;
-  playIcon?: 'play_arrow' | 'directions_walk';
-  onPlay: () => void;
-}) {
-  const t = useTokens();
-  const ink = ROW_INK[tone];
-  const strong = tone === 'p';
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: radius.xxl,
-        ...curve,
-        backgroundColor: t[tone],
-        padding: space.s,
-        gap: space.s,
-      }}
-    >
-      <Touchable
-        label={`${title}, ${meta}`}
-        onPress={onOpen}
-        minSize={64}
-        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.m }}
-      >
-        <ExerciseVisual
-          exerciseId={exerciseId}
-          photoId={photoId}
-          px={64}
-          playing={false}
-          tone="el"
-          style={{ borderRadius: radius.l, borderWidth: 0 }}
-        />
-        <View style={{ flex: 1, gap: 2 }}>
-          {kicker ? (
-            <Text variant="label" color={ink}>
-              {kicker}
-            </Text>
-          ) : null}
-          <Text variant="title" color={ink} numberOfLines={2}>
-            {title}
-          </Text>
-          <Text variant="bodySmall" color={ink} numberOfLines={2}>
-            {meta}
-          </Text>
-        </View>
-      </Touchable>
-      <Touchable
-        label={playLabel}
-        onPress={onPlay}
-        minSize={48}
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: 24,
-          backgroundColor: strong ? t.el : t.p,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon name={playIcon} size={22} color={strong ? 'p' : 'op'} />
-      </Touchable>
-    </View>
-  );
-}
-
 /** Which photo fronts today's hero: by style, then any move in the session that has one, then a calm default. */
 function photoIdForRow(row: PlanDayRow, firstMove: string | undefined): string {
   if (row.style === 'yoga') return 'yoga_flow_15';
@@ -1041,7 +952,6 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
   const workouts = data.rows.filter((r) => r.kind === 'workout');
   const nth = workouts.filter((r) => r.dayIndex <= row.dayIndex).length;
   const safePlans = READY_MADE.filter((p) => isSafePlan(loadContent(), p.id, contentFlags(data.profile)));
-  const suggested = safePlans.slice(0, 2);
   const name = firstName(data.profile?.name);
   const lastSessionAt = data.logs.reduce<number | null>(
     (m, l) => (m === null || l.completedAt > m ? l.completedAt : m),
@@ -1185,19 +1095,6 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
           onStart={start}
           position={row.kind === 'workout' ? `Session ${nth} of ${workouts.length}` : null}
         />
-        {suggested.map((p, i) => (
-          <PlanRow
-            key={p.id}
-            tone={i === 0 ? 'pc' : 'sc'}
-            exerciseId={typicalMoveId(loadContent().plan(p.id)?.work)}
-            photoId={p.id}
-            title={p.title}
-            meta={p.meta}
-            onOpen={() => openReadyMade(nav, p.id, data)}
-            playLabel={`Start ${p.title}`}
-            onPlay={() => openReadyMade(nav, p.id, data)}
-          />
-        ))}
       </View>
       <Rise index={2}>
         <WeekStats
@@ -1207,16 +1104,9 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
           weekTotal={workouts.length}
         />
       </Rise>
-      <HealthSection
-        today={clock.today}
-        workoutMin={data.logs
-          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
-          .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
-      />
-      <WeekProgress data={data} />
       <SectionRow title="Explore workouts" action="See all" onAction={() => nav.navigate('Main', { screen: 'Exercises' })} />
       <SideRow testID="ready-made">
-        {safePlans.slice(2).map(
+        {safePlans.map(
           (p, i) => (
             <TypeCard
               key={p.id}
@@ -1237,6 +1127,13 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
       </Text>
       <BodyPartGrid focus={plan.bodyParts} />
       <FormCheckRow onPress={() => nav.navigate('Paywall')} />
+      <HealthSection
+        today={clock.today}
+        workoutMin={data.logs
+          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
+          .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
+      />
+      <WeekProgress data={data} />
       <MythCard />
     </Page>
   );

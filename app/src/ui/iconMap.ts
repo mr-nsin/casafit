@@ -47,6 +47,13 @@ export const ICONS: Record<string, Glyph> = {
   monitor_weight: g(L.Scale),
   straighten: g(L.Ruler),
   balance: g(L.Scale),
+  // About you (onboarding)
+  gender_male: g(L.Mars),
+  gender_female: g(L.Venus),
+  gender_other: g(L.VenusAndMars),
+  bone: g(L.Bone),
+  baby: g(L.Baby),
+  surgery: g(L.Scissors),
   // Navigation and actions
   arrow_back: g(L.ArrowLeft),
   arrow_forward: g(L.ArrowRight),
