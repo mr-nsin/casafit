@@ -246,15 +246,15 @@ describe('Home, training day', () => {
     expect(await screen.findByText('4,820')).toBeTruthy();
     expect(screen.getByText('of 7,000 steps')).toBeTruthy();
     expect(screen.getByLabelText(/12 brisk minutes/)).toBeTruthy();
-    expect(screen.queryByText(/protein|kcal/i)).toBeNull();
   });
 
-  it('offers to count steps when there is no data yet, and keeps food off the workout tab', async () => {
+  it('offers to count steps when there is no data yet, and shows food as a ring that opens Nutrition', async () => {
     await seed();
     await render(<HomeScreen />);
-    await fireEvent.press(await screen.findByLabelText('Count your steps'));
+    await fireEvent.press(await screen.findByLabelText('0 of 7,000 steps'));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Steps');
-    expect(screen.queryByLabelText(/Food|Protein/)).toBeNull();
+    await fireEvent.press(screen.getByLabelText('0 calories eaten'));
+    expect(mockNav.navigate).toHaveBeenLastCalledWith('Main', { screen: 'Nutrition' });
   });
 
   it('asks for a plan when there is none', async () => {

@@ -62,6 +62,7 @@ import {
 } from './model';
 import { Page, useBackOrHome, useBrowseNav } from './Page';
 import { HealthSection } from './HealthSection';
+import { GlanceTiles, RestMoon } from './HomeGlance';
 import { openReadyMade } from './actions';
 import { comebackRebuildPending, rebuildComebackWeek } from './comeback';
 import { contentFlags, isSafePlan } from './library';
@@ -730,60 +731,7 @@ function BodyPartGrid({ focus }: { focus: string[] }) {
   );
 }
 
-function StatCard({
-  icon,
-  bubble,
-  ink,
-  value,
-  caption,
-  pct,
-  a11y,
-  onPress,
-}: {
-  icon: string;
-  bubble: 'pc' | 'tc';
-  ink: 'p' | 't';
-  value: string;
-  caption: string;
-  pct: number;
-  a11y: string;
-  onPress: () => void;
-}) {
-  const t = useTokens();
-  return (
-    <Touchable
-      label={a11y}
-      onPress={onPress}
-      minSize={120}
-      style={{ ...card(t), flex: 1, padding: space.l, gap: space.s }}
-    >
-      <View
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: t[bubble],
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon name={icon} size={22} color={ink} />
-      </View>
-      <Text variant="headline" tabular>
-        {value}
-      </Text>
-      <Text variant="bodySmall" color="osv">
-        {caption}
-      </Text>
-      <ProgressBar value={pct} label={caption} height={6} tone={ink} />
-    </Touchable>
-  );
-}
-
-const pctOf = (value: number, max: number): number =>
-  max <= 0 ? 0 : Math.min(100, Math.round((value / max) * 100));
-
-/** Sessions and steps, side by side. Workout things only: food lives on the Nutrition tab. */
+/** Today at a glance: sessions, steps and food as three rings (see HomeGlance). */
 function WeekStats({
   today,
   stepGoal,
@@ -796,35 +744,21 @@ function WeekStats({
   weekTotal: number;
 }) {
   const nav = useBrowseNav();
-  const steps = useTodayExtras(today).steps;
-  const count = steps?.steps ?? 0;
+  const extras = useTodayExtras(today);
   return (
-    <View style={{ flexDirection: 'row', gap: space.s }}>
-      <StatCard
-        icon="check_circle"
-        bubble="pc"
-        ink="p"
-        value={`${weekDone} of ${weekTotal}`}
-        caption="Sessions this week"
-        pct={pctOf(weekDone, weekTotal)}
-        a11y={`${weekDone} of ${weekTotal} sessions this week`}
-        onPress={() => nav.navigate('WeekPlan')}
-      />
-      <StatCard
-        icon="directions_walk"
-        bubble="tc"
-        ink="t"
-        value={steps ? formatCount(count) : '0'}
-        caption={`of ${formatCount(stepGoal)} steps`}
-        pct={pctOf(count, stepGoal)}
-        a11y={
-          steps
-            ? `${formatCount(count)} of ${formatCount(stepGoal)} steps, ${steps.briskMinutes} brisk minutes`
-            : 'Count your steps'
-        }
-        onPress={() => nav.navigate('Steps')}
-      />
-    </View>
+    <GlanceTiles
+      weekDone={weekDone}
+      weekTotal={weekTotal}
+      steps={extras.steps?.steps ?? 0}
+      brisk={extras.steps?.briskMinutes ?? 0}
+      stepGoal={stepGoal}
+      kcal={extras.food?.kcal ?? null}
+      kcalTarget={extras.kcalTarget}
+      proteinG={extras.food?.proteinG ?? null}
+      onSessions={() => nav.navigate('WeekPlan')}
+      onSteps={() => nav.navigate('Steps')}
+      onFood={() => nav.navigate('Main', { screen: 'Nutrition' })}
+    />
   );
 }
 
@@ -1178,13 +1112,7 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
       </Text>
       <Rise index={1}>
         <Card tone="pc" radiusSize={radius.xxl} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <View
-            accessible
-            accessibilityLabel="Rest day"
-            style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: fixed.photo.fg, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Icon name="bedtime" size={28} color="p" />
-          </View>
+          <RestMoon />
           <View style={{ flex: 1 }}>
             <Text variant="title" color="opc" accessibilityRole="header">
               Rest day
