@@ -17,7 +17,7 @@ import {
   type VitalsPermissionState,
   type VitalsReading,
 } from '../../../services/vitals';
-import { CountUp, FilledButton, Icon, Text, TextButton, curve, radius, space, useMotion, useTokens } from '../../../ui';
+import { CountUp, Icon, Text, TextButton, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
 
 const KCAL_PER_STEP = 0.04;
 const KCAL_PER_WORKOUT_MIN = 6;
@@ -225,17 +225,28 @@ function ConnectCard({ perm, busy, onConnect, onSample, onSettings }: { perm: Vi
   const t = useTokens();
   const blocked = perm === 'denied_permanent';
   const none = perm === 'unavailable';
+  const sub = none
+    ? 'Health Connect is not on this phone'
+    : blocked
+      ? 'Access is off. Open settings to turn it on'
+      : 'Last night’s sleep and today’s heart rate. Stays on this phone';
   return (
-    <View style={{ ...cardStyle(t), padding: space.l, gap: space.m }}>
-      <CardHead icon="monitor_heart" title="Sleep and heart rate" sub={none ? 'Health Connect is not on this phone' : 'Read from Health Connect on this phone'} tone="sc" />
-      <Text variant="body" color="osv">
-        {none
-          ? 'Install or update Health Connect from the store, and a watch or band that writes to it, to see sleep and heart rate here.'
-          : blocked
-            ? 'Access is off. Turn it on in Health Connect settings to see last night’s sleep and today’s heart rate.'
-            : 'See last night’s sleep and today’s heart rate. They stay on this phone: nothing is stored or sent, and you can turn it off in Privacy.'}
-      </Text>
-      {none ? null : <FilledButton label={blocked ? 'Open settings' : 'Connect'} leadingIcon="monitor_heart" onPress={blocked ? onSettings : onConnect} disabled={busy} />}
+    <View style={{ gap: space.xs }}>
+      <Touchable
+        label={blocked ? 'Open Health Connect settings' : 'Connect sleep and heart rate'}
+        onPress={blocked ? onSettings : onConnect}
+        disabled={none || busy}
+        style={{ ...cardStyle(t), padding: space.m, flexDirection: 'row', alignItems: 'center', gap: space.m }}
+      >
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.sc, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="monitor_heart" size={22} color="osc" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text variant="title">Sleep and heart rate</Text>
+          <Text variant="bodySmall" color="osv">{sub}</Text>
+        </View>
+        {none ? null : <Icon name="chevron_right" size={22} color="osv" />}
+      </Touchable>
       {__DEV__ ? <TextButton label="Try sample data (debug build)" onPress={onSample} /> : null}
     </View>
   );
@@ -254,7 +265,7 @@ export function HealthSection({ today, workoutMin }: { today: string; workoutMin
       <Text variant="title" accessibilityRole="header">
         Health today{v.sample ? ' (sample data)' : ''}
       </Text>
-      <CalorieCard kcal={estimateBurn(steps, workoutMin)} />
+      {estimateBurn(steps, workoutMin) > 0 ? <CalorieCard kcal={estimateBurn(steps, workoutMin)} /> : null}
       {connected ? (
         <View style={{ flexDirection: 'row', gap: space.s }}>
           <SleepCard sleep={v.reading!.sleep} />

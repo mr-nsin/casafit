@@ -518,6 +518,9 @@ function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
             </Text>
           )}
         </View>
+        <Text variant="label" color={d.today ? 'op' : 'osv'} tabular style={{ minHeight: 16, opacity: d.minutes ? 1 : 0 }}>
+          {d.minutes ? `${d.minutes}m` : ' '}
+        </Text>
       </Animated.View>
     </Touchable>
   );

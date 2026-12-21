@@ -109,11 +109,11 @@ export function GlanceTiles({
   const hide = !useShowCalories();
   const food = hide
     ? { value: proteinG ?? 0, total: 100, big: Math.round(proteinG ?? 0), caption: 'g protein today', a11y: `${Math.round(proteinG ?? 0)} grams of protein today`, icon: 'restaurant' }
-    : { value: kcal ?? 0, total: kcalTarget ?? 2000, big: Math.round(kcal ?? 0), caption: kcalTarget ? `of ${formatCount(kcalTarget)} kcal` : 'kcal eaten', a11y: `${Math.round(kcal ?? 0)} calories eaten`, icon: 'restaurant' };
+    : { value: kcal ?? 0, total: kcalTarget ?? 2000, big: Math.round(kcal ?? 0), caption: (kcal ?? 0) === 0 ? 'Log a meal' : kcalTarget ? `of ${formatCount(kcalTarget)} kcal` : 'kcal eaten', a11y: `${Math.round(kcal ?? 0)} calories eaten`, icon: 'restaurant' };
   return (
     <View style={{ flexDirection: 'row', gap: space.s }}>
-      <Tile icon="check_circle" tone="p" value={weekDone} total={weekTotal} big={weekDone} caption={`of ${weekTotal} sessions`} a11y={`${weekDone} of ${weekTotal} sessions this week`} onPress={onSessions} />
-      <Tile icon="directions_walk" tone="t" walk value={steps} total={stepGoal} big={steps} caption={`of ${formatCount(stepGoal)} steps`} a11y={`${formatCount(steps)} of ${formatCount(stepGoal)} steps${brisk > 0 ? `, ${brisk} brisk minutes` : ''}`} onPress={onSteps} />
+      <Tile icon="check_circle" tone="p" value={weekDone} total={weekTotal} big={weekDone} caption={weekDone > 0 ? `of ${weekTotal} sessions` : `${weekTotal} planned this week`} a11y={`${weekDone} of ${weekTotal} sessions this week`} onPress={onSessions} />
+      <Tile icon="directions_walk" tone="t" walk value={steps} total={stepGoal} big={steps} caption={steps > 0 ? `of ${formatCount(stepGoal)} steps` : `Goal ${formatCount(stepGoal)} steps`} a11y={`${formatCount(steps)} of ${formatCount(stepGoal)} steps${brisk > 0 ? `, ${brisk} brisk minutes` : ''}`} onPress={onSteps} />
       <Tile icon={food.icon} tone="p" value={food.value} total={food.total} big={food.big} caption={food.caption} a11y={food.a11y} onPress={onFood} />
     </View>
   );

@@ -491,7 +491,6 @@ describe('Home, rest day', () => {
     await render(<HomeScreen />);
     expect(await screen.findByText('Rest well, Priya')).toBeTruthy();
     expect(screen.getByText('Your muscles get stronger while you rest. Something light is optional.')).toBeTruthy();
-    expect(screen.getByText('0 of 4 workouts done this week. Nicely paced.')).toBeTruthy();
     expect(screen.queryByLabelText('Form check, 2 free left')).toBeTruthy();
     expect(screen.getByLabelText(/10-minute easy walk/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText(/10-minute easy walk/));
@@ -507,7 +506,6 @@ describe('Home, rest day', () => {
     await render(<HomeScreen />);
     expect(await screen.findByText('Tomorrow')).toBeTruthy();
     expect(screen.getByText('Cardio 15')).toBeTruthy();
-    expect(screen.getByText('1 of 4 workouts done this week. Nicely paced.')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText(/Week 1 recap/));
     expect(mockNav.navigate).toHaveBeenLastCalledWith('Recap');
     await fireEvent.press(screen.getByLabelText(/^Cardio 15/));

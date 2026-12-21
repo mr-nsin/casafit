@@ -49,7 +49,6 @@ import {
   completedDates,
   dayIcon,
   dayTitle,
-  formatCount,
   isComeback,
   isKneeFriendly,
   localDate,
@@ -1107,33 +1106,30 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
       }
     >
       <CalendarBlock data={data} done={done} />
-      <Text color="osv" tabular>
-        {doneThisWeek} of {planned} workouts done this week. Nicely paced.
-      </Text>
       <Rise index={1}>
-        <Card tone="pc" radiusSize={radius.xxl} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <RestMoon />
-          <View style={{ flex: 1 }}>
-            <Text variant="title" color="opc" accessibilityRole="header">
-              Rest day
-            </Text>
-            <Text variant="bodySmall" color="opc">
-              Your muscles get stronger while you rest. Something light is optional.
-            </Text>
+        <Card tone="pc" radiusSize={radius.xxl} style={{ gap: space.m }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+            <RestMoon />
+            <View style={{ flex: 1 }}>
+              <Text variant="title" color="opc" accessibilityRole="header">
+                Rest day
+              </Text>
+              <Text variant="bodySmall" color="opc">
+                Your muscles get stronger while you rest. Something light is optional.
+              </Text>
+            </View>
           </View>
+          <FilledButton
+            label="10-minute easy walk"
+            leadingIcon="directions_walk"
+            onPress={() => nav.navigate('Steps')}
+          />
         </Card>
       </Rise>
       <Rise index={2}>
         <WeekStats today={clock.today} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} />
       </Rise>
       <View style={{ gap: space.s }}>
-        <ListRow
-          icon="directions_walk"
-          title="10-minute easy walk"
-          subtitle={`A little movement toward ${formatCount(goal)} steps`}
-          tone="c3"
-          onPress={() => nav.navigate('Steps')}
-        />
         <ListRow
           icon="spa"
           title="Gentle stretch"
