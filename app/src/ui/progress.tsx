@@ -481,44 +481,45 @@ function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
   const rise = pop.interpolate({ inputRange: [0, 1], outputRange: [12, 0] });
   return (
     <Touchable label={d.a11yLabel} selected={d.today} onPress={d.onPress} minSize={44} style={{ width: 46 }}>
-      <Animated.View
-        style={{
-          alignItems: 'center',
-          gap: space.s,
-          paddingTop: space.s,
-          paddingBottom: space.xs,
-          borderRadius: 23,
-          backgroundColor: d.today ? t.p : 'transparent',
-          opacity: pop,
-          transform: [{ translateY: rise }],
-        }}
-      >
-        <Text variant="label" color={d.today ? 'op' : 'osv'}>
-          {d.day}
-        </Text>
+      <Animated.View style={{ alignItems: 'center', gap: space.xs, opacity: pop, transform: [{ translateY: rise }] }}>
         <View
           style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            backgroundColor: d.done ? t.pc : t.el,
-            borderWidth: d.today ? 2 : 1,
-            borderColor: d.today ? t.pc : t.edge,
             alignItems: 'center',
-            justifyContent: 'center',
+            gap: space.s,
+            paddingTop: space.s,
+            paddingBottom: space.xs,
+            width: 46,
+            borderRadius: 23,
+            backgroundColor: d.today ? t.p : 'transparent',
           }}
         >
-          {d.done ? (
-            <Icon name="check" size={18} color="opc" />
-          ) : d.rest ? (
-            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.ol }} />
-          ) : (
-            <Text variant="labelStrong" color="on" tabular>
-              {d.date}
-            </Text>
-          )}
+          <Text variant="label" color={d.today ? 'op' : 'osv'}>
+            {d.day}
+          </Text>
+          <View
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              backgroundColor: d.done ? t.pc : t.el,
+              borderWidth: d.today ? 2 : 1,
+              borderColor: d.today ? t.pc : t.edge,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {d.done ? (
+              <Icon name="check" size={18} color="opc" />
+            ) : d.rest ? (
+              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.ol }} />
+            ) : (
+              <Text variant="labelStrong" color="on" tabular>
+                {d.date}
+              </Text>
+            )}
+          </View>
         </View>
-        <Text variant="label" color={d.today ? 'op' : 'osv'} tabular style={{ minHeight: 16, opacity: d.minutes ? 1 : 0 }}>
+        <Text variant="label" color={d.today ? 'p' : 'osv'} tabular style={{ minHeight: 16, opacity: d.minutes ? 1 : 0 }}>
           {d.minutes ? `${d.minutes}m` : ' '}
         </Text>
       </Animated.View>

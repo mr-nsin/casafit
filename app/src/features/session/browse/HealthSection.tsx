@@ -17,7 +17,7 @@ import {
   type VitalsPermissionState,
   type VitalsReading,
 } from '../../../services/vitals';
-import { CountUp, Icon, Text, TextButton, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
+import { BatteryBar, CountUp, Icon, Text, TextButton, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
 
 const KCAL_PER_STEP = 0.04;
 const KCAL_PER_WORKOUT_MIN = 6;
@@ -201,15 +201,15 @@ function HeartCard({ heart }: { heart: HeartDay | null }) {
               bpm
             </Text>
           </View>
-          <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: 44 }}>
-            {line ? (
-              <Svg width={w} height={44}>
-                <Polyline points={line} fill="none" stroke={t.s} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-              </Svg>
-            ) : null}
-          </View>
+          <BatteryBar
+            frac={heart.maxBpm > 0 ? heart.latestBpm / heart.maxBpm : 0}
+            label={`${heart.latestBpm}`}
+            capLabel={`${heart.minBpm}`}
+            tone="s"
+            a11yLabel={`Now ${heart.latestBpm}, today's low ${heart.minBpm}`}
+          />
           <Text variant="label" color="osv" tabular>
-            Today {heart.minBpm} to {heart.maxBpm}
+            Now, and today’s low. Peak {heart.maxBpm}
           </Text>
         </>
       ) : (

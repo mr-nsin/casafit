@@ -244,7 +244,7 @@ describe('Home, training day', () => {
     await db.repos.profile.save({ stepGoal: 7000 });
     await render(<HomeScreen />);
     expect(await screen.findByText('4,820')).toBeTruthy();
-    expect(screen.getByText('of 7,000 steps')).toBeTruthy();
+    expect(screen.getByText('of 7,000')).toBeTruthy();
     expect(screen.getByLabelText(/12 brisk minutes/)).toBeTruthy();
   });
 

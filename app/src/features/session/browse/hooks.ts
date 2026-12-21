@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 
+import { addDays } from '../../../engine';
 import type { FoodEntry, PlanDayRow, PlanRow, Profile, SessionLog, StepSummary } from '../../../db/repositories';
 import { deviceTzOffsetMin } from '../../../services/step-counter';
 import { getRepositories, hasRepositories } from '../../../state/storage';
@@ -101,6 +102,8 @@ export function useWeekRows(week: number | null, reloadKey?: unknown): { rows: P
 
 export interface TodayExtras {
   steps: StepSummary | null;
+  /** Steps for the last seven days, oldest first, today last. Zero where nothing was recorded. */
+  stepsWeek: number[];
   food: { kcal: number; proteinG: number; entries: number } | null;
   proteinTargetG: number | null;
   kcalTarget: number | null;
@@ -108,18 +111,19 @@ export interface TodayExtras {
 
 /** Today's step summary and food totals, only when the data already exists. Nothing is estimated. */
 export function useTodayExtras(today: string | null): TodayExtras {
-  const [extras, setExtras] = useState<TodayExtras>({ steps: null, food: null, proteinTargetG: null, kcalTarget: null });
+  const [extras, setExtras] = useState<TodayExtras>({ steps: null, stepsWeek: [], food: null, proteinTargetG: null, kcalTarget: null });
   useFocusEffect(
     useCallback(() => {
       if (!today || !hasRepositories()) return undefined;
       let live = true;
       const repos = getRepositories();
-      void Promise.all([repos.steps.range(today, today), repos.food.forDay(today), repos.nutrition.getProfile()])
+      void Promise.all([repos.steps.range(addDays(today, -6), today), repos.food.forDay(today), repos.nutrition.getProfile()])
         .then(([steps, entries, np]) => {
           if (!live) return;
           const counted = (entries as FoodEntry[]).filter((e) => e.snapshot);
           setExtras({
-            steps: steps[0] ?? null,
+            steps: steps.find((r) => r.onDate === today) ?? null,
+            stepsWeek: Array.from({ length: 7 }, (_, i) => steps.find((r) => r.onDate === addDays(today, i - 6))?.steps ?? 0),
             food: counted.length
               ? {
                   kcal: counted.reduce((a, e) => a + e.snapshot!.kcal, 0),

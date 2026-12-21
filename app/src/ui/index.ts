@@ -21,6 +21,7 @@ export * from './PhotoCard';
 export * from './FullBleed';
 export * from './YearWheel';
 export * from './DotArc';
+export * from './BatteryBar';
 export * from './PersonAvatar';
 export * from './exercisePhotos';
 export * from './Rise';

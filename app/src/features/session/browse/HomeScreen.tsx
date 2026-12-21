@@ -61,7 +61,7 @@ import {
 } from './model';
 import { Page, useBackOrHome, useBrowseNav } from './Page';
 import { HealthSection } from './HealthSection';
-import { GlanceTiles, RestMoon } from './HomeGlance';
+import { GlanceTiles, RestMoon, type WeekPill } from './HomeGlance';
 import { openReadyMade } from './actions';
 import { comebackRebuildPending, rebuildComebackWeek } from './comeback';
 import { contentFlags, isSafePlan } from './library';
@@ -730,17 +730,28 @@ function BodyPartGrid({ focus }: { focus: string[] }) {
   );
 }
 
+/** The seven days of the plan week as pills for the sessions card. */
+function weekPillsOf(data: PlanData, done: Set<string>): WeekPill[] {
+  const clock = data.clock!;
+  return clock.dates.map((date, i) => {
+    const row = data.rows.find((r) => r.dayIndex === i);
+    return { label: WEEKDAY_SHORT[weekdayIndex(date)]!.slice(0, 1), done: done.has(date), today: i === clock.dayIndex, planned: !!row && row.kind !== 'rest' };
+  });
+}
+
 /** Today at a glance: sessions, steps and food as three rings (see HomeGlance). */
 function WeekStats({
   today,
   stepGoal,
   weekDone,
   weekTotal,
+  weekPills,
 }: {
   today: string;
   stepGoal: number;
   weekDone: number;
   weekTotal: number;
+  weekPills: WeekPill[];
 }) {
   const nav = useBrowseNav();
   const extras = useTodayExtras(today);
@@ -748,12 +759,15 @@ function WeekStats({
     <GlanceTiles
       weekDone={weekDone}
       weekTotal={weekTotal}
+      weekPills={weekPills}
+      stepsWeek={extras.stepsWeek}
       steps={extras.steps?.steps ?? 0}
       brisk={extras.steps?.briskMinutes ?? 0}
       stepGoal={stepGoal}
       kcal={extras.food?.kcal ?? null}
       kcalTarget={extras.kcalTarget}
       proteinG={extras.food?.proteinG ?? null}
+      proteinTargetG={extras.proteinTargetG}
       onSessions={() => nav.navigate('WeekPlan')}
       onSteps={() => nav.navigate('Steps')}
       onFood={() => nav.navigate('Main', { screen: 'Nutrition' })}
@@ -1035,6 +1049,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
           stepGoal={data.profile?.stepGoal ?? 7000}
           weekDone={workouts.filter((r) => done.has(clock.dates[r.dayIndex]!)).length}
           weekTotal={workouts.length}
+          weekPills={weekPillsOf(data, done)}
         />
       </Rise>
       <SectionRow title="Explore workouts" action="See all" onAction={() => nav.navigate('Main', { screen: 'Exercises' })} />
@@ -1127,7 +1142,7 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
         </Card>
       </Rise>
       <Rise index={2}>
-        <WeekStats today={clock.today} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} />
+        <WeekStats today={clock.today} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} weekPills={weekPillsOf(data, done)} />
       </Rise>
       <View style={{ gap: space.s }}>
         <ListRow

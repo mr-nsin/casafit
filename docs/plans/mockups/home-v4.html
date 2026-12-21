@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CasaFit Home v4 mockup</title>
+<style>
+:root{--p:#4A6B55;--pp:#3A5544;--deep:#2C4636;--pc:#DCE7DA;--s:#7A5B4C;--sc:#F3E0D3;--peach:#E8B79A;--t:#5B5480;--tc:#E6E1F2;--bg:#FBF9F5;--on:#2A2A26;--osv:#66665D;--el:#FFFEFC;--c3:#EFEBE2;--c4:#E8E3D8;--edge:rgba(74,107,85,.12);--cream:#FBF9F5}
+*{box-sizing:border-box;margin:0}
+body{background:#d9d4c8;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--on);display:flex;gap:32px;justify-content:center;padding:24px;flex-wrap:wrap}
+.phone{width:390px;background:var(--bg);border-radius:36px;padding:18px 20px 28px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+h1,.big{font-family:Fraunces,Georgia,serif;font-weight:600}
+.hdr{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--tc)}
+.hdr small{font-size:13px;color:var(--osv);display:block}.hdr h1{font-size:28px;line-height:1.1}
+.bell{margin-left:auto;width:44px;height:44px;border-radius:50%;background:var(--c3)}
+.streak{margin-left:auto;display:flex;gap:6px;align-items:center;background:var(--sc);color:var(--s);padding:8px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.week{display:flex;justify-content:space-between;margin-bottom:16px}
+.d{width:46px;text-align:center;font-size:12px;color:var(--osv)}
+.d i{display:grid;place-items:center;margin:6px auto 3px;width:38px;height:38px;border-radius:50%;border:1px solid var(--c4);background:var(--el);font-style:normal;font-size:14px;font-weight:600;color:var(--on)}
+.d.done i{background:var(--p);color:#fff;border-color:var(--p)}
+.d.today{background:var(--p);border-radius:24px;padding-top:6px;padding-bottom:6px;color:#fff}.d.today i{border:2px solid var(--pc)}
+.d b{display:block;font-weight:600;font-size:12px;min-height:16px}
+/* hero */
+.card{border-radius:28px;padding:18px;margin-bottom:12px}
+.hero{background:linear-gradient(160deg,var(--deep),var(--pp));color:var(--cream);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(232,183,154,.28),transparent 65%)}
+.row{display:flex;justify-content:space-between;align-items:flex-start}
+.lbl{font-size:13px;opacity:.8;font-weight:600;display:flex;align-items:center;gap:8px}
+.ico{width:30px;height:30px;border-radius:50%;background:rgba(251,249,245,.14);display:grid;place-items:center;font-size:15px}
+.num{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:52px;line-height:1;letter-spacing:-1px;margin-top:10px}
+.num small{font-family:"Plus Jakarta Sans";font-size:14px;font-weight:600;opacity:.75;letter-spacing:0;margin-left:6px}
+.pill{font-size:12px;font-weight:700;background:rgba(232,183,154,.2);color:var(--peach);padding:6px 10px;border-radius:99px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:84px;margin-top:16px}
+.bars span{flex:1;border-radius:6px;background:rgba(251,249,245,.2)}
+.bars span.on{background:var(--cream)}.bars span.now{background:var(--peach)}
+.axis{display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin-top:6px;font-weight:600}
+/* two small */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.two .card{margin:0;padding:16px}
+.sess{background:var(--pc)}.food{background:var(--sc)}
+.two .lbl{opacity:1;color:var(--on)}.two .ico{background:rgba(42,42,38,.08)}
+.two .num{font-size:40px;color:var(--on)}.two .num small{color:var(--osv);opacity:1}
+.pills{display:flex;gap:5px;align-items:flex-end;height:44px;margin-top:12px}
+.pills span{flex:1;border-radius:99px;background:rgba(74,107,85,.18);height:14px}
+.pills span.f{background:var(--p)}.pills span.t{height:44px;background:var(--p)}.pills span.tn{height:44px;border:2px solid var(--p);background:transparent}
+.macro{display:flex;height:22px;border-radius:99px;overflow:hidden;margin-top:12px;gap:3px}
+.macro span{border-radius:99px}.m1{background:var(--s)}.m2{background:var(--peach)}.m3{background:var(--t)}.macro .rest{background:rgba(122,91,76,.15);flex:1}
+.leg{display:flex;justify-content:space-between;font-size:11px;color:var(--osv);margin-top:6px;font-weight:600}
+.rest-card{background:var(--pc);display:flex;gap:14px;align-items:center}
+.moon{width:56px;height:56px;border-radius:50%;background:var(--cream);display:grid;place-items:center;font-size:26px;box-shadow:0 0 0 8px rgba(251,249,245,.5)}
+.btn{margin-top:12px;display:block;text-align:center;background:var(--p);color:#fff;font-weight:700;padding:15px;border-radius:99px;font-size:16px}
+h3{font-size:18px;margin:16px 0 8px}
+.list{background:var(--c3);border-radius:20px;padding:14px 16px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
+.cap{max-width:390px;font-size:13px;color:#555;align-self:flex-start;line-height:1.5}
+</style></head><body>
+
+<div class="phone">
+  <div class="hdr"><div class="av"></div><div><small>Wednesday · Week 3</small><h1>Good morning, Priya</h1></div></div>
+  <div class="week">
+    <div class="d done">Sun<i>✓</i><b>15m</b></div><div class="d done">Mon<i>✓</i><b>15m</b></div><div class="d">Tue<i>·</i><b></b></div>
+    <div class="d today">Wed<i>22</i><b></b></div><div class="d">Thu<i>23</i><b></b></div><div class="d">Fri<i>24</i><b></b></div><div class="d">Sat<i>25</i><b></b></div>
+  </div>
+
+  <div class="card hero">
+    <div class="row"><div class="lbl"><span class="ico">👣</span>Steps today</div><span class="pill">78% of goal</span></div>
+    <div class="num">5,460<small>of 7,000</small></div>
+    <div class="bars" id="bars"></div>
+    <div class="axis"><span>6 am</span><span>12 pm</span><span>6 pm</span><span>now</span></div>
+  </div>
+
+  <div class="two">
+    <div class="card sess"><div class="lbl"><span class="ico">✓</span>Sessions</div>
+      <div class="num">2<small>of 4</small></div>
+      <div class="pills"><span class="f"></span><span class="f"></span><span class="tn"></span><span></span><span></span><span></span><span></span></div>
+      <div class="leg"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div>
+    <div class="card food"><div class="lbl"><span class="ico">🍽</span>Food</div>
+      <div class="num">1,450<small>kcal</small></div>
+      <div class="macro"><span class="m1" style="width:26%"></span><span class="m2" style="width:30%"></span><span class="m3" style="width:12%"></span><span class="rest"></span></div>
+      <div class="leg"><span>Protein</span><span>Carbs</span><span>Fat</span></div></div>
+  </div>
+  <div class="card rest-card" style="background:var(--tc)"><div class="moon">🌙</div><div><b style="font-size:17px">Today: Push 15</b><div style="font-size:13px;color:var(--osv);margin-top:2px">15 min · No equipment</div></div></div>
+  <div class="btn" style="margin-top:-2px">Start workout</div>
+</div>
+
+<div class="phone">
+  <div class="hdr"><div class="av"></div><div><small>Monday · Week 1</small><h1>Rest well</h1></div><div class="streak">🔥 3 days</div></div>
+  <div class="card rest-card" style="flex-direction:column;align-items:stretch">
+    <div style="display:flex;gap:14px;align-items:center"><div class="moon">🌙</div><div><b style="font-size:20px;font-family:Fraunces,serif">Rest day</b><div style="font-size:13px;color:#333;margin-top:2px">Your muscles get stronger while you rest.</div></div></div>
+    <div class="btn" style="margin-top:4px">10-minute easy walk</div>
+  </div>
+  <div class="card hero">
+    <div class="row"><div class="lbl"><span class="ico">👣</span>Steps today</div><span class="pill">Goal 7,000</span></div>
+    <div class="num">0<small>of 7,000</small></div>
+    <div class="bars" id="bars2"></div>
+    <div class="axis"><span>6 am</span><span>12 pm</span><span>6 pm</span><span>now</span></div>
+  </div>
+  <div class="two">
+    <div class="card sess"><div class="lbl"><span class="ico">✓</span>Sessions</div><div class="num">0<small>of 4</small></div>
+      <div class="pills"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="leg"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div>
+    <div class="card food"><div class="lbl"><span class="ico">🍽</span>Food</div><div class="num" style="font-size:24px;padding-top:12px">Log a meal</div>
+      <div class="macro"><span class="rest"></span></div><div class="leg"><span>Protein</span><span>Carbs</span><span>Fat</span></div></div>
+  </div>
+  <div class="list"><span>Gentle stretch · 8 min</span><span>›</span></div>
+  <div class="list"><span>Tomorrow · Pull 15</span><span>›</span></div>
+</div>
+
+<div class="cap"><b>Home v4 direction.</b> One dark sage hero for steps (hour-by-hour fat bars, current hour in peach), two bold pastel cards below: week pills for sessions, macro band for food. Streak chip in the header on rest day. Same palette as the app; contrast comes from one deep card and chunky shapes.</div>
+<script>
+function mk(id,vals,nowIdx){const el=document.getElementById(id);vals.forEach((v,i)=>{const s=document.createElement('span');s.style.height=(8+v*76)+'px';if(v>0)s.className=i===nowIdx?'now':'on';el.appendChild(s)})}
+mk('bars',[.1,.2,.55,.8,.35,.25,.5,.9,.6,.3,.45,.7,.5,.15,.4,.65,.3,.5,.25,.35,.1,.05,.45,.6].slice(0,22),21);
+mk('bars2',new Array(22).fill(0),-1);
+</script></body></html>
