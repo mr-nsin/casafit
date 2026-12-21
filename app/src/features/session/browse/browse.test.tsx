@@ -490,7 +490,7 @@ describe('Home, rest day', () => {
     await seed({ dayOffset: 2 });
     await render(<HomeScreen />);
     expect(await screen.findByText('Rest well, Priya')).toBeTruthy();
-    expect(screen.getByText('Your muscles get stronger while you rest. Keep it easy today.')).toBeTruthy();
+    expect(screen.getByText('Your muscles get stronger while you rest. Something light is optional.')).toBeTruthy();
     expect(screen.getByText('0 of 4 workouts done this week. Nicely paced.')).toBeTruthy();
     expect(screen.queryByLabelText('Form check, 2 free left')).toBeTruthy();
     expect(screen.getByLabelText(/10-minute easy walk/)).toBeTruthy();

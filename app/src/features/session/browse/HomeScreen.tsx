@@ -1127,14 +1127,14 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
       </Text>
       <BodyPartGrid focus={plan.bodyParts} />
       <FormCheckRow onPress={() => nav.navigate('Paywall')} />
+      <WeekProgress data={data} />
+      <MythCard />
       <HealthSection
         today={clock.today}
         workoutMin={data.logs
           .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
           .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
       />
-      <WeekProgress data={data} />
-      <MythCard />
     </Page>
   );
 }
@@ -1177,31 +1177,27 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
         {doneThisWeek} of {planned} workouts done this week. Nicely paced.
       </Text>
       <Rise index={1}>
-        <Card tone="pc" radiusSize={radius.xxl} style={{ gap: space.s, alignItems: 'center' }}>
+        <Card tone="pc" radiusSize={radius.xxl} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           <View
             accessible
             accessibilityLabel="Rest day"
-            style={{ minHeight: 44, justifyContent: 'center' }}
+            style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: fixed.photo.fg, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Icon name="bedtime" size={36} color="opc" />
+            <Icon name="bedtime" size={28} color="p" />
           </View>
-          <Text variant="label" color="opc">
-            Today
-          </Text>
-          <Text variant="headline" color="opc" accessibilityRole="header">
-            Rest day
-          </Text>
-          <Text color="opc" style={{ textAlign: 'center' }}>
-            Your muscles get stronger while you rest. Keep it easy today.
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text variant="title" color="opc" accessibilityRole="header">
+              Rest day
+            </Text>
+            <Text variant="bodySmall" color="opc">
+              Your muscles get stronger while you rest. Something light is optional.
+            </Text>
+          </View>
         </Card>
       </Rise>
-      <HealthSection
-        today={clock.today}
-        workoutMin={data.logs
-          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
-          .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
-      />
+      <Rise index={2}>
+        <WeekStats today={clock.today} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} />
+      </Rise>
       <View style={{ gap: space.s }}>
         <ListRow
           icon="directions_walk"
@@ -1259,6 +1255,12 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
         </View>
       ) : null}
       <FormCheckRow onPress={() => nav.navigate('Paywall')} />
+      <HealthSection
+        today={clock.today}
+        workoutMin={data.logs
+          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
+          .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
+      />
     </Page>
   );
 }
