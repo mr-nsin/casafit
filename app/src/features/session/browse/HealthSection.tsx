@@ -99,7 +99,7 @@ function RiseBar({ index, height, max, color }: { index: number; height: number;
   const h = Math.max(6, Math.round(height * max));
   return (
     <View style={{ flex: 1, height: max, justifyContent: 'flex-end', alignItems: 'center' }}>
-      <Animated.View style={{ width: 6, height: h, borderRadius: 3, backgroundColor: color, transformOrigin: 'bottom', transform: [{ scaleY: grow }] }} />
+      <Animated.View style={{ width: '100%', height: h, borderRadius: 8, backgroundColor: color, transformOrigin: 'bottom', transform: [{ scaleY: grow }] }} />
     </View>
   );
 }
@@ -158,6 +158,28 @@ function CalorieCard({ kcal }: { kcal: number }) {
   );
 }
 
+/** Averages a long series into n groups so the bars read as a few strong shapes, not noise. */
+function groupBars(bars: number[], n: number): number[] {
+  if (bars.length <= n) return bars;
+  return Array.from({ length: n }, (_, i) => {
+    const from = Math.floor((i * bars.length) / n);
+    const to = Math.max(from + 1, Math.floor(((i + 1) * bars.length) / n));
+    const part = bars.slice(from, to);
+    return part.reduce((a, v) => a + v, 0) / part.length;
+  });
+}
+
+function Legend({ color, label }: { color: string; label: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
+      <Text variant="label" color="osv">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
 function SleepCard({ sleep }: { sleep: SleepNight | null }) {
   const t = useTokens();
   return (
@@ -168,10 +190,14 @@ function SleepCard({ sleep }: { sleep: SleepNight | null }) {
           <Text variant="headline" tabular>
             {hoursAndMinutes(sleep.asleepMin)}
           </Text>
-          <View style={{ flexDirection: 'row', height: 56 }}>
-            {sleep.bars.map((b, i) => (
-              <RiseBar key={i} index={i} height={0.25 + 0.75 * b} max={56} color={b > 0.8 ? t.p : b > 0.4 ? t.s : t.ol} />
+          <View style={{ flexDirection: 'row', gap: 5, height: 64, alignItems: 'flex-end' }}>
+            {groupBars(sleep.bars, 10).map((b, i) => (
+              <RiseBar key={i} index={i} height={0.3 + 0.7 * b} max={64} color={b > 0.6 ? t.p : t.pc} />
             ))}
+          </View>
+          <View style={{ flexDirection: 'row', gap: space.m }}>
+            <Legend color={t.p} label="Deep" />
+            <Legend color={t.pc} label="Light" />
           </View>
         </>
       ) : (
@@ -202,15 +228,22 @@ function HeartCard({ heart }: { heart: HeartDay | null }) {
             </Text>
           </View>
           <BatteryBar
-            frac={heart.maxBpm > 0 ? heart.latestBpm / heart.maxBpm : 0}
+            frac={heart.maxBpm > heart.minBpm ? (heart.latestBpm - heart.minBpm) / (heart.maxBpm - heart.minBpm) : 0.5}
+            minFrac={0.28}
             label={`${heart.latestBpm}`}
-            capLabel={`${heart.minBpm}`}
+            capLabel={`${heart.maxBpm}`}
             tone="s"
-            a11yLabel={`Now ${heart.latestBpm}, today's low ${heart.minBpm}`}
+            height={52}
+            a11yLabel={`Now ${heart.latestBpm}, today's low ${heart.minBpm}, peak ${heart.maxBpm}`}
           />
-          <Text variant="label" color="osv" tabular>
-            Now, and today’s low. Peak {heart.maxBpm}
-          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text variant="label" color="osv" tabular>
+              Low {heart.minBpm}
+            </Text>
+            <Text variant="label" color="osv" tabular>
+              Peak {heart.maxBpm}
+            </Text>
+          </View>
         </>
       ) : (
         <Text variant="bodySmall" color="osv">

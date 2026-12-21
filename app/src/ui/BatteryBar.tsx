@@ -15,6 +15,7 @@ export function BatteryBar({
   label,
   capLabel,
   height = 48,
+  minFrac = 0,
   tone = 'p',
   delay = 300,
   a11yLabel,
@@ -26,13 +27,15 @@ export function BatteryBar({
   /** In the cap at the right end. */
   capLabel?: string;
   height?: number;
+  /** The fill never charges less than this, so a low reading still holds its label. */
+  minFrac?: number;
   tone?: 'p' | 's' | 't';
   delay?: number;
   a11yLabel?: string;
 }) {
   const t = useTokens();
   const { reduced } = useMotion();
-  const f = Math.min(1, Math.max(0, frac));
+  const f = Math.min(1, Math.max(minFrac, frac));
   const w = useSharedValue(reduced ? f : 0);
   useEffect(() => {
     w.value = reduced ? f : withDelay(delay, withSpring(f, { damping: 15, stiffness: 120 }));
@@ -43,15 +46,16 @@ export function BatteryBar({
   return (
     <View accessible={!!a11yLabel} accessibilityLabel={a11yLabel} style={{ flexDirection: 'row', alignItems: 'stretch', height, gap: 3 }}>
       <View style={{ flex: 1, borderRadius: height / 2.4, backgroundColor: t.c4, overflow: 'hidden', justifyContent: 'center' }}>
-        <Reanimated.View style={[{ height: '100%', borderRadius: height / 2.4, backgroundColor: t[tone], justifyContent: 'center', paddingHorizontal: 14, minWidth: 56 }, fill]}>
-          <Text variant="labelStrong" color={ink} tabular numberOfLines={1}>
+        <Reanimated.View style={[{ height: '100%', borderRadius: height / 2.4, backgroundColor: t[tone], justifyContent: 'center', paddingHorizontal: 14, minWidth: label ? 56 : 0 }, fill]}>
+          <View pointerEvents="none" style={{ display: label ? 'flex' : 'none', position: 'absolute', left: 10, right: 10, top: 5, height: Math.max(4, height * 0.16), borderRadius: 99, backgroundColor: t.op, opacity: 0.18 }} />
+          <Text variant="title" color={ink} tabular numberOfLines={1} style={{ paddingTop: 2 }}>
             {label}
           </Text>
         </Reanimated.View>
       </View>
       {capLabel ? (
         <View style={{ minWidth: 48, paddingHorizontal: 10, borderRadius: height / 3, backgroundColor: t.c4, alignItems: 'center', justifyContent: 'center' }}>
-          <Text variant="labelStrong" color="osv" tabular numberOfLines={1}>
+          <Text variant="title" color="osv" tabular numberOfLines={1}>
             {capLabel}
           </Text>
         </View>
