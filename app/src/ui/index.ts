@@ -20,6 +20,7 @@ export * from './session';
 export * from './PhotoCard';
 export * from './FullBleed';
 export * from './YearWheel';
+export * from './DotArc';
 export * from './PersonAvatar';
 export * from './exercisePhotos';
 export * from './Rise';
