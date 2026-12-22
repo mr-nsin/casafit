@@ -144,3 +144,5 @@ Last updated: 15 December 2026 (UI v2: five tabs, Home hero, motion kit, Exercis
 
 - Home v4 pass 7: living DayHero card (sky gradient follows dawn, noon and dusk, breathing orb, one-line week status), count-up numbers and an inner top highlight on Your day tiles. Hero height fix after the first emulator look is not re-checked on device. Next: grain texture, weekly photo strip.
 
+- Home v4 pass 8: DayHero redone with a radial glow, lit sun or moon disc, drifting ripples, floating motes or twinkling stars and staggered text entry; Your day gets a photo "Your week" strip (done, today, planned, rest chips), full-width Food tile, and the 7-day steps label clipping fixed. Hero animation not re-checked on device after the redo (emulator was starved of memory). Next: grain texture, check hero on emulator.
+

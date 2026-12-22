@@ -8,8 +8,9 @@ import Reanimated, { Easing as ReEasing, useAnimatedStyle, useSharedValue, withD
 
 import { useShowCalories } from '../../../state/preferences';
 import { BatteryBar, CountUp, Icon, Sparkline, Text, Touchable, curve, fixed, radius, space, useMotion, useReducedMotion, useTokens } from '../../../ui';
-import { InsightToast, pickInsight } from './InsightToast';
+import { InsightToast } from './InsightToast';
 import { MetricTile } from './MetricTile';
+import { WeekStrip } from './WeekStrip';
 import { formatCount } from './model';
 
 const SPRING = { damping: 13, stiffness: 150, mass: 0.8 } as const;
@@ -173,36 +174,21 @@ export function GlanceTiles({
       <Text variant="title" accessibilityRole="header" style={{ marginTop: space.s }}>
         Your day
       </Text>
-      <View style={{ flexDirection: 'row', gap: space.s }}>
-        <MetricTile
-          index={0}
-          icon="check_circle"
-          tone="p"
-          label="Sessions"
-          value={String(weekDone)}
-          count={weekDone}
-          unit={`of ${weekTotal}`}
-          hint="This week"
-          a11y={`${weekDone} of ${weekTotal} sessions this week`}
-          onPress={onSessions}
-          reached={weekTotal > 0 && weekDone >= weekTotal}
-          viz={<WeekDots pills={weekPills} />}
-        />
-        <MetricTile
-          index={1}
-          icon="restaurant"
-          tone="s"
-          label={hide ? 'Protein' : 'Food'}
-          value={foodEmpty ? '—' : formatCount(foodValue)}
-          count={foodEmpty ? undefined : foodValue}
-          unit={foodEmpty ? 'Log a meal' : hide ? 'g' : 'kcal'}
-          hint={foodEmpty ? undefined : foodTarget > foodValue ? `${formatCount(foodTarget - foodValue)} ${hide ? 'g ' : ''}left` : 'Goal reached'}
-          a11y={hide ? `${foodValue} grams of protein today` : `${foodValue} calories eaten`}
-          onPress={onFood}
-          reached={foodTarget > 0 && foodValue >= foodTarget}
-          viz={<BatteryBar frac={foodTarget > 0 ? foodValue / foodTarget : 0} label="" tone="s" height={28} delay={520} />}
-        />
-      </View>
+      <MetricTile
+        index={1}
+        icon="restaurant"
+        tone="s"
+        label={hide ? 'Protein' : 'Food'}
+        value={foodEmpty ? '—' : formatCount(foodValue)}
+        count={foodEmpty ? undefined : foodValue}
+        unit={foodEmpty ? 'Log a meal' : hide ? 'g' : 'kcal'}
+        hint={foodEmpty ? undefined : foodTarget > foodValue ? `${formatCount(foodTarget - foodValue)} ${hide ? 'g ' : ''}left` : 'Goal reached'}
+        wide
+        a11y={hide ? `${foodValue} grams of protein today` : `${foodValue} calories eaten`}
+        onPress={onFood}
+        reached={foodTarget > 0 && foodValue >= foodTarget}
+        viz={<BatteryBar frac={foodTarget > 0 ? foodValue / foodTarget : 0} label="" tone="s" height={28} delay={520} />}
+      />
       <MetricTile
         index={2}
         icon="trending_up"
@@ -215,6 +201,17 @@ export function GlanceTiles({
         wide
         viz={<TrendLine values={stepsWeek.length ? stepsWeek : [0, 0, 0, 0, 0, 0, 0]} />}
       />
+      <MetricTile
+        index={3}
+        icon="check_circle"
+        tone="p"
+        label="Your week"
+        value={String(weekDone)}
+        unit={`of ${weekTotal} sessions`}
+        a11y={`${weekDone} of ${weekTotal} sessions this week`}
+        wide
+        viz={<WeekStrip pills={weekPills} />}
+      />
       {extra}
     </View>
   );
@@ -222,11 +219,10 @@ export function GlanceTiles({
 
 /** A full-width line chart for the wide tile. Measures its own width so the line fills the card. */
 function TrendLine({ values }: { values: number[] }) {
-  const t = useTokens();
   const [w, setW] = React.useState(0);
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: 60 }}>
-      {w > 0 ? <Sparkline values={values} width={w} height={60} tone="p" delay={520} /> : null}
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <View style={{ height: 60 }}>{w > 0 ? <Sparkline values={values} width={w} height={60} tone="p" delay={520} /> : null}</View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs }}>
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
           <Text key={i} variant="label" color="op" style={{ opacity: i === values.length - 1 ? 1 : 0.55 }}>
@@ -234,51 +230,11 @@ function TrendLine({ values }: { values: number[] }) {
           </Text>
         ))}
       </View>
-      {/* use t to keep the hook if theme changes shift colours later */}
-      <View style={{ display: 'none' }}>{t ? null : null}</View>
     </View>
   );
 }
 
 /** Seven small dots for the week, one per day. Today is a bigger ring (outlined when not done, filled when done). */
-function WeekDots({ pills }: { pills: WeekPill[] }) {
-  const t = useTokens();
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
-      {pills.map((d, i) => {
-        const big = d.today;
-        const size = big ? 14 : 8;
-        const bg = d.done ? t.p : d.today ? t.el : d.planned ? t.pc : t.c4;
-        const border = d.today && !d.done ? t.p : 'transparent';
-        return <View key={i} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderWidth: d.today && !d.done ? 2 : 0, borderColor: border }} />;
-      })}
-    </View>
-  );
-}
-
-/** One week pill: short when planned, tall and filled when done, tall outline for today. */
-function PillCol({ d, index }: { d: WeekPill; index: number }) {
-  const t = useTokens();
-  const { reduced } = useMotion();
-  const tall = d.done || d.today;
-  const h = useSharedValue(reduced ? 1 : 0);
-  useEffect(() => {
-    h.value = reduced ? 1 : withDelay(200 + index * 60, withSpring(1, SPRING));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced]);
-  const style = useAnimatedStyle(() => ({ height: 8 + h.value * ((tall ? 30 : 12) - 8) }));
-  return (
-    <View style={{ flex: 1, height: 30, justifyContent: 'flex-end' }}>
-      <Reanimated.View
-        style={[
-          { borderRadius: 99, backgroundColor: d.done ? t.p : d.today ? 'transparent' : t.p, borderWidth: d.today && !d.done ? 2 : 0, borderColor: t.p, opacity: d.done || d.today ? 1 : d.planned ? 0.3 : 0.14 },
-          style,
-        ]}
-      />
-    </View>
-  );
-}
-
 /** Rest-day illustration: a moon in a soft halo that breathes, and three stars that fade in one by one. */
 export function RestMoon() {
   const t = useTokens();

@@ -1,6 +1,6 @@
 // The one hero moment on Home: a wide card whose sky follows the time of day (peach dawn, sage noon,
-// lavender dusk). A soft sun or moon orb breathes and drifts, and a short line says how the week is going.
-// Gradients come from SVG with token colours only; reduced motion keeps the orb still.
+// lavender dusk). A glowing sun or moon breathes, ripples drift out from it, and small motes float or twinkle.
+// The text rises in line by line. Colours are token colours only; reduced motion keeps everything still.
 
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
@@ -14,7 +14,7 @@ import Reanimated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { Icon, Text, curve, radius, space, useMotion, useTokens } from '../../../ui';
 import type { Tokens } from '../../../ui';
@@ -23,12 +23,12 @@ export type Phase = 'dawn' | 'noon' | 'dusk';
 
 export const phaseFor = (hour: number): Phase => (hour < 11 ? 'dawn' : hour < 17 ? 'noon' : 'dusk');
 
-type Sky = { from: keyof Tokens; to: keyof Tokens; orb: keyof Tokens; ink: keyof Tokens; icon: string };
+type Sky = { stops: [keyof Tokens, keyof Tokens, keyof Tokens]; orb: keyof Tokens; ink: keyof Tokens; icon: string; stars: boolean };
 
 const SKIES: Record<Phase, Sky> = {
-  dawn: { from: 'sc', to: 'bg', orb: 's', ink: 'osc', icon: 'bolt' },
-  noon: { from: 'pc', to: 'c1', orb: 'p', ink: 'opc', icon: 'bolt' },
-  dusk: { from: 'tc', to: 'sc', orb: 't', ink: 'otc', icon: 'bedtime' },
+  dawn: { stops: ['sc', 'sc', 'bg'], orb: 's', ink: 'osc', icon: 'bolt', stars: false },
+  noon: { stops: ['pc', 'c1', 'sc'], orb: 'p', ink: 'opc', icon: 'bolt', stars: false },
+  dusk: { stops: ['tc', 'tc', 'sc'], orb: 't', ink: 'otc', icon: 'bedtime', stars: true },
 };
 
 export function heroLine(i: { weekDone: number; weekTotal: number; streakDays: number; doneToday: boolean }): { title: string; body: string } {
@@ -36,8 +36,23 @@ export function heroLine(i: { weekDone: number; weekTotal: number; streakDays: n
   if (i.weekTotal > 0 && i.weekDone >= i.weekTotal) return { title: 'Week complete', body: 'Every session is in. Walk, stretch or just rest.' };
   if (i.streakDays >= 2) return { title: `${i.streakDays} days in a row`, body: 'Fifteen minutes keeps it going.' };
   if (i.weekDone > 0) return { title: `${i.weekDone} of ${i.weekTotal} done`, body: 'Another short one keeps the week warm.' };
-  return { title: 'Fifteen minutes is enough', body: 'No equipment. Start whenever you are ready.' };
+  return { title: 'Fifteen minutes is enough', body: 'No equipment. Start when you are ready.' };
 }
+
+const H = 164;
+const CORE = 76;
+const ORB_RIGHT = 34;
+const ORB_TOP = 26;
+
+// Small floating dots, placed by hand so the layout is stable: x and y are fractions of the card.
+const MOTES = [
+  { x: 0.52, y: 0.2, d: 5, t: 3600 },
+  { x: 0.64, y: 0.72, d: 4, t: 4300 },
+  { x: 0.74, y: 0.12, d: 6, t: 3900 },
+  { x: 0.9, y: 0.62, d: 5, t: 4700 },
+  { x: 0.58, y: 0.46, d: 3, t: 3300 },
+  { x: 0.84, y: 0.86, d: 4, t: 4100 },
+];
 
 export function DayHero({
   hour,
@@ -56,23 +71,41 @@ export function DayHero({
   const { reduced } = useMotion();
   const sky = SKIES[phaseFor(hour)];
   const line = heroLine({ weekDone, weekTotal, streakDays, doneToday });
-  const [{ w, h }, setSize] = React.useState({ w: 0, h: 148 });
+  const [size, setSize] = React.useState({ w: 0, h: H });
+  const { w, h } = size;
 
   const enter = useSharedValue(reduced ? 1 : 0);
+  const kicker = useSharedValue(reduced ? 1 : 0);
+  const title = useSharedValue(reduced ? 1 : 0);
+  const body = useSharedValue(reduced ? 1 : 0);
+  const orbIn = useSharedValue(reduced ? 1 : 0);
   const breathe = useSharedValue(0);
   useEffect(() => {
     if (reduced) return;
-    enter.value = withDelay(80, withSpring(1, { damping: 16, stiffness: 140 }));
-    breathe.value = withRepeat(withSequence(withTiming(1, { duration: 4200, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 4200, easing: Easing.inOut(Easing.sin) })), -1, false);
+    enter.value = withSpring(1, { damping: 16, stiffness: 130 });
+    orbIn.value = withDelay(120, withSpring(1, { damping: 10, stiffness: 90, mass: 0.9 }));
+    kicker.value = withDelay(180, withSpring(1, { damping: 18, stiffness: 150 }));
+    title.value = withDelay(280, withSpring(1, { damping: 18, stiffness: 150 }));
+    body.value = withDelay(400, withSpring(1, { damping: 18, stiffness: 150 }));
+    breathe.value = withRepeat(
+      withSequence(withTiming(1, { duration: 3800, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 3800, easing: Easing.inOut(Easing.sin) })),
+      -1,
+      false,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
 
-  const cardStyle = useAnimatedStyle(() => ({ opacity: enter.value, transform: [{ translateY: (1 - enter.value) * 14 }] }));
-  const orbStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: breathe.value * -10 }, { translateY: breathe.value * 6 }, { scale: 1 + breathe.value * 0.06 }],
-    opacity: 0.4 + breathe.value * 0.15,
-  }));
-  const orb2Style = useAnimatedStyle(() => ({ transform: [{ scale: 1.1 - breathe.value * 0.1 }], opacity: 0.14 + breathe.value * 0.08 }));
+  const cardStyle = useAnimatedStyle(() => ({ opacity: enter.value, transform: [{ translateY: (1 - enter.value) * 16 }, { scale: 0.97 + enter.value * 0.03 }] }));
+  const useRise = (v: typeof enter) => useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 12 }] }));
+  const kickerStyle = useRise(kicker);
+  const titleStyle = useRise(title);
+  const bodyStyle = useRise(body);
+  const orbWrap = useAnimatedStyle(() => ({ opacity: orbIn.value, transform: [{ scale: 0.4 + orbIn.value * 0.6 }, { translateY: breathe.value * 5 }] }));
+  const glowStyle = useAnimatedStyle(() => ({ opacity: 0.8 + breathe.value * 0.2, transform: [{ scale: 1 + breathe.value * 0.12 }] }));
+
+  const orbColor = t[sky.orb];
+  const coreSize = CORE;
+  const glowSize = 240;
 
   return (
     <Reanimated.View
@@ -80,50 +113,110 @@ export function DayHero({
       accessibilityRole="summary"
       accessibilityLabel={`${line.title}. ${line.body}`}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-      style={[
-        {
-          minHeight: 148,
-          borderRadius: radius.xxl,
-          ...curve,
-          overflow: 'hidden',
-          boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)',
-        },
-        cardStyle,
-      ]}
+      style={[{ minHeight: H, borderRadius: radius.xxl, ...curve, overflow: 'hidden', boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }, cardStyle]}
     >
       {w > 0 ? (
         <Svg width={w} height={h} style={{ position: 'absolute' }}>
           <Defs>
             <LinearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={t[sky.from]} />
-              <Stop offset="1" stopColor={t[sky.to]} />
+              <Stop offset="0" stopColor={t[sky.stops[0]]} />
+              <Stop offset="0.55" stopColor={t[sky.stops[1]]} />
+              <Stop offset="1" stopColor={t[sky.stops[2]]} />
             </LinearGradient>
           </Defs>
           <Rect x={0} y={0} width={w} height={h} fill="url(#sky)" />
         </Svg>
       ) : null}
-      <Reanimated.View
-        pointerEvents="none"
-        style={[{ position: 'absolute', right: -34, top: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: t[sky.orb] }, orb2Style]}
-      />
-      <Reanimated.View
-        pointerEvents="none"
-        style={[{ position: 'absolute', right: 6, top: 8, width: 84, height: 84, borderRadius: 42, backgroundColor: t[sky.orb] }, orbStyle]}
-      />
-      <View style={{ flex: 1, padding: space.m, justifyContent: 'flex-end', gap: space.xs, paddingTop: space.l }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+
+      {/* Soft glow behind the orb. */}
+      <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', right: ORB_RIGHT + CORE / 2 - glowSize / 2, top: ORB_TOP + CORE / 2 - glowSize / 2, width: glowSize, height: glowSize }, glowStyle]}>
+        <Svg width={glowSize} height={glowSize}>
+          <Defs>
+            <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor={orbColor} stopOpacity={0.5} />
+              <Stop offset="0.45" stopColor={orbColor} stopOpacity={0.2} />
+              <Stop offset="1" stopColor={orbColor} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={glowSize / 2} cy={glowSize / 2} r={glowSize / 2} fill="url(#glow)" />
+        </Svg>
+      </Reanimated.View>
+
+      {/* Ripples drifting out from the orb. */}
+      {[0, 1, 2].map((i) => (
+        <Ripple key={i} index={i} color={orbColor} reduced={reduced} />
+      ))}
+
+      {/* Motes. */}
+      {w > 0
+        ? MOTES.map((m, i) => <Mote key={i} left={m.x * w} top={m.y * h} size={m.d} period={m.t} twinkle={sky.stars} color={sky.stars ? t.op : orbColor} reduced={reduced} delay={i * 260} />)
+        : null}
+
+      {/* The sun or moon itself: a lit disc with a bright centre. */}
+      <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', right: ORB_RIGHT, top: ORB_TOP, width: coreSize, height: coreSize }, orbWrap]}>
+        <Svg width={coreSize} height={coreSize}>
+          <Defs>
+            <RadialGradient id="core" cx="38%" cy="34%" r="70%">
+              <Stop offset="0" stopColor={t.el} stopOpacity={0.95} />
+              <Stop offset="0.5" stopColor={orbColor} stopOpacity={0.9} />
+              <Stop offset="1" stopColor={orbColor} stopOpacity={1} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={coreSize / 2} cy={coreSize / 2} r={coreSize / 2} fill="url(#core)" />
+        </Svg>
+      </Reanimated.View>
+
+      <View style={{ padding: space.m, justifyContent: 'flex-end', gap: space.xs, flex: 1, paddingTop: space.xl }}>
+        <Reanimated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.xs }, kickerStyle]}>
           <Icon name={sky.icon} size={16} color={sky.ink} />
           <Text variant="label" color={sky.ink} style={{ opacity: 0.8 }}>
             Today
           </Text>
-        </View>
-        <Text variant="title" color={sky.ink} accessibilityRole="header" numberOfLines={2} style={{ maxWidth: '72%' }}>
-          {line.title}
-        </Text>
-        <Text variant="bodySmall" color={sky.ink} style={{ opacity: 0.8, maxWidth: '72%' }} numberOfLines={2}>
-          {line.body}
-        </Text>
+        </Reanimated.View>
+        <Reanimated.View style={titleStyle}>
+          <Text variant="title" color={sky.ink} accessibilityRole="header" numberOfLines={2} style={{ maxWidth: '68%' }}>
+            {line.title}
+          </Text>
+        </Reanimated.View>
+        <Reanimated.View style={bodyStyle}>
+          <Text variant="bodySmall" color={sky.ink} style={{ opacity: 0.82, maxWidth: '68%' }} numberOfLines={2}>
+            {line.body}
+          </Text>
+        </Reanimated.View>
       </View>
     </Reanimated.View>
   );
+}
+
+function Ripple({ index, color, reduced }: { index: number; color: string; reduced: boolean }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) return;
+    p.value = withDelay(index * 1500, withRepeat(withTiming(1, { duration: 4500, easing: Easing.out(Easing.quad) }), -1, false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
+  const style = useAnimatedStyle(() => ({ opacity: reduced ? 0 : 0.38 * (1 - p.value), transform: [{ scale: 0.75 + p.value * 1.7 }] }));
+  return (
+    <Reanimated.View
+      pointerEvents="none"
+      style={[
+        { position: 'absolute', right: ORB_RIGHT, top: ORB_TOP, width: CORE, height: CORE, borderRadius: CORE / 2, borderWidth: 1.5, borderColor: color },
+        style,
+      ]}
+    />
+  );
+}
+
+function Mote({ left, top, size, period, twinkle, color, reduced, delay }: { left: number; top: number; size: number; period: number; twinkle: boolean; color: string; reduced: boolean; delay: number }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) return;
+    p.value = withDelay(delay, withRepeat(withSequence(withTiming(1, { duration: period, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: period, easing: Easing.inOut(Easing.sin) })), -1, false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
+  const style = useAnimatedStyle(() => ({
+    opacity: twinkle ? 0.25 + p.value * 0.7 : 0.25 + p.value * 0.3,
+    transform: twinkle ? [{ scale: 0.7 + p.value * 0.5 }] : [{ translateY: -p.value * 14 }],
+  }));
+  return <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', left, top, width: size, height: size, borderRadius: size / 2, backgroundColor: color }, style]} />;
 }
