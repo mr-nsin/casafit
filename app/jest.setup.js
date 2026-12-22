@@ -35,3 +35,16 @@ jest.mock('@expo/vector-icons', () => {
 // Worklets has no UI runtime under Jest; its own mock keeps Gesture Handler's start-up call (getUIRuntimeHolder) quiet.
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 require('react-native-gesture-handler/jestSetup');
+
+// Safe-area context is used by the floating nav bars; provide a default inset so tests don't throw.
+jest.mock('react-native-safe-area-context', () => {
+  const React = require('react');
+  const insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  return {
+    __esModule: true,
+    useSafeAreaInsets: () => insets,
+    SafeAreaProvider: ({ children }) => React.createElement(React.Fragment, null, children),
+    SafeAreaView: ({ children }) => React.createElement(React.Fragment, null, children),
+    SafeAreaInsetsContext: { Provider: ({ children }) => React.createElement(React.Fragment, null, children), Consumer: ({ children }) => children(insets) },
+  };
+});

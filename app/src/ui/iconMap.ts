@@ -32,6 +32,8 @@ export const ICONS: Record<string, Glyph> = {
   gentle: g(L.Leaf),
   person_add: g(L.UserPlus),
   whatshot: g(L.Flame),
+  local_fire_department: g(L.Flame),
+  emoji_events: g(L.Trophy),
   forum: g(L.MessagesSquare),
   account_circle: g(L.CircleUser),
   waving_hand: g(L.Hand),

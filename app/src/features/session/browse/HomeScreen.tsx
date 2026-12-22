@@ -36,6 +36,7 @@ import {
   useTokens,
 } from '../../../ui';
 import { addDays, localDateKey } from '../../../engine';
+import { computeStreak } from '../../../engine';
 import { startSession, loadResumableSession } from '../start';
 import { isFinished, useSessionStore } from '../store';
 import { mythOfTheWeek } from '../../learn/model';
@@ -742,6 +743,7 @@ function weekPillsOf(data: PlanData, done: Set<string>): WeekPill[] {
 /** Today at a glance: sessions, steps and food as three rings (see HomeGlance). */
 function WeekStats({
   today,
+  streakDays,
   stepGoal,
   weekDone,
   weekTotal,
@@ -749,6 +751,7 @@ function WeekStats({
   workoutMin,
 }: {
   today: string;
+  streakDays: number;
   stepGoal: number;
   weekDone: number;
   weekTotal: number;
@@ -759,6 +762,8 @@ function WeekStats({
   const extras = useTodayExtras(today);
   return (
     <GlanceTiles
+      today={today}
+      streakDays={streakDays}
       weekDone={weekDone}
       weekTotal={weekTotal}
       weekPills={weekPills}
@@ -1049,6 +1054,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
       <Rise index={2}>
         <WeekStats
           today={clock.today}
+          streakDays={computeStreak({ plannedDays: data.rows.filter((r) => r.kind === 'workout').map((r) => clock.dates[r.dayIndex]!), completedDays: Array.from(done), today: clock.today }).current}
           stepGoal={data.profile?.stepGoal ?? 7000}
           weekDone={workouts.filter((r) => done.has(clock.dates[r.dayIndex]!)).length}
           weekTotal={workouts.length}
@@ -1140,7 +1146,7 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
         </Card>
       </Rise>
       <Rise index={2}>
-        <WeekStats today={clock.today} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} weekPills={weekPillsOf(data, done)} workoutMin={data.logs.filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today).reduce((m, l) => m + Math.round(l.durationS / 60), 0)} />
+        <WeekStats today={clock.today} streakDays={computeStreak({ plannedDays: data.rows.filter((r) => r.kind === 'workout').map((r) => clock.dates[r.dayIndex]!), completedDays: Array.from(done), today: clock.today }).current} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} weekPills={weekPillsOf(data, done)} workoutMin={data.logs.filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today).reduce((m, l) => m + Math.round(l.durationS / 60), 0)} />
       </Rise>
       <View style={{ gap: space.s }}>
         <ListRow

@@ -14,8 +14,8 @@ import {
   type VitalsPermissionState,
   type VitalsReading,
 } from '../../../services/vitals';
-import { MetricRow } from './MetricRow';
-import { BatteryBar, TextButton, useMotion, useTokens } from '../../../ui';
+import { MetricTile } from './MetricTile';
+import { BatteryBar, TextButton, space, useMotion, useTokens } from '../../../ui';
 
 const KCAL_PER_STEP = 0.04;
 const KCAL_PER_WORKOUT_MIN = 6;
@@ -109,70 +109,82 @@ export function HealthRows({ today, workoutMin }: { today: string; workoutMin: n
   const burn = estimateBurn(steps, workoutMin);
   const sleep = connected ? v.reading!.sleep : null;
   const heart = connected ? v.reading!.heart : null;
-  return (
-    <>
-      {connected ? (
-        <>
-          <MetricRow
-            icon="bedtime"
-            tone="p"
-            label={`Sleep last night${v.sample ? ' (sample)' : ''}`}
-            value={sleep ? hoursAndMinutes(sleep.asleepMin) : 'No data'}
-            a11y={sleep ? `Sleep, ${hoursAndMinutes(sleep.asleepMin)}` : 'Sleep, nothing recorded last night'}
-            viz={
-              sleep ? (
-                <View style={{ flexDirection: 'row', gap: 3, height: 32, alignItems: 'flex-end' }}>
-                  {groupBars(sleep.bars, 9).map((b, i) => (
-                    <RiseBar key={i} index={i} height={0.3 + 0.7 * b} max={32} color={b > 0.6 ? t.p : t.pc} />
-                  ))}
-                </View>
-              ) : undefined
-            }
-          />
-          <MetricRow
-            icon="monitor_heart"
-            tone="s"
-            label="Heart rate"
-            value={heart ? String(heart.latestBpm) : 'No data'}
-            unit={heart ? 'bpm' : undefined}
-            hint={heart ? `Low ${heart.minBpm} · Peak ${heart.maxBpm}` : undefined}
-            a11y={heart ? `Heart rate, ${heart.latestBpm} beats per minute, today ${heart.minBpm} to ${heart.maxBpm}` : 'Heart rate, nothing recorded today'}
-            viz={
-              heart ? (
-                <BatteryBar
-                  frac={heart.maxBpm > heart.minBpm ? (heart.latestBpm - heart.minBpm) / (heart.maxBpm - heart.minBpm) : 0.5}
-                  minFrac={0.2}
-                  label=""
-                  tone="s"
-                  height={30}
-                />
-              ) : undefined
-            }
-          />
-        </>
-      ) : (
-        <MetricRow
+  if (!connected) {
+    return (
+      <>
+        <MetricTile
+          index={3}
           icon="monitor_heart"
           tone="t"
-          label="Sleep and heart rate"
+          label="Sleep · Heart"
           value="Connect"
-          hint={v.perm === 'unavailable' ? 'Health Connect is not on this phone' : 'Stays on this phone'}
+          hint={v.perm === 'unavailable' ? 'Health Connect not on this phone' : 'Stays on this phone'}
           a11y="Connect sleep and heart rate"
+          wide
           onPress={v.perm === 'unavailable' ? undefined : v.perm === 'denied_permanent' ? () => void getVitals().openSystemSettings() : () => void v.connect()}
         />
-      )}
-      {burn > 0 ? (
-        <MetricRow
-          icon="whatshot"
+        {__DEV__ ? <TextButton label="Try sample data (debug build)" onPress={v.trySample} /> : null}
+      </>
+    );
+  }
+  return (
+    <>
+      <View style={{ flexDirection: 'row', gap: space.s }}>
+        <MetricTile
+          index={3}
+          icon="bedtime"
+          tone="p"
+          label={v.sample ? 'Sleep (sample)' : 'Sleep'}
+          value={sleep ? hoursAndMinutes(sleep.asleepMin) : '—'}
+          hint={sleep ? 'Last night' : 'Nothing recorded'}
+          a11y={sleep ? `Sleep, ${hoursAndMinutes(sleep.asleepMin)}` : 'Sleep, nothing recorded last night'}
+          viz={
+            sleep ? (
+              <View style={{ flexDirection: 'row', gap: 4, height: 36, alignItems: 'flex-end' }}>
+                {groupBars(sleep.bars, 9).map((b, i) => (
+                  <RiseBar key={i} index={i} height={0.3 + 0.7 * b} max={36} color={b > 0.6 ? t.p : t.pc} />
+                ))}
+              </View>
+            ) : undefined
+          }
+        />
+        <MetricTile
+          index={4}
+          icon="monitor_heart"
           tone="s"
-          label="Calories burned (estimate)"
-          value={formatBurn(burn)}
+          label="Heart rate"
+          value={heart ? String(heart.latestBpm) : '—'}
+          unit={heart ? 'bpm' : undefined}
+          hint={heart ? `Low ${heart.minBpm} · Peak ${heart.maxBpm}` : undefined}
+          a11y={heart ? `Heart rate, ${heart.latestBpm} beats per minute, today ${heart.minBpm} to ${heart.maxBpm}` : 'Heart rate, nothing recorded today'}
+          viz={
+            heart ? (
+              <BatteryBar
+                frac={heart.maxBpm > heart.minBpm ? (heart.latestBpm - heart.minBpm) / (heart.maxBpm - heart.minBpm) : 0.5}
+                minFrac={0.22}
+                label=""
+                tone="s"
+                height={28}
+              />
+            ) : undefined
+          }
+        />
+      </View>
+      {burn > 0 ? (
+        <MetricTile
+          index={5}
+          icon="whatshot"
+          tone="pp"
+          label="Calories burned"
+          value={String(burn)}
           unit="kcal"
+          hint="Estimate · workouts + steps"
           a11y={`Calorie burn, about ${burn} calories, an estimate`}
-          viz={<BatteryBar frac={burn / KCAL_GOAL} label="" tone="s" height={30} />}
+          wide
+          viz={<BatteryBar frac={burn / KCAL_GOAL} label="" tone="s" height={28} />}
         />
       ) : null}
-      {__DEV__ && !connected ? <TextButton label="Try sample data (debug build)" onPress={v.trySample} /> : null}
+      {__DEV__ ? <TextButton label="Reset sample" onPress={v.trySample} /> : null}
     </>
   );
 }

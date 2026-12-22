@@ -23,8 +23,9 @@ export function TabGlyph({ name, focused, size = 26 }: { name: TabRouteName; foc
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused]);
   const scale = pop.interpolate({ inputRange: [0, 0.55, 1], outputRange: [0.82, 1.14, 1] });
-  const ink = focused ? t.p : t.osv;
-  const fill = focused ? t.pc : 'none';
+  // The pill behind us carries the sage fill; just switch ink and keep the pop.
+  const ink = focused ? t.op : t.osv;
+  const fill = 'none';
   const line = { stroke: ink, strokeWidth: STROKE, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
   return (
     <Animated.View style={{ transform: [{ scale: focused ? scale : 1 }] }}>
@@ -36,7 +37,7 @@ export function TabGlyph({ name, focused, size = 26 }: { name: TabRouteName; foc
           </>
         ) : name === 'Exercises' ? (
           <>
-            <Circle cx={12} cy={4.8} r={2.2} {...line} fill={fill === 'none' ? 'none' : t.p} />
+            <Circle cx={12} cy={4.8} r={2.2} {...line} fill={fill} />
             <Path d="M6.5 9.8 12 8.4l5.5 1.4M12 8.4v5.6M12 14l-3.6 6.2M12 14l3.6 6.2" {...line} />
           </>
         ) : name === 'Nutrition' ? (

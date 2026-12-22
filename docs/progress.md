@@ -140,3 +140,5 @@ Last updated: 15 December 2026 (UI v2: five tabs, Home hero, motion kit, Exercis
 - If an edit does not show up on the emulator, check the served bundle (`curl` the bundle URL and grep for your change). Metro's file watcher goes stale on this machine often (it cost hours of false leads); restart it with `npx expo start --dev-client --port 8081 --clear` after edits rather than debugging a change that is not showing up.
 - The emulator loses installed apps after a cold boot; reinstall the APK with `adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk`.
 - pnpm is not on PATH; use `npx --yes pnpm@9.12.0`.
+- Home v4 pass 6: Your day is a grid of animated tiles — Sessions, Food, 7-day steps trend, Sleep, Heart rate, Calorie burn. Each tile springs in with a stagger, shows a bold Fraunces number, and carries one picture (dots, battery, bars, sparkline). Secondary BottomNav now matches the floating pill.
+

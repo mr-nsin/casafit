@@ -8,7 +8,8 @@ import Reanimated, { Easing as ReEasing, useAnimatedStyle, useSharedValue, withD
 
 import { useShowCalories } from '../../../state/preferences';
 import { BatteryBar, CountUp, Icon, Sparkline, Text, Touchable, curve, fixed, radius, space, useMotion, useReducedMotion, useTokens } from '../../../ui';
-import { MetricRow } from './MetricRow';
+import { InsightToast, pickInsight } from './InsightToast';
+import { MetricTile } from './MetricTile';
 import { formatCount } from './model';
 
 const SPRING = { damping: 13, stiffness: 150, mass: 0.8 } as const;
@@ -30,7 +31,7 @@ function GrowBar({ frac, max, index, color, now, faint }: { frac: number; max: n
   const style = useAnimatedStyle(() => ({ height: Math.max(6, h.value * max), transform: [{ scaleX: pulse.value }] }));
   return (
     <View style={{ flex: 1, height: max, justifyContent: 'flex-end' }}>
-      <Reanimated.View style={[{ borderRadius: 10, backgroundColor: color, opacity: faint ? 0.28 : 1 }, style]} />
+      <Reanimated.View style={[{ borderRadius: 12, backgroundColor: color, opacity: faint ? 0.28 : 1 }, style]} />
     </View>
   );
 }
@@ -48,6 +49,8 @@ export interface WeekPill {
  * other on the UI thread; the steps icon takes three steps; the hero pops once when the goal is reached.
  */
 export function GlanceTiles({
+  today,
+  streakDays,
   weekDone,
   weekTotal,
   weekPills,
@@ -64,6 +67,8 @@ export function GlanceTiles({
   onFood,
   extra,
 }: {
+  today: string | null;
+  streakDays: number;
   weekDone: number;
   weekTotal: number;
   weekPills: WeekPill[];
@@ -116,7 +121,7 @@ export function GlanceTiles({
           label={`${formatCount(steps)} of ${formatCount(stepGoal)} steps${brisk > 0 ? `, ${brisk} brisk minutes` : ''}`}
           onPress={onSteps}
           minSize={160}
-          style={{ backgroundColor: t.pp, borderRadius: radius.xxl, ...curve, padding: space.l, gap: space.s }}
+          style={{ backgroundColor: t.pp, borderRadius: radius.xxl, ...curve, padding: space.m, paddingTop: space.m, gap: space.s }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
@@ -137,60 +142,98 @@ export function GlanceTiles({
           </View>
           <View style={{ flexDirection: 'row', gap: 9, marginTop: space.xs }}>
             {days.map((v, i) => (
-              <GrowBar key={i} index={i} frac={Math.min(1, v / top)} max={84} color={i === days.length - 1 ? t.sc : t.op} now={i === days.length - 1} faint={v === 0} />
+              <GrowBar key={i} index={i} frac={Math.min(1, v / top)} max={110} color={i === days.length - 1 ? t.sc : t.op} now={i === days.length - 1} faint={v === 0} />
             ))}
           </View>
           <View style={{ flexDirection: 'row', gap: 9 }}>
             {days.map((_, i) => (
-              <Text key={i} variant="label" color="op" style={{ flex: 1, textAlign: 'center', opacity: i === days.length - 1 ? 1 : 0.6 }}>
-                {i === days.length - 1 ? 'Today' : ''}
-              </Text>
+              i === days.length - 1 ? (
+                <Text key={i} variant="labelStrong" color="op" style={{ flex: 1, textAlign: 'center' }}>
+                  Today
+                </Text>
+              ) : (
+                <View key={i} style={{ flex: 1 }} />
+              )
             ))}
           </View>
         </Touchable>
       </Reanimated.View>
 
+      {today ? (
+        <InsightToast
+          today={today}
+          steps={steps}
+          stepsYesterday={stepsWeek[stepsWeek.length - 2] ?? 0}
+          stepGoal={stepGoal}
+          weekDone={weekDone}
+          weekTotal={weekTotal}
+          streakDays={streakDays}
+        />
+      ) : null}
       <Text variant="title" accessibilityRole="header" style={{ marginTop: space.s }}>
         Your day
       </Text>
-      <View style={{ overflow: 'hidden' }}>
-        <View style={{ marginTop: -1 }}>
-          <MetricRow
-            icon="trending_up"
-            tone="t"
-            label="7-day steps"
-            value={stepsWeek.length ? formatCount(Math.round(stepsWeek.reduce((a, v) => a + v, 0) / stepsWeek.length)) : '0'}
-            unit="avg / day"
-            hint={stepsWeek.length >= 2 && stepsWeek[stepsWeek.length - 1]! > stepsWeek[0]! ? 'Trending up' : undefined}
-            a11y={`${formatCount(Math.round(stepsWeek.reduce((a, v) => a + v, 0) / Math.max(1, stepsWeek.length)))} average daily steps this week`}
-            viz={<Sparkline values={stepsWeek.length ? stepsWeek : [0, 0, 0, 0, 0, 0, 0]} width={112} height={44} tone="t" delay={400} />}
-          />
-          <MetricRow
-            icon="check_circle"
-            tone="p"
-            label="Sessions this week"
-            value={String(weekDone)}
-            unit={`of ${weekTotal}`}
-            a11y={`${weekDone} of ${weekTotal} sessions this week`}
-            onPress={onSessions}
-            viz={
-              <WeekDots pills={weekPills} />
-            }
-          />
-          <MetricRow
-            icon="restaurant"
-            tone="s"
-            label={hide ? 'Protein today' : 'Food today'}
-            value={foodEmpty ? 'Log a meal' : formatCount(foodValue)}
-            unit={foodEmpty ? undefined : hide ? 'g' : 'kcal'}
-            hint={foodEmpty ? undefined : foodTarget > foodValue ? `${formatCount(foodTarget - foodValue)} ${hide ? 'g ' : ''}left` : 'Goal reached'}
-            a11y={hide ? `${foodValue} grams of protein today` : `${foodValue} calories eaten`}
-            onPress={onFood}
-            viz={<BatteryBar frac={foodTarget > 0 ? foodValue / foodTarget : 0} label="" tone="s" height={36} delay={450} />}
-          />
-          {extra}
-        </View>
+      <View style={{ flexDirection: 'row', gap: space.s }}>
+        <MetricTile
+          index={0}
+          icon="check_circle"
+          tone="p"
+          label="Sessions"
+          value={String(weekDone)}
+          unit={`of ${weekTotal}`}
+          hint="This week"
+          a11y={`${weekDone} of ${weekTotal} sessions this week`}
+          onPress={onSessions}
+          reached={weekTotal > 0 && weekDone >= weekTotal}
+          viz={<WeekDots pills={weekPills} />}
+        />
+        <MetricTile
+          index={1}
+          icon="restaurant"
+          tone="s"
+          label={hide ? 'Protein' : 'Food'}
+          value={foodEmpty ? '—' : formatCount(foodValue)}
+          unit={foodEmpty ? 'Log a meal' : hide ? 'g' : 'kcal'}
+          hint={foodEmpty ? undefined : foodTarget > foodValue ? `${formatCount(foodTarget - foodValue)} ${hide ? 'g ' : ''}left` : 'Goal reached'}
+          a11y={hide ? `${foodValue} grams of protein today` : `${foodValue} calories eaten`}
+          onPress={onFood}
+          reached={foodTarget > 0 && foodValue >= foodTarget}
+          viz={<BatteryBar frac={foodTarget > 0 ? foodValue / foodTarget : 0} label="" tone="s" height={28} delay={520} />}
+        />
       </View>
+      <MetricTile
+        index={2}
+        icon="trending_up"
+        tone="pp"
+        label="7-day steps"
+        value={stepsWeek.length ? formatCount(Math.round(stepsWeek.reduce((a, v) => a + v, 0) / stepsWeek.length)) : '0'}
+        unit="avg / day"
+        hint={stepsWeek.length >= 2 && stepsWeek[stepsWeek.length - 1]! > stepsWeek[0]! ? 'Trending up' : 'Your average pace'}
+        a11y={`${formatCount(Math.round(stepsWeek.reduce((a, v) => a + v, 0) / Math.max(1, stepsWeek.length)))} average daily steps this week`}
+        wide
+        viz={<TrendLine values={stepsWeek.length ? stepsWeek : [0, 0, 0, 0, 0, 0, 0]} />}
+      />
+      {extra}
+    </View>
+  );
+}
+
+/** A full-width line chart for the wide tile. Measures its own width so the line fills the card. */
+function TrendLine({ values }: { values: number[] }) {
+  const t = useTokens();
+  const [w, setW] = React.useState(0);
+  return (
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: 60 }}>
+      {w > 0 ? <Sparkline values={values} width={w} height={60} tone="p" delay={520} /> : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs }}>
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+          <Text key={i} variant="label" color="op" style={{ opacity: i === values.length - 1 ? 1 : 0.55 }}>
+            {d}
+          </Text>
+        ))}
+      </View>
+      {/* use t to keep the hook if theme changes shift colours later */}
+      <View style={{ display: 'none' }}>{t ? null : null}</View>
     </View>
   );
 }
