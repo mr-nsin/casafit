@@ -7,7 +7,8 @@ import { Animated, Easing, View } from 'react-native';
 import Reanimated, { Easing as ReEasing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { useShowCalories } from '../../../state/preferences';
-import { BatteryBar, CountUp, Icon, Text, Touchable, curve, fixed, radius, space, useMotion, useReducedMotion, useTokens } from '../../../ui';
+import { BatteryBar, CountUp, Icon, Sparkline, Text, Touchable, curve, fixed, radius, space, useMotion, useReducedMotion, useTokens } from '../../../ui';
+import { MetricRow } from './MetricRow';
 import { formatCount } from './model';
 
 const SPRING = { damping: 13, stiffness: 150, mass: 0.8 } as const;
@@ -30,22 +31,6 @@ function GrowBar({ frac, max, index, color, now, faint }: { frac: number; max: n
   return (
     <View style={{ flex: 1, height: max, justifyContent: 'flex-end' }}>
       <Reanimated.View style={[{ borderRadius: 10, backgroundColor: color, opacity: faint ? 0.28 : 1 }, style]} />
-    </View>
-  );
-}
-
-/** A band that fills left to right once. */
-function GrowBand({ frac, color, track }: { frac: number; color: string; track: string }) {
-  const { reduced } = useMotion();
-  const w = useSharedValue(reduced ? frac : 0);
-  useEffect(() => {
-    w.value = reduced ? frac : withDelay(450, withTiming(frac, { duration: 900, easing: ReEasing.out(ReEasing.cubic) }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frac, reduced]);
-  const style = useAnimatedStyle(() => ({ width: `${Math.round(w.value * 100)}%` as `${number}%` }));
-  return (
-    <View style={{ height: 22, borderRadius: 11, backgroundColor: track, overflow: 'hidden' }}>
-      <Reanimated.View style={[{ height: 22, borderRadius: 11, backgroundColor: color }, style]} />
     </View>
   );
 }
@@ -77,6 +62,7 @@ export function GlanceTiles({
   onSessions,
   onSteps,
   onFood,
+  extra,
 }: {
   weekDone: number;
   weekTotal: number;
@@ -93,6 +79,8 @@ export function GlanceTiles({
   onSessions: () => void;
   onSteps: () => void;
   onFood: () => void;
+  /** More rows for the same list, such as sleep and heart rate. */
+  extra?: React.ReactNode;
 }) {
   const t = useTokens();
   const { reduced } = useMotion();
@@ -162,61 +150,63 @@ export function GlanceTiles({
         </Touchable>
       </Reanimated.View>
 
-      <View style={{ flexDirection: 'row', gap: space.s }}>
-        <Touchable
-          label={`${weekDone} of ${weekTotal} sessions this week`}
-          onPress={onSessions}
-          minSize={150}
-          style={{ flex: 1, minWidth: 0, backgroundColor: t.pc, borderRadius: radius.xxl, ...curve, padding: space.m, gap: space.s }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.el, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="check_circle" size={16} color="p" />
-            </View>
-            <Text variant="bodySmall" color="opc" style={{ fontWeight: '700' }}>Sessions</Text>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.xs }}>
-            <CountUp value={weekDone} variant="headline" color="opc" tabular duration={900} />
-            <Text variant="bodySmall" color="opc" style={{ opacity: 0.75 }}>of {weekTotal}</Text>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            {weekPills.map((d, i) => (
-              <PillCol key={i} index={i} d={d} />
-            ))}
-          </View>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            {weekPills.map((d, i) => (
-              <Text key={i} variant="label" color="opc" style={{ flex: 1, textAlign: 'center', opacity: d.today ? 1 : 0.6 }}>{d.label}</Text>
-            ))}
-          </View>
-        </Touchable>
-
-        <Touchable
-          label={hide ? `${foodValue} grams of protein today` : `${foodValue} calories eaten`}
-          onPress={onFood}
-          minSize={150}
-          style={{ flex: 1, minWidth: 0, backgroundColor: t.sc, borderRadius: radius.xxl, ...curve, padding: space.m, gap: space.s }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.el, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="restaurant" size={16} color="s" />
-            </View>
-            <Text variant="bodySmall" color="osc" style={{ fontWeight: '700' }}>{hide ? 'Protein' : 'Food'}</Text>
-          </View>
-          {foodEmpty ? (
-            <Text variant="title" color="osc" style={{ minHeight: 40, textAlignVertical: 'center' }}>Log a meal</Text>
-          ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.xs }}>
-              <CountUp value={foodValue} variant="headline" color="osc" tabular duration={1000} format={(n) => formatCount(Math.round(n))} />
-              <Text variant="bodySmall" color="osc" style={{ opacity: 0.75 }}>{hide ? 'g' : 'kcal'}</Text>
-            </View>
-          )}
-          <BatteryBar frac={foodTarget > 0 ? foodValue / foodTarget : 0} label={foodEmpty ? '' : formatCount(foodValue)} capLabel={foodTarget > foodValue ? `${formatCount(foodTarget - foodValue)} left` : 'Goal'} tone="s" height={40} delay={450} />
-          <Text variant="label" color="osc" style={{ opacity: 0.75 }}>
-            {hide ? `of ${formatCount(foodTarget)} g goal` : proteinG ? `${Math.round(proteinG)} g protein` : kcalTarget ? `of ${formatCount(kcalTarget)} kcal` : 'Today'}
-          </Text>
-        </Touchable>
+      <Text variant="title" accessibilityRole="header" style={{ marginTop: space.s }}>
+        Your day
+      </Text>
+      <View style={{ overflow: 'hidden' }}>
+        <View style={{ marginTop: -1 }}>
+          <MetricRow
+            icon="trending_up"
+            tone="t"
+            label="7-day steps"
+            value={stepsWeek.length ? formatCount(Math.round(stepsWeek.reduce((a, v) => a + v, 0) / stepsWeek.length)) : '0'}
+            unit="avg / day"
+            hint={stepsWeek.length >= 2 && stepsWeek[stepsWeek.length - 1]! > stepsWeek[0]! ? 'Trending up' : undefined}
+            a11y={`${formatCount(Math.round(stepsWeek.reduce((a, v) => a + v, 0) / Math.max(1, stepsWeek.length)))} average daily steps this week`}
+            viz={<Sparkline values={stepsWeek.length ? stepsWeek : [0, 0, 0, 0, 0, 0, 0]} width={112} height={44} tone="t" delay={400} />}
+          />
+          <MetricRow
+            icon="check_circle"
+            tone="p"
+            label="Sessions this week"
+            value={String(weekDone)}
+            unit={`of ${weekTotal}`}
+            a11y={`${weekDone} of ${weekTotal} sessions this week`}
+            onPress={onSessions}
+            viz={
+              <WeekDots pills={weekPills} />
+            }
+          />
+          <MetricRow
+            icon="restaurant"
+            tone="s"
+            label={hide ? 'Protein today' : 'Food today'}
+            value={foodEmpty ? 'Log a meal' : formatCount(foodValue)}
+            unit={foodEmpty ? undefined : hide ? 'g' : 'kcal'}
+            hint={foodEmpty ? undefined : foodTarget > foodValue ? `${formatCount(foodTarget - foodValue)} ${hide ? 'g ' : ''}left` : 'Goal reached'}
+            a11y={hide ? `${foodValue} grams of protein today` : `${foodValue} calories eaten`}
+            onPress={onFood}
+            viz={<BatteryBar frac={foodTarget > 0 ? foodValue / foodTarget : 0} label="" tone="s" height={36} delay={450} />}
+          />
+          {extra}
+        </View>
       </View>
+    </View>
+  );
+}
+
+/** Seven small dots for the week, one per day. Today is a bigger ring (outlined when not done, filled when done). */
+function WeekDots({ pills }: { pills: WeekPill[] }) {
+  const t = useTokens();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+      {pills.map((d, i) => {
+        const big = d.today;
+        const size = big ? 14 : 8;
+        const bg = d.done ? t.p : d.today ? t.el : d.planned ? t.pc : t.c4;
+        const border = d.today && !d.done ? t.p : 'transparent';
+        return <View key={i} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderWidth: d.today && !d.done ? 2 : 0, borderColor: border }} />;
+      })}
     </View>
   );
 }
@@ -231,9 +221,9 @@ function PillCol({ d, index }: { d: WeekPill; index: number }) {
     h.value = reduced ? 1 : withDelay(200 + index * 60, withSpring(1, SPRING));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
-  const style = useAnimatedStyle(() => ({ height: 12 + h.value * ((tall ? 46 : 16) - 12) }));
+  const style = useAnimatedStyle(() => ({ height: 8 + h.value * ((tall ? 30 : 12) - 8) }));
   return (
-    <View style={{ flex: 1, height: 46, justifyContent: 'flex-end' }}>
+    <View style={{ flex: 1, height: 30, justifyContent: 'flex-end' }}>
       <Reanimated.View
         style={[
           { borderRadius: 99, backgroundColor: d.done ? t.p : d.today ? 'transparent' : t.p, borderWidth: d.today && !d.done ? 2 : 0, borderColor: t.p, opacity: d.done || d.today ? 1 : d.planned ? 0.3 : 0.14 },

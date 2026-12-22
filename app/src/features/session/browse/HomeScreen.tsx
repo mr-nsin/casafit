@@ -60,7 +60,7 @@ import {
   workSteps,
 } from './model';
 import { Page, useBackOrHome, useBrowseNav } from './Page';
-import { HealthSection } from './HealthSection';
+import { HealthRows } from './HealthSection';
 import { GlanceTiles, RestMoon, type WeekPill } from './HomeGlance';
 import { openReadyMade } from './actions';
 import { comebackRebuildPending, rebuildComebackWeek } from './comeback';
@@ -746,12 +746,14 @@ function WeekStats({
   weekDone,
   weekTotal,
   weekPills,
+  workoutMin,
 }: {
   today: string;
   stepGoal: number;
   weekDone: number;
   weekTotal: number;
   weekPills: WeekPill[];
+  workoutMin: number;
 }) {
   const nav = useBrowseNav();
   const extras = useTodayExtras(today);
@@ -768,6 +770,7 @@ function WeekStats({
       kcalTarget={extras.kcalTarget}
       proteinG={extras.food?.proteinG ?? null}
       proteinTargetG={extras.proteinTargetG}
+      extra={<HealthRows today={today} workoutMin={workoutMin} />}
       onSessions={() => nav.navigate('WeekPlan')}
       onSteps={() => nav.navigate('Steps')}
       onFood={() => nav.navigate('Main', { screen: 'Nutrition' })}
@@ -1050,6 +1053,7 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
           weekDone={workouts.filter((r) => done.has(clock.dates[r.dayIndex]!)).length}
           weekTotal={workouts.length}
           weekPills={weekPillsOf(data, done)}
+          workoutMin={data.logs.filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today).reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
         />
       </Rise>
       <SectionRow title="Explore workouts" action="See all" onAction={() => nav.navigate('Main', { screen: 'Exercises' })} />
@@ -1077,12 +1081,6 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
       <FormCheckRow onPress={() => nav.navigate('Paywall')} />
       <WeekProgress data={data} />
       <MythCard />
-      <HealthSection
-        today={clock.today}
-        workoutMin={data.logs
-          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
-          .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
-      />
     </Page>
   );
 }
@@ -1142,7 +1140,7 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
         </Card>
       </Rise>
       <Rise index={2}>
-        <WeekStats today={clock.today} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} weekPills={weekPillsOf(data, done)} />
+        <WeekStats today={clock.today} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} weekPills={weekPillsOf(data, done)} workoutMin={data.logs.filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today).reduce((m, l) => m + Math.round(l.durationS / 60), 0)} />
       </Rise>
       <View style={{ gap: space.s }}>
         <ListRow
@@ -1194,12 +1192,6 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
         </View>
       ) : null}
       <FormCheckRow onPress={() => nav.navigate('Paywall')} />
-      <HealthSection
-        today={clock.today}
-        workoutMin={data.logs
-          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today)
-          .reduce((m, l) => m + Math.round(l.durationS / 60), 0)}
-      />
     </Page>
   );
 }

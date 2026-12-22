@@ -22,6 +22,7 @@ export * from './FullBleed';
 export * from './YearWheel';
 export * from './DotArc';
 export * from './BatteryBar';
+export * from './Sparkline';
 export * from './PersonAvatar';
 export * from './exercisePhotos';
 export * from './Rise';

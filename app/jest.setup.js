@@ -31,3 +31,7 @@ jest.mock('@expo/vector-icons', () => {
     { get: (_target, family) => (family === '__esModule' ? true : makeIcon(String(family))) },
   );
 });
+
+// Worklets has no UI runtime under Jest; its own mock keeps Gesture Handler's start-up call (getUIRuntimeHolder) quiet.
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+require('react-native-gesture-handler/jestSetup');
