@@ -142,3 +142,5 @@ Last updated: 15 December 2026 (UI v2: five tabs, Home hero, motion kit, Exercis
 - pnpm is not on PATH; use `npx --yes pnpm@9.12.0`.
 - Home v4 pass 6: Your day is a grid of animated tiles — Sessions, Food, 7-day steps trend, Sleep, Heart rate, Calorie burn. Each tile springs in with a stagger, shows a bold Fraunces number, and carries one picture (dots, battery, bars, sparkline). Secondary BottomNav now matches the floating pill.
 
+- Home v4 pass 7: living DayHero card (sky gradient follows dawn, noon and dusk, breathing orb, one-line week status), count-up numbers and an inner top highlight on Your day tiles. Hero height fix after the first emulator look is not re-checked on device. Next: grain texture, weekly photo strip.
+

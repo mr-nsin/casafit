@@ -180,6 +180,7 @@ export function GlanceTiles({
           tone="p"
           label="Sessions"
           value={String(weekDone)}
+          count={weekDone}
           unit={`of ${weekTotal}`}
           hint="This week"
           a11y={`${weekDone} of ${weekTotal} sessions this week`}
@@ -193,6 +194,7 @@ export function GlanceTiles({
           tone="s"
           label={hide ? 'Protein' : 'Food'}
           value={foodEmpty ? '—' : formatCount(foodValue)}
+          count={foodEmpty ? undefined : foodValue}
           unit={foodEmpty ? 'Log a meal' : hide ? 'g' : 'kcal'}
           hint={foodEmpty ? undefined : foodTarget > foodValue ? `${formatCount(foodTarget - foodValue)} ${hide ? 'g ' : ''}left` : 'Goal reached'}
           a11y={hide ? `${foodValue} grams of protein today` : `${foodValue} calories eaten`}

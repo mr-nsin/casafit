@@ -37,6 +37,7 @@ import {
 } from '../../../ui';
 import { addDays, localDateKey } from '../../../engine';
 import { computeStreak } from '../../../engine';
+import { DayHero } from './DayHero';
 import { startSession, loadResumableSession } from '../start';
 import { isFinished, useSessionStore } from '../store';
 import { mythOfTheWeek } from '../../learn/model';
@@ -961,6 +962,13 @@ function TrainingHome({ data, standalone }: { data: PlanData; standalone?: boole
       <Rise>
         <CalendarBlock data={data} done={done} />
       </Rise>
+      <DayHero
+        hour={new Date(getSessionDeps().clock.wall()).getHours()}
+        weekDone={workouts.filter((r) => done.has(clock.dates[r.dayIndex]!)).length}
+        weekTotal={workouts.length}
+        streakDays={computeStreak({ plannedDays: workouts.map((r) => clock.dates[r.dayIndex]!), completedDays: Array.from(done), today: clock.today }).current}
+        doneToday={doneToday}
+      />
       {comeback ? (
         <Card tone="tc" style={{ gap: space.xs }}>
           <Text variant="title" color="otc" accessibilityRole="header">

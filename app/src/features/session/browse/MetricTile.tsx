@@ -6,7 +6,7 @@ import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
-import { Icon, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
+import { CountUp, Icon, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
 
 type Tone = 'p' | 's' | 't' | 'pp';
 
@@ -22,6 +22,7 @@ export function MetricTile({
   tone = 'p',
   label,
   value,
+  count,
   unit,
   hint,
   viz,
@@ -35,6 +36,8 @@ export function MetricTile({
   tone?: Tone;
   label: string;
   value: string;
+  /** When set, the number counts up to this instead of showing `value`. */
+  count?: number;
   unit?: string;
   hint?: string;
   viz?: React.ReactNode;
@@ -67,6 +70,7 @@ export function MetricTile({
     flex: wide ? undefined : 1,
     minWidth: 0,
   }));
+  const numStyle = { fontSize: wide ? 44 : 34, lineHeight: wide ? 48 : 38, letterSpacing: -0.6 };
   const body = (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
@@ -78,9 +82,13 @@ export function MetricTile({
         </Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.xs, marginTop: space.s }}>
-        <Text variant="display" color={tones.ink} tabular numberOfLines={1} style={{ fontSize: wide ? 44 : 34, lineHeight: wide ? 48 : 38, letterSpacing: -0.6 }}>
-          {value}
-        </Text>
+        {count !== undefined ? (
+          <CountUp value={count} duration={1000} variant="display" color={tones.ink} tabular numberOfLines={1} format={(n) => Math.round(n).toLocaleString('en-US')} style={numStyle} />
+        ) : (
+          <Text variant="display" color={tones.ink} tabular numberOfLines={1} style={numStyle}>
+            {value}
+          </Text>
+        )}
         {unit ? (
           <Text variant="bodySmall" color={tones.ink} style={{ opacity: 0.7 }} numberOfLines={1}>
             {unit}
@@ -102,12 +110,12 @@ export function MetricTile({
           label={a11y}
           onPress={onPress}
           minSize={132}
-          style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164 }}
+          style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164, boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}
         >
           {body}
         </Touchable>
       ) : (
-        <View accessible accessibilityLabel={a11y} style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164 }}>
+        <View accessible accessibilityLabel={a11y} style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164, boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}>
           {body}
         </View>
       )}
