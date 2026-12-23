@@ -70,7 +70,7 @@ export function MetricTile({
     flex: wide ? undefined : 1,
     minWidth: 0,
   }));
-  const numStyle = { fontSize: wide ? 44 : 34, lineHeight: wide ? 48 : 38, letterSpacing: -0.6 };
+  const numStyle = { fontSize: wide ? 38 : 34, lineHeight: wide ? 42 : 38, letterSpacing: -0.6 };
   const body = (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
@@ -109,14 +109,14 @@ export function MetricTile({
         <Touchable
           label={a11y}
           onPress={onPress}
-          minSize={132}
-          style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164, overflow: 'hidden', boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}
+          minSize={wide ? 96 : 132}
+          style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: wide ? 0 : 164, overflow: 'hidden', boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}
         >
           <Grain strength={tone === 'pp' ? 0.35 : 0.5} />
           {body}
         </Touchable>
       ) : (
-        <View accessible accessibilityLabel={a11y} style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164, overflow: 'hidden', boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}>
+        <View accessible accessibilityLabel={a11y} style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: wide ? 0 : 164, overflow: 'hidden', boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}>
           <Grain strength={tone === 'pp' ? 0.35 : 0.5} />
           {body}
         </View>

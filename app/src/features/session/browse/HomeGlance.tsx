@@ -35,10 +35,18 @@ function GrowBar({ frac, max, index, color, now, faint }: { frac: number; max: n
   }, [frac, reduced]);
   const style = useAnimatedStyle(() => ({ height: Math.max(6, h.value * max), transform: [{ scaleX: pulse.value }] }));
   return (
-    <View style={{ flex: 1, height: max, justifyContent: 'flex-end' }}>
-      <Reanimated.View style={[{ borderRadius: 12, backgroundColor: color, opacity: faint ? 0.28 : 1 }, style]} />
+    <View style={{ flex: 1, height: max, justifyContent: 'flex-end', alignItems: 'center' }}>
+      <Reanimated.View style={[{ width: 14, borderRadius: 7, backgroundColor: color, opacity: faint ? 0.28 : 0.9 }, style]} />
     </View>
   );
+}
+
+/** One weekday letter for the day `offset` days from `today` (a yyyy-mm-dd string); blank when there is no date. */
+function weekdayLetter(today: string | null, offset: number): string {
+  if (!today) return '';
+  const d = new Date(`${today}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offset);
+  return 'SMTWTFS'.charAt(d.getUTCDay());
 }
 
 export interface WeekPill {
@@ -147,20 +155,16 @@ export function GlanceTiles({
             <CountUp value={steps} variant="display" color="op" tabular duration={1100} format={(n) => formatCount(Math.round(n))} />
             <Text variant="bodySmall" color="op" style={{ opacity: 0.75 }}>of {formatCount(stepGoal)}</Text>
           </View>
-          <View style={{ flexDirection: 'row', gap: 9, marginTop: space.xs }}>
+          <View style={{ flexDirection: 'row', marginTop: space.xs }}>
             {days.map((v, i) => (
-              <GrowBar key={i} index={i} frac={Math.min(1, v / top)} max={110} color={i === days.length - 1 ? t.sc : t.op} now={i === days.length - 1} faint={v === 0} />
+              <GrowBar key={i} index={i} frac={Math.min(1, v / top)} max={64} color={i === days.length - 1 ? t.sc : t.op} now={i === days.length - 1} faint={v === 0} />
             ))}
           </View>
-          <View style={{ flexDirection: 'row', gap: 9 }}>
+          <View style={{ flexDirection: 'row' }}>
             {days.map((_, i) => (
-              i === days.length - 1 ? (
-                <Text key={i} variant="labelStrong" color="op" style={{ flex: 1, textAlign: 'center' }}>
-                  Today
-                </Text>
-              ) : (
-                <View key={i} style={{ flex: 1 }} />
-              )
+              <Text key={i} variant="label" color="op" style={{ flex: 1, textAlign: 'center', opacity: i === days.length - 1 ? 1 : 0.6, fontWeight: i === days.length - 1 ? '700' : '400' }}>
+                {weekdayLetter(today, i - (days.length - 1))}
+              </Text>
             ))}
           </View>
         </Touchable>

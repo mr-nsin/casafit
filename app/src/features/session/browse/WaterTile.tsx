@@ -66,10 +66,12 @@ export function WaterTile({ today, index }: { today: string | null; index: numbe
                 key={i}
                 label={filled ? (i === n - 1 ? 'Remove a glass' : `Glass ${i + 1}, filled`) : i === n ? 'Add a glass' : `Glass ${i + 1}`}
                 onPress={() => setN(i === n - 1 ? n - 1 : i === n ? n + 1 : i + 1)}
-                minSize={40}
-                style={{ width: 36, height: 44, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? t.pc : t.el }}
+                minSize={44}
+                style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' }}
               >
-                <Icon name="water_drop" size={20} color={filled ? 'p' : 'osv'} />
+                <View style={{ width: 26, height: 32, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? t.pc : t.el }}>
+                  <Icon name="water_drop" size={15} color={filled ? 'p' : 'osv'} />
+                </View>
               </Touchable>
             );
           })}
