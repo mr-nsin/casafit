@@ -9,7 +9,10 @@ import Reanimated, { Easing as ReEasing, useAnimatedStyle, useSharedValue, withD
 import { useShowCalories } from '../../../state/preferences';
 import { BatteryBar, CountUp, Grain, Icon, Sparkline, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
 import { InsightToast } from './InsightToast';
+import { CoachBar } from './CoachBar';
+import { MacroDots } from './MacroDots';
 import { MetricTile } from './MetricTile';
+import { WaterTile, useWater } from './WaterTile';
 import { ReelCards } from './ReelCards';
 import { WeekPhotos } from './WeekPhotos';
 import { formatCount } from './model';
@@ -115,6 +118,7 @@ export function GlanceTiles({
   const foodValue = hide ? Math.round(proteinG ?? 0) : Math.round(kcal ?? 0);
   const foodTarget = hide ? proteinTargetG ?? 100 : kcalTarget ?? 2000;
   const foodEmpty = foodValue === 0;
+  const [water] = useWater(today);
 
   return (
     <View style={{ gap: space.s }}>
@@ -173,6 +177,7 @@ export function GlanceTiles({
           streakDays={streakDays}
         />
       ) : null}
+      <CoachBar hour={new Date().getHours()} steps={steps} stepGoal={stepGoal} water={water} doneToday={weekPills.some((p) => p.today && p.done)} restDay={weekPills.some((p) => p.today && !p.planned && !p.done)} />
       <Text variant="title" accessibilityRole="header" style={{ marginTop: space.s }}>
         Your day
       </Text>
@@ -189,10 +194,16 @@ export function GlanceTiles({
         a11y={hide ? `${foodValue} grams of protein today` : `${foodValue} calories eaten`}
         onPress={onFood}
         reached={foodTarget > 0 && foodValue >= foodTarget}
-        viz={<BatteryBar frac={foodTarget > 0 ? foodValue / foodTarget : 0} label="" tone="s" height={28} delay={520} />}
+        viz={
+          <>
+            <BatteryBar frac={foodTarget > 0 ? foodValue / foodTarget : 0} label="" tone="s" height={28} delay={520} />
+            <MacroDots proteinG={proteinG ?? 0} targetG={proteinTargetG ?? 0} tone="osc" />
+          </>
+        }
       />
+      <WaterTile today={today} index={2} />
       <MetricTile
-        index={2}
+        index={3}
         icon="trending_up"
         tone="pp"
         label="7-day steps"
@@ -204,7 +215,7 @@ export function GlanceTiles({
         viz={<TrendLine values={stepsWeek.length ? stepsWeek : [0, 0, 0, 0, 0, 0, 0]} />}
       />
       <MetricTile
-        index={3}
+        index={4}
         icon="check_circle"
         tone="p"
         label="Your week"
