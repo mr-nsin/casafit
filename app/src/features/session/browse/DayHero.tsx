@@ -171,18 +171,18 @@ export function DayHero({
 
       <View style={{ padding: space.m, justifyContent: 'flex-end', gap: space.xs, flex: 1, paddingTop: space.xl }}>
         <Reanimated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.xs }, kickerStyle]}>
-          <Icon name={sky.icon} size={16} color={sky.ink} />
+          <Icon name={restDay ? 'spa' : sky.icon} size={16} color={sky.ink} />
           <Text variant="label" color={sky.ink} style={{ opacity: 0.8 }}>
             Today
           </Text>
         </Reanimated.View>
         <Reanimated.View style={titleStyle}>
-          <Text variant="title" color={sky.ink} accessibilityRole="header" numberOfLines={2} style={{ maxWidth: '68%' }}>
+          <Text variant="title" color={sky.ink} accessibilityRole="header" numberOfLines={2} style={{ maxWidth: '62%' }}>
             {line.title}
           </Text>
         </Reanimated.View>
         <Reanimated.View style={bodyStyle}>
-          <Text variant="bodySmall" color={sky.ink} style={{ opacity: 0.82, maxWidth: '68%' }} numberOfLines={2}>
+          <Text variant="bodySmall" color={sky.ink} style={{ opacity: 0.82, maxWidth: '62%' }} numberOfLines={2}>
             {line.body}
           </Text>
         </Reanimated.View>
