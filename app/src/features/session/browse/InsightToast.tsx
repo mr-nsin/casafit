@@ -7,23 +7,36 @@ import { View } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { Icon, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
+import { getRepositories } from '../../../state/storage';
 import { formatCount } from './model';
 
 const KEY = 'insight.dismissed';
 
+// Remembered across restarts in the preferences repository; the in-memory copy keeps the first paint synchronous.
+let cached: string | null = null;
+let loaded = false;
+
 function read(): string | null {
-  try {
-    return typeof globalThis !== 'undefined' && (globalThis as any).__insightDismissed ? String((globalThis as any).__insightDismissed) : null;
-  } catch {
-    return null;
-  }
+  return cached;
 }
 function write(v: string): void {
+  cached = v;
   try {
-    (globalThis as any).__insightDismissed = v;
+    void getRepositories().prefs.set(KEY, v);
+  } catch {
+    /* storage not ready: the in-memory copy still holds for this run */
+  }
+}
+async function load(): Promise<string | null> {
+  if (loaded) return cached;
+  try {
+    const raw = await getRepositories().prefs.get(KEY);
+    if (raw) cached = raw;
   } catch {
     /* ignore */
   }
+  loaded = true;
+  return cached;
 }
 
 export interface InsightInput {
@@ -50,6 +63,15 @@ export function InsightToast(props: InsightInput) {
   const { reduced } = useMotion();
   const insight = pickInsight(props);
   const [dismissed, setDismissed] = useState<string | null>(() => read());
+  useEffect(() => {
+    let live = true;
+    void load().then((v) => {
+      if (live && v) setDismissed(v);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   const show = insight && dismissed !== props.today;
   const drop = useSharedValue(reduced ? 1 : 0);
   useEffect(() => {

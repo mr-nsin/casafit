@@ -182,7 +182,7 @@ export function DayHero({
           </Text>
         </Reanimated.View>
         <Reanimated.View style={bodyStyle}>
-          <Text variant="bodySmall" color={sky.ink} style={{ opacity: 0.82, maxWidth: '62%' }} numberOfLines={2}>
+          <Text variant="bodySmall" color={sky.ink} style={{ opacity: 0.82, maxWidth: '62%' }} numberOfLines={3}>
             {line.body}
           </Text>
         </Reanimated.View>

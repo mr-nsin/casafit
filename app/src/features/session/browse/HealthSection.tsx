@@ -29,7 +29,7 @@ export const hoursAndMinutes = (min: number): string => `${Math.floor(min / 60)}
 
 type VitalsState = { perm: VitalsPermissionState; reading: VitalsReading | null; sample: boolean };
 
-export function useVitals(): VitalsState & { connect: () => Promise<void>; trySample: () => void; busy: boolean } {
+export function useVitals(): VitalsState & { connect: () => Promise<void>; trySample: () => void; resetSample: () => void; busy: boolean } {
   const [state, setState] = useState<VitalsState>({ perm: 'unknown', reading: null, sample: false });
   const [busy, setBusy] = useState(false);
   const load = useCallback(async (sample: boolean) => {
@@ -49,6 +49,7 @@ export function useVitals(): VitalsState & { connect: () => Promise<void>; trySa
     ...state,
     busy,
     trySample: () => void load(true).catch(() => undefined),
+    resetSample: () => void load(false).catch(() => undefined),
     connect: async () => {
       setBusy(true);
       try {
@@ -184,7 +185,7 @@ export function HealthRows({ today, workoutMin }: { today: string; workoutMin: n
           viz={<BatteryBar frac={burn / KCAL_GOAL} label="" tone="s" height={28} />}
         />
       ) : null}
-      {__DEV__ ? <TextButton label="Reset sample" onPress={v.trySample} /> : null}
+      {__DEV__ ? <TextButton label="Reset sample" onPress={v.resetSample} /> : null}
     </>
   );
 }

@@ -148,3 +148,4 @@ Last updated: 15 December 2026 (UI v2: five tabs, Home hero, motion kit, Exercis
 
 - Home v4 pass 9: one calendar language across the app. The shared week strip (My plan, onboarding Finish, gallery) now matches Home: weekday over a circle, today a sage pill, done a check, rest a quiet dot. DayHero also shows on rest days; the old rest card keeps only the walk button. Photo week strip renamed WeekPhotos. Still to look at on device: hero animation, dark mode, sleep and heart tiles with sample data; npm run audit not re-run.
 
+- Home v4 pass 10: insight toast dismissal now persists across restarts (prefs repository); "Reset sample" actually clears the sample vitals (the audit flagged it as doing nothing); hero body text allows three lines. npm run audit passes 160/160. The app has no dark theme, so dark mode is not applicable. Still open: grain texture, vertical reel cards, long-press day peek, earned Pro nudge; hero on a training day not seen on device.
