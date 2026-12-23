@@ -31,7 +31,8 @@ const SKIES: Record<Phase, Sky> = {
   dusk: { stops: ['tc', 'tc', 'sc'], orb: 't', ink: 'otc', icon: 'bedtime', stars: true },
 };
 
-export function heroLine(i: { weekDone: number; weekTotal: number; streakDays: number; doneToday: boolean }): { title: string; body: string } {
+export function heroLine(i: { weekDone: number; weekTotal: number; streakDays: number; doneToday: boolean; restDay?: boolean }): { title: string; body: string } {
+  if (i.restDay) return { title: 'Rest day', body: 'Your muscles get stronger while you rest. Something light is optional.' };
   if (i.doneToday) return { title: 'Today is done', body: 'Rest is part of the plan. See you tomorrow.' };
   if (i.weekTotal > 0 && i.weekDone >= i.weekTotal) return { title: 'Week complete', body: 'Every session is in. Walk, stretch or just rest.' };
   if (i.streakDays >= 2) return { title: `${i.streakDays} days in a row`, body: 'Fifteen minutes keeps it going.' };
@@ -60,17 +61,19 @@ export function DayHero({
   weekTotal,
   streakDays,
   doneToday,
+  restDay,
 }: {
   hour: number;
   weekDone: number;
   weekTotal: number;
   streakDays: number;
   doneToday: boolean;
+  restDay?: boolean;
 }) {
   const t = useTokens();
   const { reduced } = useMotion();
   const sky = SKIES[phaseFor(hour)];
-  const line = heroLine({ weekDone, weekTotal, streakDays, doneToday });
+  const line = heroLine({ weekDone, weekTotal, streakDays, doneToday, restDay });
   const [size, setSize] = React.useState({ w: 0, h: H });
   const { w, h } = size;
 

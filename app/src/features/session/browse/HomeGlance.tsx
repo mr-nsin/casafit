@@ -2,15 +2,15 @@
 // up. The steps icon takes a few steps when it comes in and pops when the goal is reached. The rest-day moon
 // breathes slowly (an illustration, so it may loop). Everything is still under reduced motion.
 
-import React, { useEffect, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { View } from 'react-native';
 import Reanimated, { Easing as ReEasing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { useShowCalories } from '../../../state/preferences';
-import { BatteryBar, CountUp, Icon, Sparkline, Text, Touchable, curve, fixed, radius, space, useMotion, useReducedMotion, useTokens } from '../../../ui';
+import { BatteryBar, CountUp, Icon, Sparkline, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
 import { InsightToast } from './InsightToast';
 import { MetricTile } from './MetricTile';
-import { WeekStrip } from './WeekStrip';
+import { WeekPhotos } from './WeekPhotos';
 import { formatCount } from './model';
 
 const SPRING = { damping: 13, stiffness: 150, mass: 0.8 } as const;
@@ -210,7 +210,7 @@ export function GlanceTiles({
         unit={`of ${weekTotal} sessions`}
         a11y={`${weekDone} of ${weekTotal} sessions this week`}
         wide
-        viz={<WeekStrip pills={weekPills} />}
+        viz={<WeekPhotos pills={weekPills} />}
       />
       {extra}
     </View>
@@ -235,42 +235,3 @@ function TrendLine({ values }: { values: number[] }) {
 }
 
 /** Seven small dots for the week, one per day. Today is a bigger ring (outlined when not done, filled when done). */
-/** Rest-day illustration: a moon in a soft halo that breathes, and three stars that fade in one by one. */
-export function RestMoon() {
-  const t = useTokens();
-  const reduced = useReducedMotion();
-  const [breath] = useState(() => new Animated.Value(0));
-  const [stars] = useState(() => new Animated.Value(reduced ? 1 : 0));
-  useEffect(() => {
-    if (reduced) return undefined;
-    Animated.timing(stars, { toValue: 1, duration: 1800, delay: 300, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(breath, { toValue: 0, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduced, breath, stars]);
-  const halo = breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.22] });
-  const haloOp = breath.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.2] });
-  const star = (lo: number, hi: number) => stars.interpolate({ inputRange: [lo, hi], outputRange: [0, 1], extrapolate: 'clamp' });
-  return (
-    <View accessible accessibilityLabel="Rest day" style={{ width: 76, height: 76, alignItems: 'center', justifyContent: 'center' }}>
-      <Animated.View style={{ position: 'absolute', width: 60, height: 60, borderRadius: 30, backgroundColor: fixed.photo.fg, opacity: haloOp, transform: [{ scale: halo }] }} />
-      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: fixed.photo.fg, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="bedtime" size={28} color="p" />
-      </View>
-      <Animated.View style={{ position: 'absolute', top: 2, right: 4, opacity: star(0, 0.4) }}>
-        <Icon name="auto_awesome" size={12} color="p" />
-      </Animated.View>
-      <Animated.View style={{ position: 'absolute', top: 14, right: -4, opacity: star(0.3, 0.7) }}>
-        <Icon name="auto_awesome" size={9} color="p" />
-      </Animated.View>
-      <Animated.View style={{ position: 'absolute', top: -2, left: 10, opacity: star(0.6, 1) }}>
-        <Icon name="auto_awesome" size={9} color="p" />
-      </Animated.View>
-    </View>
-  );
-}

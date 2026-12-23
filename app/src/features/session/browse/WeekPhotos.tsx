@@ -18,7 +18,7 @@ const PHOTOS = [
   require('../../../../assets/photos/dance.jpg'),
 ];
 
-export function WeekStrip({ pills }: { pills: WeekPill[] }) {
+export function WeekPhotos({ pills }: { pills: WeekPill[] }) {
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
       {pills.map((p, i) => (

@@ -4,7 +4,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 import { Icon, Text, Touchable, type IconName } from './primitives';
-import { curve, radius, space, type ColorKey } from './tokens';
+import { radius, space, type ColorKey } from './tokens';
 import { useMotion } from './useMotion';
 import { useTokens } from './useTokens';
 
@@ -570,7 +570,6 @@ export function DayPill({
   kind,
   icon,
   caption,
-  height = 88,
   onPress,
   a11yLabel,
 }: {
@@ -578,56 +577,66 @@ export function DayPill({
   kind: DayKind;
   icon?: IconName;
   caption?: string;
+  /** Kept for callers that set a row height; the column sizes itself like the Home calendar. */
   height?: number;
   onPress?: () => void;
   /** Spoken label; defaults to day, caption and "today". */ a11yLabel?: string;
 }) {
   const t = useTokens();
   const isToday = kind === 'today';
-  // Today is sage, upcoming days solid peach, rest and done days canvas with a hairline.
-  // No dashed borders: the icon and caption say what kind of day it is.
   const isDone = kind === 'done';
   const quiet = kind === 'rest' || kind === 'active-rest';
-  // Done days wear the lavender container with a check; text on it is always espresso.
-  const bg = isToday ? t.p : isDone ? t.tc : quiet ? t.bg : t.c3;
-  const fg: ColorKey = isToday ? 'op' : isDone ? 'otc' : quiet ? 'osv' : 'on';
   const desc = `${day}${caption ? `, ${caption}` : ''}${isToday ? ', today' : ''}`;
-  const style = {
-    flex: 1,
-    height,
-    borderRadius: radius.pill,
-    ...curve,
-    backgroundColor: bg,
-    borderWidth: isToday ? 0 : 1,
-    borderColor: quiet ? t.olv : t.ol,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    gap: space.xs,
-    opacity: 1,
-  };
+  // Same shape as the Home calendar: weekday over a circle, today a sage pill around both, done carries a check.
+  const glyph: ColorKey = isDone ? 'opc' : isToday ? 'p' : quiet ? 'osv' : 'on';
   const body = (
-    <>
-      <Text variant="label" color={fg}>
-        {day}
-      </Text>
-      {icon ? <Icon name={icon} size={20} color={fg} /> : null}
+    <View style={{ flex: 1, alignItems: 'center', gap: space.xs }}>
+      <View
+        style={{
+          alignItems: 'center',
+          gap: space.s,
+          paddingTop: space.s,
+          paddingBottom: space.xs,
+          width: 46,
+          borderRadius: 23,
+          backgroundColor: isToday ? t.p : 'transparent',
+        }}
+      >
+        <Text variant="label" color={isToday ? 'op' : 'osv'}>
+          {day}
+        </Text>
+        <View
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 19,
+            backgroundColor: isDone ? t.pc : t.el,
+            borderWidth: isToday ? 2 : 1,
+            borderColor: isToday ? t.pc : t.edge,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {icon ? <Icon name={isDone ? 'check' : icon} size={18} color={glyph} /> : quiet ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.ol }} /> : null}
+        </View>
+      </View>
       {caption ? (
-        <Text variant="label" color={fg}>
+        <Text variant="label" color={isToday ? 'p' : 'osv'}>
           {caption}
         </Text>
       ) : null}
-    </>
+    </View>
   );
-  // No action: a plain labelled tile, not announced as a button.
+  // No action: a plain labelled column, not announced as a button.
   if (!onPress) {
     return (
-      <View accessible accessibilityLabel={a11yLabel ?? desc} style={style}>
+      <View accessible accessibilityLabel={a11yLabel ?? desc} style={{ flex: 1 }}>
         {body}
       </View>
     );
   }
   return (
-    <Touchable label={a11yLabel ?? desc} onPress={onPress} haptic="select" style={style}>
+    <Touchable label={a11yLabel ?? desc} selected={isToday} onPress={onPress} haptic="select" minSize={44} style={{ flex: 1 }}>
       {body}
     </Touchable>
   );
@@ -635,7 +644,7 @@ export function DayPill({
 
 export function WeekStrip({ days }: { days: React.ComponentProps<typeof DayPill>[] }) {
   return (
-    <View style={{ flexDirection: 'row', gap: space.xs }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {days.map((d) => (
         <DayPill key={d.day} {...d} />
       ))}

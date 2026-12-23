@@ -146,3 +146,5 @@ Last updated: 15 December 2026 (UI v2: five tabs, Home hero, motion kit, Exercis
 
 - Home v4 pass 8: DayHero redone with a radial glow, lit sun or moon disc, drifting ripples, floating motes or twinkling stars and staggered text entry; Your day gets a photo "Your week" strip (done, today, planned, rest chips), full-width Food tile, and the 7-day steps label clipping fixed. Hero animation not re-checked on device after the redo (emulator was starved of memory). Next: grain texture, check hero on emulator.
 
+- Home v4 pass 9: one calendar language across the app. The shared week strip (My plan, onboarding Finish, gallery) now matches Home: weekday over a circle, today a sage pill, done a check, rest a quiet dot. DayHero also shows on rest days; the old rest card keeps only the walk button. Photo week strip renamed WeekPhotos. Still to look at on device: hero animation, dark mode, sleep and heart tiles with sample data; npm run audit not re-run.
+

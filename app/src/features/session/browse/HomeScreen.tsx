@@ -63,7 +63,7 @@ import {
 } from './model';
 import { Page, useBackOrHome, useBrowseNav } from './Page';
 import { HealthRows } from './HealthSection';
-import { GlanceTiles, RestMoon, type WeekPill } from './HomeGlance';
+import { GlanceTiles, type WeekPill } from './HomeGlance';
 import { openReadyMade } from './actions';
 import { comebackRebuildPending, rebuildComebackWeek } from './comeback';
 import { contentFlags, isSafePlan } from './library';
@@ -1133,25 +1133,20 @@ function RestHome({ data, standalone }: { data: PlanData; standalone?: boolean }
       }
     >
       <CalendarBlock data={data} done={done} />
+      <DayHero
+        hour={new Date(getSessionDeps().clock.wall()).getHours()}
+        weekDone={doneThisWeek}
+        weekTotal={planned}
+        streakDays={computeStreak({ plannedDays: data.rows.filter((r) => r.kind === 'workout').map((r) => clock.dates[r.dayIndex]!), completedDays: Array.from(done), today: clock.today }).current}
+        doneToday={false}
+        restDay
+      />
       <Rise index={1}>
-        <Card tone="pc" radiusSize={radius.xxl} style={{ gap: space.m }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-            <RestMoon />
-            <View style={{ flex: 1 }}>
-              <Text variant="title" color="opc" accessibilityRole="header">
-                Rest day
-              </Text>
-              <Text variant="bodySmall" color="opc">
-                Your muscles get stronger while you rest. Something light is optional.
-              </Text>
-            </View>
-          </View>
-          <FilledButton
-            label="10-minute easy walk"
-            leadingIcon="directions_walk"
-            onPress={() => nav.navigate('Steps')}
-          />
-        </Card>
+        <FilledButton
+          label="10-minute easy walk"
+          leadingIcon="directions_walk"
+          onPress={() => nav.navigate('Steps')}
+        />
       </Rise>
       <Rise index={2}>
         <WeekStats today={clock.today} streakDays={computeStreak({ plannedDays: data.rows.filter((r) => r.kind === 'workout').map((r) => clock.dates[r.dayIndex]!), completedDays: Array.from(done), today: clock.today }).current} stepGoal={goal} weekDone={doneThisWeek} weekTotal={planned} weekPills={weekPillsOf(data, done)} workoutMin={data.logs.filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === clock.today).reduce((m, l) => m + Math.round(l.durationS / 60), 0)} />
