@@ -26,6 +26,7 @@ export * from './Sparkline';
 export * from './PersonAvatar';
 export * from './exercisePhotos';
 export * from './Rise';
+export * from './Grain';
 export * from './StepBar';
 export * from './OptionRow';
 export * from './brandMarks';

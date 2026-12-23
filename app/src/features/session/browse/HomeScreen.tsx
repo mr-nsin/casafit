@@ -63,6 +63,7 @@ import {
 } from './model';
 import { Page, useBackOrHome, useBrowseNav } from './Page';
 import { HealthRows } from './HealthSection';
+import { ProNudge } from './ProNudge';
 import { GlanceTiles, type WeekPill } from './HomeGlance';
 import { openReadyMade } from './actions';
 import { comebackRebuildPending, rebuildComebackWeek } from './comeback';
@@ -214,15 +215,17 @@ function WeekStrip({ data, done }: { data: PlanData; done: Set<string> }) {
         const isDone = done.has(date);
         const full = WEEKDAY_LONG[weekdayIndex(date)]!;
         const what = isDone ? 'done' : dayTitle(row);
+        const minutes = data.logs
+          .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === date)
+          .reduce((m, l) => m + Math.round(l.durationS / 60), 0);
         return {
           day: WEEKDAY_SHORT[weekdayIndex(date)]!,
           date: String(Number(date.slice(8, 10))),
           done: isDone,
           today: isToday,
           rest: !row || row.kind === 'rest',
-          minutes: data.logs
-            .filter((l) => l.status === 'complete' && localDateKey(l.completedAt, data.tz) === date)
-            .reduce((m, l) => m + Math.round(l.durationS / 60), 0),
+          minutes,
+          peek: `${full}: ${dayTitle(row)}${isDone && minutes > 0 ? `, ${minutes} min done` : isDone ? ', done' : ''}`,
           a11yLabel: `${full}${isToday ? ', today' : ''}: ${what}`,
           onPress: () => {
             if (row && isToday && row.kind !== 'rest')
@@ -762,6 +765,8 @@ function WeekStats({
   const nav = useBrowseNav();
   const extras = useTodayExtras(today);
   return (
+    <>
+    <ProNudge today={today} streakDays={streakDays} weekDone={weekDone} onOpen={() => nav.navigate('Paywall')} />
     <GlanceTiles
       today={today}
       streakDays={streakDays}
@@ -781,6 +786,7 @@ function WeekStats({
       onSteps={() => nav.navigate('Steps')}
       onFood={() => nav.navigate('Main', { screen: 'Nutrition' })}
     />
+    </>
   );
 }
 

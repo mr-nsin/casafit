@@ -243,7 +243,7 @@ describe('Home, training day', () => {
     await db.repos.steps.upsert({ onDate: today, steps: 4820, briskMinutes: 12, source: 'pedometer', updatedAt: 0 });
     await db.repos.profile.save({ stepGoal: 7000 });
     await render(<HomeScreen />);
-    expect(await screen.findByText('4,820')).toBeTruthy();
+    expect((await screen.findAllByText('4,820')).length).toBeGreaterThan(0);
     expect(screen.getByText('of 7,000')).toBeTruthy();
     expect(screen.getByLabelText(/12 brisk minutes/)).toBeTruthy();
   });

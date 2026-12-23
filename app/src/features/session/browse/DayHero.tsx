@@ -16,7 +16,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { Icon, Text, curve, radius, space, useMotion, useTokens } from '../../../ui';
+import { Grain, Icon, Text, curve, radius, space, useMotion, useTokens } from '../../../ui';
 import type { Tokens } from '../../../ui';
 
 export type Phase = 'dawn' | 'noon' | 'dusk';
@@ -130,6 +130,7 @@ export function DayHero({
           <Rect x={0} y={0} width={w} height={h} fill="url(#sky)" />
         </Svg>
       ) : null}
+      <Grain strength={0.45} />
 
       {/* Soft glow behind the orb. */}
       <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', right: ORB_RIGHT + CORE / 2 - glowSize / 2, top: ORB_TOP + CORE / 2 - glowSize / 2, width: glowSize, height: glowSize }, glowStyle]}>

@@ -71,3 +71,16 @@ describe('DayPill', () => {
     expect(onPress).toHaveBeenCalled();
   });
 });
+
+describe('WeekCircles peek', () => {
+  it('shows the peek bubble while a day is held down', async () => {
+    const { WeekCircles } = require('..');
+    const day = (d: string, peek?: string) => ({ day: d, date: '1', done: false, today: false, rest: false, a11yLabel: d, peek, onPress: () => undefined });
+    await render(
+      <WeekCircles days={[day('Mon', 'Monday: Push 15'), day('Tue')]} />,
+    );
+    expect(screen.queryByText('Monday: Push 15')).toBeNull();
+    await fireEvent(screen.getByLabelText('Mon'), 'longPress');
+    expect(screen.getByText('Monday: Push 15')).toBeTruthy();
+  });
+});

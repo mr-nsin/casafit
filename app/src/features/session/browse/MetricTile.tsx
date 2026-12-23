@@ -6,7 +6,7 @@ import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
-import { CountUp, Icon, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
+import { CountUp, Grain, Icon, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
 
 type Tone = 'p' | 's' | 't' | 'pp';
 
@@ -110,12 +110,14 @@ export function MetricTile({
           label={a11y}
           onPress={onPress}
           minSize={132}
-          style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164, boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}
+          style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164, overflow: 'hidden', boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}
         >
+          <Grain strength={tone === 'pp' ? 0.35 : 0.5} />
           {body}
         </Touchable>
       ) : (
-        <View accessible accessibilityLabel={a11y} style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164, boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}>
+        <View accessible accessibilityLabel={a11y} style={{ backgroundColor: t[tones.bg], borderRadius: radius.xxl, ...curve, padding: space.m, minHeight: 164, overflow: 'hidden', boxShadow: 'inset 0px 1px 0px 0px rgba(255,255,255,0.55)' }}>
+          <Grain strength={tone === 'pp' ? 0.35 : 0.5} />
           {body}
         </View>
       )}

@@ -7,9 +7,10 @@ import { View } from 'react-native';
 import Reanimated, { Easing as ReEasing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { useShowCalories } from '../../../state/preferences';
-import { BatteryBar, CountUp, Icon, Sparkline, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
+import { BatteryBar, CountUp, Grain, Icon, Sparkline, Text, Touchable, curve, radius, space, useMotion, useTokens } from '../../../ui';
 import { InsightToast } from './InsightToast';
 import { MetricTile } from './MetricTile';
+import { ReelCards } from './ReelCards';
 import { WeekPhotos } from './WeekPhotos';
 import { formatCount } from './model';
 
@@ -122,8 +123,9 @@ export function GlanceTiles({
           label={`${formatCount(steps)} of ${formatCount(stepGoal)} steps${brisk > 0 ? `, ${brisk} brisk minutes` : ''}`}
           onPress={onSteps}
           minSize={160}
-          style={{ backgroundColor: t.pp, borderRadius: radius.xxl, ...curve, padding: space.m, paddingTop: space.m, gap: space.s }}
+          style={{ backgroundColor: t.pp, borderRadius: radius.xxl, ...curve, overflow: 'hidden', padding: space.m, paddingTop: space.m, gap: space.s }}
         >
+          <Grain strength={0.3} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.pc, alignItems: 'center', justifyContent: 'center' }}>
@@ -211,6 +213,13 @@ export function GlanceTiles({
         a11y={`${weekDone} of ${weekTotal} sessions this week`}
         wide
         viz={<WeekPhotos pills={weekPills} />}
+      />
+      <ReelCards
+        chapters={[
+          { key: 'move', kicker: 'Move', value: String(weekDone), unit: `of ${weekTotal} sessions`, line: weekDone >= weekTotal && weekTotal > 0 ? 'Every session in. Rest well.' : 'Each one counts, however short.', photo: require('../../../../assets/photos/squat.jpg') },
+          { key: 'streak', kicker: 'Streak', value: String(streakDays), unit: streakDays === 1 ? 'day' : 'days', line: streakDays > 0 ? 'Showing up adds up.' : 'Start one today. Fifteen minutes is enough.', photo: require('../../../../assets/photos/yoga.jpg') },
+          { key: 'walk', kicker: 'Walk', value: formatCount(stepsWeek.reduce((a, v) => a + v, 0)), unit: 'steps this week', line: 'Walking counts on rest days too.', photo: require('../../../../assets/photos/stretch.jpg') },
+        ]}
       />
       {extra}
     </View>

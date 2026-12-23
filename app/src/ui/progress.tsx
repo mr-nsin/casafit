@@ -442,6 +442,8 @@ export interface WeekCircle {
   a11yLabel: string;
   /** Minutes trained that day, shown under the circle. */
   minutes?: number;
+  /** Shown in a small bubble under the strip while the day is held down (long press). */
+  peek?: string;
   onPress: () => void;
 }
 
@@ -451,16 +453,35 @@ export interface WeekCircle {
  */
 export function WeekCircles({ days }: { days: WeekCircle[] }) {
   const t = useTokens();
+  const [peek, setPeek] = useState<number | null>(null);
+  useEffect(() => {
+    if (peek === null) return;
+    const id = setTimeout(() => setPeek(null), 2600);
+    return () => clearTimeout(id);
+  }, [peek]);
+  const shown = peek !== null ? days[peek] : undefined;
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-      }}
-    >
-      {days.map((d, i) => (
-        <DayCircle key={d.day + d.date} day={d} index={i} />
-      ))}
+    <View style={{ gap: space.s }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+        }}
+      >
+        {days.map((d, i) => (
+          <DayCircle key={d.day + d.date} day={d} index={i} onHold={d.peek ? () => setPeek(i) : undefined} />
+        ))}
+      </View>
+      {shown?.peek ? (
+        <View
+          accessibilityLiveRegion="polite"
+          style={{ alignSelf: 'center', backgroundColor: t.on, borderRadius: radius.pill, paddingHorizontal: space.m, paddingVertical: space.s }}
+        >
+          <Text variant="bodySmall" color="op">
+            {shown.peek}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -470,7 +491,7 @@ export function WeekCircles({ days }: { days: WeekCircle[] }) {
  * that is done carries a check, rest is a quiet dot. The seven rise in one after the other, which is the only
  * motion on the strip.
  */
-function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
+function DayCircle({ day: d, index, onHold }: { day: WeekCircle; index: number; onHold?: () => void }) {
   const t = useTokens();
   const { timing } = useMotion();
   const [pop] = useState(() => new Animated.Value(0));
@@ -480,7 +501,7 @@ function DayCircle({ day: d, index }: { day: WeekCircle; index: number }) {
   }, []);
   const rise = pop.interpolate({ inputRange: [0, 1], outputRange: [12, 0] });
   return (
-    <Touchable label={d.a11yLabel} selected={d.today} onPress={d.onPress} minSize={44} style={{ width: 46 }}>
+    <Touchable label={d.a11yLabel} selected={d.today} onPress={d.onPress} onLongPress={onHold} delayLongPress={350} minSize={44} style={{ width: 46 }}>
       <Animated.View style={{ alignItems: 'center', gap: space.xs, opacity: pop, transform: [{ translateY: rise }] }}>
         <View
           style={{
